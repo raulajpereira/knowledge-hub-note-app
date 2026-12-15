@@ -13,6 +13,7 @@ import {
   type MgProject,
 } from '@/lib/mg';
 import { ProjectLogoEdit } from './ProjectLogo';
+import { SimpleProject } from './SimpleProject';
 import { modColor } from '@/lib/sap';
 import { mgL } from '@/lib/mgText';
 import { dnOf, effortLabel, fmtDay, isIsoDay } from '@/lib/alloc';
@@ -24,7 +25,7 @@ import { XlsxButton } from '@/components/content/XlsxButton';
 import { downloadTableXlsx, xlsxName } from '@/lib/client/xlsxTable';
 import { ProjectProfit } from './ProjectProfit';
 import { useShell } from '@/components/shell/ShellContext';
-import { Popover, useConfirm } from '@/components/ui';
+import { Popover, useConfirm, usePersistentState } from '@/components/ui';
 import { ModChips, modChip, ModulePicker, moduleOptions } from './ModulePicker';
 import { useI18n } from '@/i18n/client';
 import { SaveTemplateButton, TemplateButton } from '@/components/templates/Templates';
@@ -77,11 +78,16 @@ export function MgProjects({ mg }: { mg: Mg }) {
   /** module filter ('' = all) */
   const [modF, setModF] = useState('');
   const [adding, setAdding] = useState(false);
+  // the full projects, or the simple ones created in Alocações › Mês (a tab of their own)
+  const [tab, setTab] = usePersistentState<'full' | 'simple'>('mg.pj.tab', 'full');
+  const nSimple = mg.PJ.filter((p) => p.simple && mg.inTeamProj(p.id)).length;
+  const simpleTab = tab === 'simple' && nSimple > 0;
   const qq = q.trim().toLowerCase();
   const modOpts = moduleOptions(D.projects.flatMap((p) => p.modules ?? []));
   const list = mg.PJ.filter(
     (p) =>
-      (stF === 'all' || p.status === stF) &&
+      !!p.simple === simpleTab &&
+      (simpleTab || stF === 'all' || p.status === stF) &&
       (!modF || (p.modules ?? []).includes(modF)) &&
       (!qq || [p.code, p.name, mg.cById[p.client]?.name ?? ''].join(' ').toLowerCase().includes(qq)) &&
       mg.inTeamProj(p.id),
@@ -187,7 +193,17 @@ export function MgProjects({ mg }: { mg: Mg }) {
             'height:38px;padding:0 14px;border-radius:999px;border:1px solid rgb(var(--w) / .14);background:rgb(var(--d) / calc(.22 * var(--d-k)));color:var(--ink);font:inherit;font-size:13.5px;outline:none;',
           )}
         />
-        <div style={css('display:flex;flex-wrap:wrap;gap:4px;')}>
+        {nSimple > 0 && (
+          <div className="mg-pj-tabs" role="tablist" aria-label={tr('Projetos')}>
+            <button type="button" role="tab" aria-selected={!simpleTab} onClick={() => setTab('full')}>
+              {tr('Projetos')}
+            </button>
+            <button type="button" role="tab" aria-selected={simpleTab} onClick={() => setTab('simple')}>
+              {tr('Das alocações')} <span>{nSimple}</span>
+            </button>
+          </div>
+        )}
+        <div style={css(`display:${simpleTab ? 'none' : 'flex'};flex-wrap:wrap;gap:4px;`)}>
           {['all', 'Ativo', 'Planeado', 'Em risco', 'Concluído'].map((s) => (
             <Chip key={s} on={stF === s} label={tr(s === 'all' ? 'Todos' : s)} onClick={() => setStF(s)} />
           ))}
@@ -275,6 +291,7 @@ export function MgProjects({ mg }: { mg: Mg }) {
         setStF('all');
         setModF('');
         setQ('');
+        setTab('full');
         select(id);
       }}
     />
@@ -284,6 +301,30 @@ export function MgProjects({ mg }: { mg: Mg }) {
       <>
         <Split page="mg_projects" list={side} param="pj">
           {null}
+        </Split>
+        {dialog}
+      </>
+    );
+
+  if (sel.simple)
+    return (
+      <>
+        <Split page="mg_projects" list={side} param="pj" backTitle={sel.name}>
+          <SimpleProject
+            key={sel.id}
+            mg={mg}
+            p={sel}
+            onRemove={() => {
+              if (!mg.cf(`Remover o projeto ${sel.name} e as suas alocações?`)) return;
+              mg.upd((d) => {
+                d.projects = d.projects.filter((x) => x.id !== sel.id);
+                d.reqs = d.reqs.filter((r) => r.project !== sel.id);
+                d.ts.forEach((t) => delete t.rows[sel.id]);
+              });
+              mg.AL.forget({ project: sel.id });
+              mg.nav('mg_projects');
+            }}
+          />
         </Split>
         {dialog}
       </>

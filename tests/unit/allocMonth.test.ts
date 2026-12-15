@@ -12,6 +12,7 @@ import {
 import { MgSchemas, mgSample } from '@/lib/mg';
 import { ABS_COL, monthData, workdaysOf } from '@/components/mg/alloc/monthData';
 import { buildMonthWorkbook } from '@/components/mg/alloc/monthXlsx';
+import { mgTr } from '@/lib/mgText';
 import type { Mg } from '@/components/mg/store';
 
 // Alocações › Mês: days per person and project in a month, the working days per
@@ -81,14 +82,13 @@ describe('the month', () => {
 });
 
 describe('the Excel', () => {
-  it('5 sheets; totals and percentages are formulas', async () => {
-    const data = monthData(mgOf(), '2026-11', people);
+  const build = async (yms: string[], lang = 'pt') => {
+    const months = yms.map((ym) => monthData(mgOf(), ym, people));
     const buf = await buildMonthWorkbook(ExcelJS, {
-      data,
-      lang: 'pt',
-      tr: (s) => s,
+      months,
+      lang,
+      tr: (s) => mgTr(s, lang),
       scope: 'Equipa',
-      typed: {},
       photos: {},
       logos: {},
       brand: null,
@@ -96,22 +96,45 @@ describe('the Excel', () => {
     }).xlsx.writeBuffer();
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buf as ArrayBuffer);
-    expect(wb.worksheets.map((w) => w.name)).toEqual([
-      'Resumo',
-      'Matriz',
-      'Projetos',
-      'Pessoas',
-      'Calendário',
-    ]);
-    const m = wb.getWorksheet('Matriz')!;
+    return { wb, months };
+  };
+  it('a sheet per month named after it; totals and percentages are formulas; days as typed', async () => {
+    const { wb, months } = await build(['2026-11']);
+    expect(wb.worksheets.map((w) => w.name)).toEqual(['Resumo', 'Novembro 2026', 'Projetos', 'Pessoas']);
+    const m = wb.getWorksheet('Novembro 2026')!;
+    const data = months[0]!;
     // the first person: days row 10, total and % as formulas
     const tot = 5 + data.cols.length;
     expect(String(m.getCell(10, tot).formula)).toMatch(/^SUM\(E10:/);
     expect(String(m.getCell(10, tot + 1).formula)).toContain('/$D$10');
     expect(m.getCell(10, 2).text).toContain(data.rows[0]!.p.name);
+    // no trailing separator on whole days ("17," / "17.")
+    expect(m.getCell(10, 4).numFmt ?? 'General').toBe('General');
+    // the project columns are wide enough for the logos
+    expect(m.getColumn(5).width).toBe(20);
     const r = wb.getWorksheet('Resumo')!;
-    expect(String(r.getCell(5, 3).formula)).toContain("'Matriz'!D");
-    const c = wb.getWorksheet('Calendário')!;
-    expect(c.getCell(5, 2).value).toBe(monthWorkdays('PT', '2026-11'));
+    expect(String(r.getCell(6, 3).formula)).toContain("'Novembro 2026'!D");
+    // Projetos: no dates nor status
+    const p = wb.getWorksheet('Projetos')!;
+    const heads = (p.getRow(4).values as unknown[]).map(String);
+    expect(heads).not.toContain('Início');
+    expect(heads).not.toContain('Estado');
+  });
+  it('several months and in English: a sheet each, Summary per month, Projects and People together', async () => {
+    const { wb } = await build(['2026-11', '2026-12'], 'en');
+    expect(wb.worksheets.map((w) => w.name)).toEqual([
+      'Summary',
+      'November 2026',
+      'December 2026',
+      'Projects',
+      'People',
+    ]);
+    const s = wb.getWorksheet('Summary')!;
+    const firstCol = (s.getColumn(1).values as unknown[]).map(String);
+    expect(firstCol).toContain('NOVEMBER 2026');
+    expect(firstCol).toContain('DECEMBER 2026');
+    // People: the days of both months
+    const pp = wb.getWorksheet('People')!;
+    expect(String(pp.getCell(5, 7).formula)).toMatch(/^'November 2026'!D\d+\+'December 2026'!D\d+$/);
   });
 });

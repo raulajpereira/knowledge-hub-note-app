@@ -257,6 +257,8 @@ export type MgProject = {
   description?: string;
   /** the manager typed by hand (someone outside Recursos), when `manager` is '' */
   managerName?: string;
+  /** created in Alocações › Mês (name, description, manager, logo): apart from the full projects */
+  simple?: boolean;
 };
 export const MG_PJ_KINDS = ['PROJ', 'UPG', 'SUP', 'INT', 'FORM', 'GERAL'] as const;
 export type MgPjKind = (typeof MG_PJ_KINDS)[number];
@@ -397,6 +399,7 @@ export const MgSchemas = {
     kind: z.enum(MG_PJ_KINDS).optional(),
     description: z.string().max(2000).optional(),
     managerName: line(120).optional(),
+    simple: z.boolean().optional(),
     // read-only here: sent back as loaded, ignored when saving
     logo: z.string().max(40).optional(),
   }),

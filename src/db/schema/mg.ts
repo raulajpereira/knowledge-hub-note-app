@@ -139,6 +139,8 @@ export const mgProjects = pgTable(
     description: text('description').notNull().default(''),
     /** the manager typed by hand (someone outside Recursos), when `managerId` is empty */
     managerName: text('manager_name').notNull().default(''),
+    /** created in Alocações › Mês with only a name, description, manager and logo (Projetos › its own tab) */
+    simple: boolean('simple').notNull().default(false),
     phases: jsonb('phases')
       .notNull()
       .default(sql`'[]'::jsonb`),

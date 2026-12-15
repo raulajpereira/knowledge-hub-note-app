@@ -454,15 +454,47 @@ test('mês: matrix and cards with photos and logos, the working days per country
   await expect(page.locator('.al-mo-card').first()).toBeVisible();
   await page.getByRole('button', { name: 'Matriz', exact: true }).click();
 
+  // the simple project lives in its own tab of Projetos, with a short page
+  await page.goto('app/mg-projects');
+  await page.getByRole('tab', { name: /Das alocações/ }).click();
+  await page
+    .getByRole('button', { name: /Projeto Simples E2E/ })
+    .first()
+    .click();
+  await expect(page.getByLabel('Nome', { exact: true })).toHaveValue('Projeto Simples E2E');
+  await expect(page.getByText('Projeto das alocações')).toBeVisible();
+  await page.getByRole('tab', { name: 'Projetos', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Projeto Simples E2E/ })).toHaveCount(0);
+  await page.goto('app/mg-alloc?v=month');
+
+  // Exportar: the language and the months (two: a sheet each)
+  await page.getByRole('button', { name: 'Exportar Excel' }).click();
+  const ex = page.getByRole('dialog', { name: 'Exportar Excel' });
+  await ex.getByRole('radio', { name: /EN · English/ }).click();
+  const next = new Date(`${ym}-15T12:00:00`);
+  next.setMonth(next.getMonth() + 1);
+  const ym2 = iso(next).slice(0, 7);
+  const title = (m: string, l: string) => {
+    const t = new Date(`${m}-15T12:00:00`).toLocaleDateString(l, { month: 'long' });
+    return `${t.charAt(0).toUpperCase()}${t.slice(1)} ${m.slice(0, 4)}`;
+  };
+  await ex.getByRole('combobox', { name: 'Até' }).click();
+  await page.getByRole('option', { name: title(ym2, 'pt-PT') }).click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Exportar Excel' }).click(),
+    ex.getByRole('button', { name: 'Exportar', exact: true }).click(),
   ]);
-  expect(download.suggestedFilename()).toBe(`Alocacoes_${ym}.xlsx`);
+  expect(download.suggestedFilename()).toBe(`Allocations_${ym}_${ym2}.xlsx`);
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile((await download.path())!);
-  expect(wb.worksheets.map((w) => w.name)).toEqual(['Resumo', 'Matriz', 'Projetos', 'Pessoas', 'Calendário']);
+  expect(wb.worksheets.map((w) => w.name)).toEqual([
+    'Summary',
+    title(ym, 'en-GB'),
+    title(ym2, 'en-GB'),
+    'Projects',
+    'People',
+  ]);
   // the logo is in the file
   expect(wb.model.media?.length ?? 0).toBeGreaterThan(0);
   expect(errors).toEqual([]);

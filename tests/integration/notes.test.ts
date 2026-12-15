@@ -2054,7 +2054,14 @@ describe.skipIf(!enabled)('notes', () => {
       {
         op: 'put',
         c: 'projects',
-        v: { ...pj, kind: 'SUP', logo: 'x', description: 'Só nome e gestor', managerName: 'Hugo Faísca' },
+        v: {
+          ...pj,
+          kind: 'SUP',
+          logo: 'x',
+          description: 'Só nome e gestor',
+          managerName: 'Hugo Faísca',
+          simple: true,
+        },
       },
       { op: 'put', c: 'settings', v: { ...d.settings, workdays: { 'PT:2026-12': 17 } } },
     ]);
@@ -2065,6 +2072,7 @@ describe.skipIf(!enabled)('notes', () => {
       logo: '',
       description: 'Só nome e gestor',
       managerName: 'Hugo Faísca',
+      simple: true,
     });
     expect(d2.settings.workdays).toEqual({ 'PT:2026-12': 17 });
     // an unknown type is refused

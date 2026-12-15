@@ -581,6 +581,7 @@ function NewProjectDialog({
       kind,
       description: desc.trim().slice(0, 2000),
       managerName: mgr === OTHER ? mgrName.trim().slice(0, 120) : '',
+      simple: true,
     };
     try {
       mg.upd((d) => void d.projects.push(pj));

@@ -1,6 +1,18 @@
 // English text of the Alocações v2 screens (alloc2) — the screens are written in
 // Portuguese like the rest of Management; mgTr() looks here after MG_EX.
 export const MG_EX_AL: Record<string, string> = {
+  'Idioma do ficheiro': 'File language',
+  '1 mês': '1 month',
+  '{n} meses · uma folha por mês': '{n} months · a sheet per month',
+  'Uma folha por mês, mais o resumo, os projetos e as pessoas.':
+    'A sheet per month, plus the summary, the projects and the people.',
+  'Projeto das alocações': 'Project from Allocations',
+  'Os dias deste projeto marcam-se em Alocações › Mês.':
+    "This project's days are set in Allocations › Month.",
+  'Abrir Alocações › Mês': 'Open Allocations › Month',
+  'Passar a projeto completo': 'Make it a full project',
+  'Remover projeto': 'Remove project',
+  'Das alocações': 'From allocations',
   'Dias no mês': 'Days in the month',
   'Dias em': 'Days in',
   'Este projeto tem uma alocação que continua noutros meses e já dá':

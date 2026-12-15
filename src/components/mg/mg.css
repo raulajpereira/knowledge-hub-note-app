@@ -630,3 +630,131 @@
 .mg-pjlogo-edit[aria-busy] > span:first-child {
   opacity: 0.5;
 }
+
+/* Projetos: the full projects / the simple ones of Alocações › Mês */
+.mg-pj-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(var(--w) / 0.08);
+  border: 1px solid rgb(var(--w) / 0.14);
+}
+.mg-pj-tabs button {
+  flex: 1;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mg-pj-tabs button[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--ink-inv);
+}
+.mg-pj-tabs button span {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(var(--w) / 0.18);
+  font-size: 11px;
+}
+.mg-spj {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 26px 30px;
+  max-width: 720px;
+}
+.mg-spj-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mg-spj-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.mg-spj-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(var(--t) / calc(0.6 * var(--t-k)));
+}
+.mg-spj-name {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  outline: none;
+}
+.mg-spj-f {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: rgb(var(--t) / calc(0.72 * var(--t-k)));
+}
+.mg-spj-f input,
+.mg-spj-f textarea {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--w) / 0.16);
+  background: rgb(var(--d) / calc(0.22 * var(--d-k)));
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+.mg-spj-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.mg-spj-note {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(var(--t) / calc(0.7 * var(--t-k)));
+}
+.mg-spj-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: oklch(calc(0.84 * var(--lk)) 0.12 240);
+  font: inherit;
+  cursor: pointer;
+}
+.mg-spj-ft {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mg-spj-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--w) / 0.2);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mg-spj-btn.danger {
+  color: var(--kh-error-text);
+}
+@media (max-width: 640px) {
+  .mg-spj-row {
+    grid-template-columns: 1fr;
+  }
+}

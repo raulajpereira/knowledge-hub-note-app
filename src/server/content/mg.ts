@@ -115,6 +115,7 @@ export async function loadMg(auth: AuthContext): Promise<MgData> {
         logo: photoVersion(p.logoKey),
         description: p.description,
         managerName: p.managerName,
+        simple: p.simple,
       })),
       ts: ts.map((t) => ({
         id: t.id,
@@ -226,6 +227,7 @@ function toRow(c: MgCollection, v: unknown) {
           kind: x.kind ?? 'PROJ',
           description: x.description ?? '',
           managerName: x.managerName ?? '',
+          simple: x.simple ?? false,
           updatedAt: now,
         },
       };

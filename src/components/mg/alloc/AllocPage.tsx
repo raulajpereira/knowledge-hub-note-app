@@ -25,7 +25,7 @@ import { ProjectsView } from './ProjectsView';
 import { CapacityView } from './CapacityView';
 import { MonthView, type MonthMode } from './MonthView';
 import { addMonths, monthBounds } from './monthData';
-import { exportMonthXlsx } from './monthXlsx';
+import { MonthExportDialog } from './MonthExportDialog';
 import { PhoneAlloc } from './Phone';
 import { GZOOMS, ZOOMS, defaultWindow, monthRange, newBooking, rangeLabel, type TZoom } from './shared';
 import './alloc.css';
@@ -90,7 +90,7 @@ export function AllocPage({ mg }: { mg: Mg }) {
   // Mês: the month in view and how it is read (matrix or a card per person)
   const [ym, setYm] = useState(() => todayIso().slice(0, 7));
   const [mmode, setMmode] = usePersistentState<MonthMode>('mg.al2.mmode', 'matrix');
-  const [xBusy, setXBusy] = useState(false);
+  const [mExp, setMExp] = useState(false);
   const [addTick, setAddTick] = useState(0);
   const [q, setQ] = useState('');
   const [nav, setNav] = useState<Nav>({ kind: 'today', n: 0 });
@@ -393,15 +393,7 @@ export function AllocPage({ mg }: { mg: Mg }) {
             {nFilters > 0 && <span className="n">{nFilters}</span>}
           </button>
           {view === 'month' && xlsxOn && (
-            <button
-              type="button"
-              className="al-pill"
-              disabled={xBusy}
-              onClick={() => {
-                setXBusy(true);
-                void exportMonthXlsx(mg, ym, people).finally(() => setXBusy(false));
-              }}
-            >
+            <button type="button" className="al-pill" onClick={() => setMExp(true)} aria-haspopup="dialog">
               <DownloadIcon />
               {tr('Exportar Excel')}
             </button>
@@ -640,6 +632,7 @@ export function AllocPage({ mg }: { mg: Mg }) {
           addTick={addTick}
         />
       )}
+      {mExp && <MonthExportDialog mg={mg} ym={ym} people={people} onClose={() => setMExp(false)} />}
       {pop?.kind === 'bk' && (
         <BookingPop
           key={pop.b.id}
