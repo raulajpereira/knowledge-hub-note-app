@@ -416,15 +416,39 @@ test('mês: matrix and cards with photos and logos, the working days per country
   await np.getByRole('button', { name: 'Criar e alocar' }).click();
   // saved, its logo sent, then the allocation (under load this can take a few seconds)
   await expect(np).toBeHidden({ timeout: 20_000 });
-  await expect(page.getByRole('dialog', { name: 'Nova alocação' })).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('dialog', { name: 'Nova alocação' }).getByRole('button', { name: 'Cancelar' }).click();
+  // then only the days: who, and how many days this month
+  const dd = page.getByRole('dialog', { name: 'Dias no mês' });
+  await expect(dd).toBeVisible({ timeout: 10_000 });
+  const ppl = await people(page);
+  const who = ppl.find((x) => x.status === 'Ativo')!;
+  await dd.getByRole('combobox', { name: 'Pessoa' }).click();
+  await page.getByRole('option', { name: who.name, exact: true }).click();
+  await dd.getByRole('textbox', { name: /^Dias em/ }).fill('3');
+  await dd.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dd).toBeHidden();
   const made = (
     (await (await page.request.get('api/v1/mg')).json()) as {
-      projects: Array<{ name: string; description: string; managerName: string; logo: string }>;
+      projects: Array<{ id: string; name: string; description: string; managerName: string; logo: string }>;
     }
   ).projects.find((p) => p.name === 'Projeto Simples E2E')!;
   expect(made).toMatchObject({ description: 'Só para alocar', managerName: 'Hugo Faísca' });
   expect(made.logo).not.toBe('');
+  // kept as an allocation of the month: 3 days = 24 h
+  await expect
+    .poll(async () =>
+      (await range(page, `${ym}-01`, `${ym}-28`)).bookings
+        .filter((b) => b.project === made.id && b.person === who.id)
+        .map((b) => [b.from.slice(0, 7), b.to.slice(0, 7), b.mode, b.value]),
+    )
+    .toEqual([[ym, ym, 'total', 24]]);
+  // the cell shows the 3 days; a click asks for the days again (here 4,5)
+  const cell = page.getByRole('cell', { name: `${who.name} · Projeto Simples E2E: 3 dias` });
+  await expect(cell).toBeVisible();
+  await cell.click();
+  await expect(dd.getByRole('textbox', { name: /^Dias em/ })).toHaveValue('3');
+  await dd.getByRole('textbox', { name: /^Dias em/ }).fill('4,5');
+  await dd.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByRole('cell', { name: `${who.name} · Projeto Simples E2E: 4,5 dias` })).toBeVisible();
   // a card per person
   await page.getByRole('button', { name: 'Pessoas', exact: true }).click();
   await expect(page.locator('.al-mo-card').first()).toBeVisible();

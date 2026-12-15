@@ -2808,3 +2808,37 @@ button.al-chip:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* Mês › the days of a person on a project */
+.al-mo-days input {
+  font:
+    600 22px 'Geist Mono',
+    monospace;
+  text-align: center;
+}
+.al-mo-days-who {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.al-mo-days-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgb(var(--t) / calc(0.7 * var(--t-k)));
+}
+.al-mo-days-warn {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: oklch(0.75 0.13 80 / 0.15);
+  font-size: 12.5px;
+}
+.al-mo-days-warn .al-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: oklch(0.82 0.12 240);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

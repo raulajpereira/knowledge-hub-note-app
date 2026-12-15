@@ -8,6 +8,7 @@ import { buildAllocWorkbook, exportFileName, oklchHex, XC, type XlsxInput } from
 // Alocações → Excel: the workbook built from the demo data (as "Exportar .xlsx" does)
 const D = mgSample(() => crypto.randomUUID(), new Date('2026-10-30T10:00:00Z'));
 const pById = Object.fromEntries(D.people.map((p) => [p.id, p]));
+const LUS = D.projects.find((p) => p.code === 'LUS-S4')!;
 const absBy = new Map<string, Absence[]>();
 for (const a of D.absences) absBy.set(a.person, [...(absBy.get(a.person) ?? []), a]);
 const env: CalcEnv = { weekly: (p) => weeklyOf(pById[p]?.cap), absences: (p) => absBy.get(p) ?? [] };
@@ -93,12 +94,11 @@ describe('alocações → xlsx', () => {
     let hatchSeen = false;
     ws.eachRow((row) => {
       const a = row.getCell(1).value as { richText?: Array<{ text: string }> } | null;
-      const code = a?.richText
+      const label = a?.richText
         ?.map((t) => t.text)
         .join('')
-        .trim()
-        .split(/\s+/)[0];
-      const pj = D.projects.find((p) => p.code === code);
+        .trim();
+      const pj = label ? D.projects.find((p) => label.startsWith(p.name)) : undefined;
       if (!pj) return;
       row.eachCell((c, col) => {
         if (col < 4 || num(c.value) <= 0) return;
@@ -144,7 +144,7 @@ describe('alocações → xlsx', () => {
     let checked = 0;
     sem.eachRow((row, rn) => {
       const a = row.getCell(1).value as { richText?: Array<{ text: string }> } | null;
-      if (!a?.richText?.some((t) => t.text === 'LUS-S4')) return;
+      if (!a?.richText?.some((t) => t.text === LUS.name)) return;
       const f = formulaOf(row.getCell(5).value);
       if (!f) return;
       // 09/11 – 15/11 = Dias columns of those days, same row
@@ -236,14 +236,17 @@ describe('alocações → xlsx', () => {
     expect(t.some((x) => x.startsWith('Legenda') && x.includes('Tentativo'))).toBe(true);
     expect(t.some((x) => x.includes('Fér = Férias'))).toBe(true);
     expect(t.some((x) => x.startsWith('PROJETOS ('))).toBe(true);
-    expect(t).toContain('LUS-S4');
+    // the project's name, never the app's internal code
+    expect(t).toContain(LUS.name);
+    expect(t).not.toContain('LUS-S4');
     expect(t.some((x) => x.startsWith('FERIADOS NACIONAIS NO PERÍODO (4)'))).toBe(true);
     expect(t).toContain('25/12/2026');
   });
 
   it('Projetos: grouped by project, a line per role', async () => {
     const t = texts((await roundTrip(input({ groupBy: 'byProject' }))).getWorksheet('Semanas')!);
-    expect(t.some((x) => x.includes('LUS-S4 · ') && x.includes('funções'))).toBe(true);
+    expect(t.some((x) => x.includes(LUS.name.toUpperCase()) && x.includes('funções'))).toBe(true);
+    expect(t.some((x) => x.includes('LUS-S4'))).toBe(false);
   });
 
   it('file name', () => {

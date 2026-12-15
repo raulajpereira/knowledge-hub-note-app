@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Popover, Select, useToast } from '@/components/ui';
 import { encodeImage } from '@/components/shell/uploadImage';
 import { MG_PJ_KINDS, type MgPjKind, type MgProject } from '@/lib/mg';
@@ -11,8 +11,13 @@ import type { Booking } from '@/lib/alloc';
 import type { Mg } from '../store';
 import { Av } from '../ui';
 import { PjLogo } from '../ProjectLogo';
+import { AL_MASK_WK, isoOf } from '@/lib/alloc';
+import { newBooking } from './shared';
 import {
   ABS_COL,
+  MONTH_DAY_H,
+  monthBounds,
+  workdaysOf,
   KIND_COLOR,
   KIND_ORDER,
   monthData,
@@ -41,7 +46,7 @@ export function MonthView({
   ym,
   mode,
   onOpen,
-  onNew,
+  addTick,
 }: {
   mg: Mg;
   people: readonly MgPerson[];
@@ -50,12 +55,21 @@ export function MonthView({
   /** a person's booking on a project (the first one of the month) */
   onOpen: (b: Booking) => void;
   /** a new booking for the person and project, in this month */
-  onNew: (person: string, project: string) => void;
+  /** "+ Alocação" in the page header (a counter): asks for a person, a project and the days */
+  addTick: number;
 }) {
   const { tr, lang } = mg;
   // the country filter: only the people of one country (and its working days)
   const [cc, setCc] = useState('');
   const [newPj, setNewPj] = useState(false);
+  // a person's days on a project this month (the only thing typed here)
+  const [days, setDays] = useState<{ person: string; project: string } | null>(null);
+  const seenTick = useRef(addTick);
+  useEffect(() => {
+    if (addTick === seenTick.current) return;
+    seenTick.current = addTick;
+    setDays({ person: '', project: '' });
+  }, [addTick]);
   const countriesAll = useMemo(
     () =>
       [...new Set(people.map((p) => p.country || 'PT'))].sort((x, y) =>
@@ -78,10 +92,7 @@ export function MonthView({
 
   const click = (r: MonthRow, c: MonthCol) => {
     if (c.id === ABS_COL) return;
-    const [A, B] = [`${ym}-01`, `${ym}-31`];
-    const b = mg.BK.find((x) => x.person === r.p.id && x.project === c.id && x.to >= A && x.from <= B);
-    if (b) onOpen(b);
-    else onNew(r.p.id, c.id);
+    setDays({ person: r.p.id, project: c.id });
   };
 
   return (
@@ -162,6 +173,19 @@ export function MonthView({
           + {tr('Projeto')}
         </button>
       </div>
+      {days && (
+        <DaysDialog
+          mg={mg}
+          ym={ym}
+          person={days.person}
+          project={days.project}
+          onClose={() => setDays(null)}
+          onOpen={(b) => {
+            setDays(null);
+            onOpen(b);
+          }}
+        />
+      )}
       {newPj && (
         <NewProjectDialog
           mg={mg}
@@ -169,7 +193,7 @@ export function MonthView({
           onClose={() => setNewPj(false)}
           onDone={(id) => {
             setNewPj(false);
-            onNew('', id);
+            setDays({ person: '', project: id });
           }}
         />
       )}
@@ -318,7 +342,7 @@ function ColHead({ mg, c }: { mg: Mg; c: MonthCol }) {
         </span>
       )}
       <b>{name}</b>
-      <small>{c.pj ? c.client || c.pj.code : tr('Férias e outras')}</small>
+      <small>{c.pj ? c.client || c.pj.description || '\u00a0' : tr('Férias e outras')}</small>
       <span className="al-mo-tp">{tr(c.kind === 'ABS' ? 'Ausência' : MG_PJ_KIND_LABEL[c.kind])}</span>
       {c.pj && <em>⏱ {dm(c.pj.to)}</em>}
     </div>
@@ -669,6 +693,183 @@ function NewProjectDialog({
             </label>
           )}
         </div>
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * Alocações › Mês: "in December, X days on project Y". The days are kept as an
+ * allocation of that month (a total of hours, 8 h a day, over its working
+ * days); an allocation that goes on into other months is left as it is, and
+ * the month's days are what it already gives plus this one.
+ */
+function DaysDialog({
+  mg,
+  ym,
+  person: person0,
+  project: project0,
+  onClose,
+  onOpen,
+}: {
+  mg: Mg;
+  ym: string;
+  person: string;
+  project: string;
+  onClose: () => void;
+  onOpen: (b: Booking) => void;
+}) {
+  const { tr, lang } = mg;
+  const [person, setPerson] = useState(person0);
+  const [project, setProject] = useState(project0);
+  const [a, b] = monthBounds(ym);
+  const A = isoOf(a);
+  const B = isoOf(b);
+  const mine = mg.BK.filter((x) => x.person === person && x.project === project && x.to >= A && x.from <= B);
+  const inside = mine.filter((x) => x.from >= A && x.to <= B);
+  const outside = mine.filter((x) => !inside.includes(x));
+  const daysOf = (list: Booking[]) => {
+    let h = 0;
+    for (const x of list) {
+      const s = mg.series(x);
+      for (let n = Math.max(a, s.from); n <= Math.min(b, s.from + s.h.length - 1); n++) h += s.h[n - s.from]!;
+    }
+    return Math.round((h / MONTH_DAY_H) * 10) / 10;
+  };
+  const fixed = daysOf(outside);
+  const now = Math.round((fixed + daysOf(inside)) * 10) / 10;
+  const [v, setV] = useState(() => (person0 && project0 && now ? String(now).replace('.', ',') : ''));
+  const p = mg.pById[person];
+  const wd = p ? workdaysOf(mg, p.country || 'PT', ym) : 0;
+  const n = Math.round(Number(v.replace(',', '.')) * 2) / 2;
+  const valid = !!person && !!project && v.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 31;
+  const tooLow = valid && n < fixed - 0.05;
+  const monthName = new Date(`${ym}-15`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'pt-PT', {
+    month: 'long',
+  });
+  const save = () => {
+    if (!valid || tooLow) return;
+    const hours = Math.round((n - fixed) * MONTH_DAY_H * 2) / 2;
+    const [keep, ...rest] = inside;
+    if (hours <= 0) mg.AL.change({ delBk: inside.map((x) => x.id) });
+    else
+      mg.AL.change({
+        bk: [
+          keep
+            ? {
+                ...keep,
+                from: A,
+                to: B,
+                mode: 'total',
+                value: hours,
+                mask: AL_MASK_WK,
+                hol: false,
+                days: {},
+                status: 'confirmed',
+              }
+            : newBooking({ person, project, from: A, to: B, mode: 'total', value: hours }),
+        ],
+        delBk: rest.map((x) => x.id),
+      });
+    onClose();
+  };
+  return (
+    <Modal
+      open
+      size="sm"
+      onClose={onClose}
+      title={tr('Dias no mês')}
+      subtitle={`${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} ${ym.slice(0, 4)}`}
+      closeLabel={tr('Fechar')}
+      footer={
+        <div className="al-mo-np-ft">
+          {inside.length > 0 && (
+            <button
+              type="button"
+              className="al-pill"
+              style={{ marginRight: 'auto' }}
+              onClick={() => {
+                mg.AL.change({ delBk: inside.map((x) => x.id) });
+                onClose();
+              }}
+            >
+              {tr('Remover')}
+            </button>
+          )}
+          <button type="button" className="al-pill" onClick={onClose}>
+            {tr('Cancelar')}
+          </button>
+          <button type="button" className="al-btn" disabled={!valid || tooLow} onClick={save}>
+            {tr('Guardar')}
+          </button>
+        </div>
+      }
+    >
+      <div className="al-mo-np-f al-mo-days">
+        {!person0 && (
+          <label>
+            <span>{tr('Pessoa')}</span>
+            <Select
+              value={person}
+              options={[
+                { value: '', label: '—' },
+                ...mg.P.filter((x) => x.status === 'Ativo').map((x) => ({ value: x.id, label: x.name })),
+              ]}
+              onChange={setPerson}
+              aria-label={tr('Pessoa')}
+              searchPlaceholder={tr('Pessoa')}
+            />
+          </label>
+        )}
+        {!project0 && (
+          <label>
+            <span>{tr('Projeto')}</span>
+            <Select
+              value={project}
+              options={[
+                { value: '', label: '—' },
+                ...mg.PJ.filter((x) => x.status !== 'Concluído').map((x) => ({ value: x.id, label: x.name })),
+              ]}
+              onChange={setProject}
+              aria-label={tr('Projeto')}
+              searchPlaceholder={tr('Projeto')}
+            />
+          </label>
+        )}
+        {(person0 || project0) && (
+          <p className="al-mo-days-who">
+            {[mg.pById[person]?.name, mg.pjById[project]?.name].filter(Boolean).join(' · ')}
+          </p>
+        )}
+        <label>
+          <span>
+            {tr('Dias em')} {monthName}
+          </span>
+          <input
+            inputMode="decimal"
+            value={v}
+            autoFocus
+            placeholder="0"
+            aria-label={`${tr('Dias em')} ${monthName}`}
+            onChange={(e) => setV(e.target.value.replace(/[^0-9.,]/g, ''))}
+            onKeyDown={(e) => e.key === 'Enter' && save()}
+          />
+        </label>
+        {p && (
+          <p className="al-mo-days-hint">
+            {tr('Dias úteis')} ({p.country || 'PT'}): <b>{wd}</b>
+            {valid && wd ? ` · ${Math.round((100 * n) / wd)}%` : ''}
+          </p>
+        )}
+        {tooLow && (
+          <p className="al-mo-days-warn">
+            {tr('Este projeto tem uma alocação que continua noutros meses e já dá')}{' '}
+            {String(fixed).replace('.', ',')} {tr('dias neste mês.')}{' '}
+            <button type="button" className="al-link" onClick={() => onOpen(outside[0]!)}>
+              {tr('Abrir essa alocação')}
+            </button>
+          </p>
+        )}
       </div>
     </Modal>
   );

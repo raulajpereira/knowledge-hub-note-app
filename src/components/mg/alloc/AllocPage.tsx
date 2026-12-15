@@ -91,6 +91,7 @@ export function AllocPage({ mg }: { mg: Mg }) {
   const [ym, setYm] = useState(() => todayIso().slice(0, 7));
   const [mmode, setMmode] = usePersistentState<MonthMode>('mg.al2.mmode', 'matrix');
   const [xBusy, setXBusy] = useState(false);
+  const [addTick, setAddTick] = useState(0);
   const [q, setQ] = useState('');
   const [nav, setNav] = useState<Nav>({ kind: 'today', n: 0 });
   const [vis, setVis] = useState<[Dn, Dn]>(win);
@@ -172,17 +173,7 @@ export function AllocPage({ mg }: { mg: Mg }) {
   const openAb = useCallback((a: Absence, isNew: boolean) => setPop({ kind: 'ab', a, isNew }), []);
   const addNew = () => {
     if (view === 'month') {
-      const [a, b] = monthBounds(ym);
-      openBk(
-        newBooking({
-          project: fl.proj || mg.PJ.find((p) => p.status !== 'Concluído')?.id || '',
-          from: isoOf(a),
-          to: isoOf(b),
-          mode: 'total',
-          value: 8,
-        }),
-        true,
-      );
+      setAddTick((n) => n + 1);
       return;
     }
     const t = dnOf(isoOf(vis[0]));
@@ -646,13 +637,7 @@ export function AllocPage({ mg }: { mg: Mg }) {
           ym={ym}
           mode={mmode}
           onOpen={(b) => openBk(b, false)}
-          onNew={(person, project) => {
-            const [a, b] = monthBounds(ym);
-            openBk(
-              newBooking({ person, project, from: isoOf(a), to: isoOf(b), mode: 'total', value: 8 }),
-              true,
-            );
-          }}
+          addTick={addTick}
         />
       )}
       {pop?.kind === 'bk' && (

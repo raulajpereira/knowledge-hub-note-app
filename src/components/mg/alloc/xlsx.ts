@@ -183,13 +183,13 @@ export function exportRows(x: XlsxInput): Row[] {
   if (x.groupBy === 'byProject') {
     // Projetos: one group per project, a line per role (the person or "Por atribuir")
     const ids = [...new Set(bks.filter((b) => !b.person || pById[b.person]).map((b) => b.project))];
-    for (const id of ids.sort((a, b) => (pjById[a]?.code ?? '').localeCompare(pjById[b]?.code ?? ''))) {
+    for (const id of ids.sort((a, b) => (pjById[a]?.name ?? '').localeCompare(pjById[b]?.name ?? ''))) {
       const pj = pjById[id];
       const list = bks.filter((b) => b.project === id && (b.person ? pById[b.person] : x.showPh));
       if (!list.length) continue;
       out.push({
         k: 'g',
-        label: `${pj?.code ?? '?'} · ${pj?.name ?? ''}`,
+        label: pj?.name ?? '?',
         color: oklchHex(pj?.color ?? ''),
         sub: tr(`${list.length} funções`),
       });
@@ -234,7 +234,7 @@ export function exportRows(x: XlsxInput): Row[] {
       }
     const label = (k: string) =>
       x.groupBy === 'project'
-        ? `${pjById[k]?.code ?? '?'} · ${pjById[k]?.name ?? ''}`
+        ? (pjById[k]?.name ?? '?')
         : (x.clients.find((c) => c.id === k)?.name ?? tr('Sem cliente'));
     for (const [k, ids] of [...keys.entries()].sort((a, b) => label(a[0]).localeCompare(label(b[0])))) {
       const ps = people.filter((p) => ids.has(p.id));
@@ -650,7 +650,7 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
             { text: '   ', font: font() },
             row.who != null
               ? { text: row.who, font: font({ size: 9, bold: !!b.person, italic: !b.person }) }
-              : { text: pj?.code ?? '?', font: font({ size: 8.5, bold: true, name: 'Courier New' }) },
+              : { text: pj?.name ?? '?', font: font({ size: 8.5, bold: true }) },
             ...(tent
               ? [
                   {
@@ -905,11 +905,11 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
     tentCells(r, personRows.length ? pTentRows : tentRows, 'FFC9B6F2');
     for (let c = 1; c <= last; c++) ws.getCell(r, c).border = {};
 
-    // legend blocks: the projects (colour, code, name, client) and the national holidays
+    // legend blocks: the projects (colour, name, client; never the app's internal code) and the national holidays
     const used = [...new Set(rows.flatMap((w) => (w.k === 'b' ? [w.b.project] : [])))]
       .map((id) => pjById[id])
       .filter((p): p is MgProject => !!p)
-      .sort((a, b) => a.code.localeCompare(b.code));
+      .sort((a, b) => a.name.localeCompare(b.name));
     const hols: Array<[Dn, string]> = [];
     for (let n = F; n <= T; n++) {
       const h = holidayOf(n);
@@ -942,12 +942,7 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
     };
     block(`${tr('PROJETOS')} (${used.length})  ·  ${tr('cor das células')}`);
     for (const pj of used)
-      line(
-        pj.code,
-        `${pj.name} · ${x.clients.find((c) => c.id === pj.client)?.name ?? '—'}`,
-        solid(oklchHex(pj.color)),
-        true,
-      );
+      line(pj.name, x.clients.find((c) => c.id === pj.client)?.name ?? '—', solid(oklchHex(pj.color)));
     block(`${tr('FERIADOS NACIONAIS NO PERÍODO')} (${hols.length})`);
     for (const [n, h] of hols)
       line(dmy(n), `${h} · ${weekday.format(new Date(n * 86_400_000))}`, solid(C.holiday));
