@@ -2051,12 +2051,21 @@ describe.skipIf(!enabled)('notes', () => {
     expect(pj.logo).toBe('');
     await mg.applyMgOps(a, [
       { op: 'put', c: 'people', v: { ...p, country: 'AO' } },
-      { op: 'put', c: 'projects', v: { ...pj, kind: 'SUP', logo: 'x' } },
+      {
+        op: 'put',
+        c: 'projects',
+        v: { ...pj, kind: 'SUP', logo: 'x', description: 'Só nome e gestor', managerName: 'Hugo Faísca' },
+      },
       { op: 'put', c: 'settings', v: { ...d.settings, workdays: { 'PT:2026-12': 17 } } },
     ]);
     const d2 = await mg.loadMg(a);
     expect(d2.people.find((x) => x.id === p.id)!.country).toBe('AO');
-    expect(d2.projects.find((x) => x.id === pj.id)).toMatchObject({ kind: 'SUP', logo: '' });
+    expect(d2.projects.find((x) => x.id === pj.id)).toMatchObject({
+      kind: 'SUP',
+      logo: '',
+      description: 'Só nome e gestor',
+      managerName: 'Hugo Faísca',
+    });
     expect(d2.settings.workdays).toEqual({ 'PT:2026-12': 17 });
     // an unknown type is refused
     expect(

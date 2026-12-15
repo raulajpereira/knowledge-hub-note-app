@@ -46,6 +46,8 @@ type Store = {
   setAll: (d: MgData) => void;
   /** a change the server already has (e.g. a photo uploaded through its own route): no ops */
   local: (fn: (d: MgData) => void) => void;
+  /** send the pending changes now (e.g. before a route needs the new row) */
+  flush: () => Promise<void>;
 };
 const Ctx = createContext<Store | null>(null);
 
@@ -128,7 +130,7 @@ export function MgProvider({ children }: { children: React.ReactNode }) {
     setD(d);
   }, []);
 
-  const value = useMemo(() => (D ? { D, upd, setAll, local } : null), [D, upd, setAll, local]);
+  const value = useMemo(() => (D ? { D, upd, setAll, local, flush } : null), [D, upd, setAll, local, flush]);
   if (!value) return <div aria-busy="true" style={{ flex: 1 }} />;
   return (
     <Ctx.Provider value={value}>
@@ -145,7 +147,7 @@ export function useMgStore() {
 
 /** Derived values and helpers of the prototype's _rv(), for every page. */
 export function useMg() {
-  const { D, upd, setAll, local } = useMgStore();
+  const { D, upd, setAll, local, flush } = useMgStore();
   const AL = useAl();
   const { lang } = useI18n();
   const router = useRouter();
@@ -354,6 +356,6 @@ export function useMg() {
     [router],
   );
   const confirmTr = useCallback((s: string) => window.confirm(tr(s)), [tr]);
-  return { D, upd, setAll, local, lang, tr, nav, team, setTeam, cf: confirmTr, vp, ...m };
+  return { D, upd, setAll, local, flush, lang, tr, nav, team, setTeam, cf: confirmTr, vp, ...m };
 }
 export type Mg = ReturnType<typeof useMg>;

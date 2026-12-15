@@ -126,7 +126,7 @@ export function monthData(mg: Mg, ym: string, people: readonly MgPerson[]): Mont
         id,
         kind: (pj?.kind ?? 'PROJ') as MonthKind,
         pj,
-        gp: pj ? (mg.pById[pj.manager]?.name ?? '') : '',
+        gp: pj ? (mg.pById[pj.manager]?.name ?? pj.managerName ?? '') : '',
         client: pj ? (mg.cById[pj.client]?.name ?? '') : '',
         total: 0,
       };

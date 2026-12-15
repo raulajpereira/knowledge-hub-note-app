@@ -1,7 +1,10 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { Popover } from '@/components/ui';
+import { Modal, Popover, Select, useToast } from '@/components/ui';
+import { encodeImage } from '@/components/shell/uploadImage';
+import { MG_PJ_KINDS, type MgPjKind, type MgProject } from '@/lib/mg';
+import { Flag } from './Flag';
 import { monthWorkdays } from '@/lib/alloc';
 import { MG_COUNTRY_LABEL, MG_PJ_KIND_LABEL, type MgPerson } from '@/lib/mg';
 import type { Booking } from '@/lib/alloc';
@@ -26,7 +29,6 @@ import {
 // read it: the matrix (people × projects) or a card per person.
 
 export type MonthMode = 'matrix' | 'people';
-const FLAG: Record<string, string> = { PT: '🇵🇹', AO: '🇦🇴', MZ: '🇲🇿' };
 
 const fmt = (x: number, lang: string) =>
   x.toLocaleString(lang === 'en' ? 'en-GB' : 'pt-PT', { maximumFractionDigits: 1 });
@@ -51,7 +53,18 @@ export function MonthView({
   onNew: (person: string, project: string) => void;
 }) {
   const { tr, lang } = mg;
-  const data = useMemo(() => monthData(mg, ym, people), [mg, ym, people]);
+  // the country filter: only the people of one country (and its working days)
+  const [cc, setCc] = useState('');
+  const [newPj, setNewPj] = useState(false);
+  const countriesAll = useMemo(
+    () =>
+      [...new Set(people.map((p) => p.country || 'PT'))].sort((x, y) =>
+        x === 'PT' ? -1 : y === 'PT' ? 1 : x.localeCompare(y),
+      ),
+    [people],
+  );
+  const shown = useMemo(() => (cc ? people.filter((p) => (p.country || 'PT') === cc) : people), [people, cc]);
+  const data = useMemo(() => monthData(mg, ym, shown), [mg, ym, shown]);
   const [kinds, setKinds] = useState<MonthKind[]>([]);
   const cols = kinds.length ? data.cols.filter((c) => kinds.includes(c.kind)) : data.cols;
   const kindsHere = KIND_ORDER.filter((k) => data.cols.some((c) => c.kind === k));
@@ -101,8 +114,8 @@ export function MonthView({
             {tr('Dias úteis em')} {monthName}
           </small>
           <div className="al-mo-cals">
-            {(data.countries.length ? data.countries : ['PT']).map((cc) => (
-              <Workdays key={cc} mg={mg} cc={cc} ym={ym} />
+            {(countriesAll.length ? countriesAll : ['PT']).map((c) => (
+              <Workdays key={c} mg={mg} cc={c} ym={ym} />
             ))}
           </div>
         </div>
@@ -130,7 +143,36 @@ export function MonthView({
             {tr(k === 'ABS' ? 'Ausências' : MG_PJ_KIND_LABEL[k])}
           </button>
         ))}
+        <span style={{ flex: 1 }} />
+        {countriesAll.length > 1 && (
+          <div className="al-mo-cc-sel">
+            <Select
+              value={cc}
+              options={[
+                { value: '', label: tr('Todos os países') },
+                ...countriesAll.map((c) => ({ value: c, label: tr(MG_COUNTRY_LABEL[c] ?? c) })),
+              ]}
+              onChange={setCc}
+              aria-label={tr('País')}
+              searchPlaceholder={tr('País')}
+            />
+          </div>
+        )}
+        <button type="button" className="al-pill" onClick={() => setNewPj(true)}>
+          + {tr('Projeto')}
+        </button>
       </div>
+      {newPj && (
+        <NewProjectDialog
+          mg={mg}
+          ym={ym}
+          onClose={() => setNewPj(false)}
+          onDone={(id) => {
+            setNewPj(false);
+            onNew('', id);
+          }}
+        />
+      )}
 
       {!data.rows.length ? (
         <div className="al-mo-empty">{tr('Ninguém corresponde aos filtros.')}</div>
@@ -173,7 +215,7 @@ function Workdays({ mg, cc, ym }: { mg: Mg; cc: string; ym: string }) {
           setOpen(true);
         }}
       >
-        {FLAG[cc] ?? ''} {cc} <b>{typed ?? auto}</b>
+        <Flag cc={cc} /> {cc} <b>{typed ?? auto}</b>
       </button>
       {open && (
         <Popover
@@ -444,5 +486,190 @@ function Cards({ mg, data }: { mg: Mg; data: MonthData }) {
         );
       })}
     </div>
+  );
+}
+
+const PALETTE = [
+  'oklch(0.72 0.13 250)',
+  'oklch(0.72 0.13 300)',
+  'oklch(0.74 0.12 80)',
+  'oklch(0.72 0.1 190)',
+  'oklch(0.72 0.14 150)',
+  'oklch(0.7 0.15 25)',
+];
+/** A short code from the name ("Fatura Eletrónica" → "FE-01"), unique among the projects. */
+function codeOf(mg: Mg, name: string) {
+  const w = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .match(/[A-Z0-9]+/g) ?? ['PRJ'];
+  const base = (w.length > 1 ? w.map((x) => x[0]).join('') : w[0]!).slice(0, 6);
+  const taken = new Set(mg.PJ.map((p) => p.code));
+  for (let i = 1; ; i++) {
+    const c = `${base}-${String(i).padStart(2, '0')}`;
+    if (!taken.has(c)) return c;
+  }
+}
+
+/** Alocações › Mês › "+ Projeto": a simple project (name, description, manager, logo, type). */
+function NewProjectDialog({
+  mg,
+  ym,
+  onClose,
+  onDone,
+}: {
+  mg: Mg;
+  ym: string;
+  onClose: () => void;
+  onDone: (id: string) => void;
+}) {
+  const { tr } = mg;
+  const toast = useToast();
+  const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
+  const [mgr, setMgr] = useState('');
+  const [mgrName, setMgrName] = useState('');
+  const [kind, setKind] = useState<MgPjKind>('PROJ');
+  const [logo, setLogo] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
+  const [busy, setBusy] = useState(false);
+  const OTHER = '\u0000other';
+  const save = async () => {
+    if (!name.trim()) return;
+    setBusy(true);
+    const id = crypto.randomUUID();
+    const y = +ym.slice(0, 4);
+    const pj: MgProject = {
+      id,
+      team: mg.team !== 'all' ? mg.team : '',
+      code: codeOf(mg, name),
+      name: name.trim().slice(0, 200),
+      client: '',
+      budget: 0,
+      from: `${ym}-01`,
+      to: `${y}-12-31`,
+      color: PALETTE[mg.PJ.length % PALETTE.length]!,
+      status: 'Ativo',
+      manager: mgr && mgr !== OTHER ? mgr : '',
+      phases: [],
+      modules: [],
+      kind,
+      description: desc.trim().slice(0, 2000),
+      managerName: mgr === OTHER ? mgrName.trim().slice(0, 120) : '',
+    };
+    try {
+      mg.upd((d) => void d.projects.push(pj));
+      // the logo's route needs the project saved first
+      await mg.flush();
+      if (logo) {
+        const body = await encodeImage('logo', logo);
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/api/v1/mg/projects/${id}/logo`, {
+          method: 'PUT',
+          headers: { 'Content-Type': body.type },
+          body,
+          credentials: 'same-origin',
+        });
+        const r = (await res.json().catch(() => ({}))) as { logo?: string };
+        if (res.ok && r.logo)
+          mg.local((d) => {
+            const x = d.projects.find((p) => p.id === id);
+            if (x) x.logo = r.logo;
+          });
+        else toast({ message: tr('Não foi possível guardar o logótipo.'), tone: 'error' });
+      }
+      onDone(id);
+    } catch {
+      toast({ message: tr('Não foi possível criar o projeto.'), tone: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={tr('Novo projeto')}
+      subtitle={tr('Um projeto simples, também visível em Projetos (onde pode completar os dados).')}
+      closeLabel={tr('Fechar')}
+      footer={
+        <div className="al-mo-np-ft">
+          <button type="button" className="al-pill" onClick={onClose}>
+            {tr('Cancelar')}
+          </button>
+          <button
+            type="button"
+            className="al-btn"
+            disabled={busy || !name.trim()}
+            onClick={() => void save()}
+          >
+            {tr('Criar e alocar')}
+          </button>
+        </div>
+      }
+    >
+      <div className="al-mo-np">
+        <label className="al-mo-np-logo">
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a local preview (blob:)
+            <img src={preview} alt="" />
+          ) : (
+            <span>{tr('Logótipo')}</span>
+          )}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            aria-label={tr('Carregar logótipo')}
+            onChange={(e) => {
+              const f = e.target.files?.[0] ?? null;
+              setLogo(f);
+              setPreview(f ? URL.createObjectURL(f) : '');
+            }}
+          />
+        </label>
+        <div className="al-mo-np-f">
+          <label>
+            <span>{tr('Nome')} *</span>
+            <input value={name} maxLength={200} autoFocus onChange={(e) => setName(e.target.value)} />
+          </label>
+          <label>
+            <span>{tr('Descrição')}</span>
+            <textarea value={desc} maxLength={2000} rows={3} onChange={(e) => setDesc(e.target.value)} />
+          </label>
+          <div className="al-mo-np-row">
+            <label>
+              <span>{tr('Gestor')}</span>
+              <Select
+                value={mgr}
+                options={[
+                  { value: '', label: '—' },
+                  ...mg.ALLP.filter((p) => p.status === 'Ativo').map((p) => ({ value: p.id, label: p.name })),
+                  { value: OTHER, label: tr('Outra pessoa (escrever)…') },
+                ]}
+                onChange={setMgr}
+                aria-label={tr('Gestor')}
+                searchPlaceholder={tr('Gestor')}
+              />
+            </label>
+            <label>
+              <span>{tr('Tipo')}</span>
+              <Select
+                value={kind}
+                options={MG_PJ_KINDS.map((k) => ({ value: k, label: tr(MG_PJ_KIND_LABEL[k]) }))}
+                onChange={(v) => setKind(v as MgPjKind)}
+                aria-label={tr('Tipo')}
+                searchPlaceholder={tr('Tipo')}
+              />
+            </label>
+          </div>
+          {mgr === OTHER && (
+            <label>
+              <span>{tr('Nome do gestor')}</span>
+              <input value={mgrName} maxLength={120} onChange={(e) => setMgrName(e.target.value)} />
+            </label>
+          )}
+        </div>
+      </div>
+    </Modal>
   );
 }

@@ -113,6 +113,8 @@ export async function loadMg(auth: AuthContext): Promise<MgData> {
         modules: p.modules,
         kind: p.kind as MgPjKind,
         logo: photoVersion(p.logoKey),
+        description: p.description,
+        managerName: p.managerName,
       })),
       ts: ts.map((t) => ({
         id: t.id,
@@ -222,6 +224,8 @@ function toRow(c: MgCollection, v: unknown) {
           phases: x.phases,
           modules: x.modules ?? [],
           kind: x.kind ?? 'PROJ',
+          description: x.description ?? '',
+          managerName: x.managerName ?? '',
           updatedAt: now,
         },
       };

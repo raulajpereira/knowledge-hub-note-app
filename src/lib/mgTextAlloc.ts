@@ -1,6 +1,20 @@
 // English text of the Alocações v2 screens (alloc2) — the screens are written in
 // Portuguese like the rest of Management; mgTr() looks here after MG_EX.
 export const MG_EX_AL: Record<string, string> = {
+  'Todos os países': 'All countries',
+  País: 'Country',
+  'Novo projeto': 'New project',
+  'Um projeto simples, também visível em Projetos (onde pode completar os dados).':
+    'A simple project, also in Projects (where its details can be completed).',
+  'Criar e alocar': 'Create and allocate',
+  Logótipo: 'Logo',
+  Nome: 'Name',
+  Descrição: 'Description',
+  Gestor: 'Manager',
+  'Outra pessoa (escrever)…': 'Someone else (type)…',
+  'Nome do gestor': "Manager's name",
+  'Não foi possível criar o projeto.': 'Could not create the project.',
+  'Gestor (fora da equipa)': 'Manager (outside the team)',
   Matriz: 'Matrix',
   'Ver como': 'View as',
   'Mês anterior': 'Previous month',

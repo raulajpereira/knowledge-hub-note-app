@@ -136,6 +136,9 @@ export const mgProjects = pgTable(
     kind: text('kind').notNull().default('PROJ'),
     /** the project's logo in object storage (set only through /mg/projects/:id/logo) */
     logoKey: text('logo_key'),
+    description: text('description').notNull().default(''),
+    /** the manager typed by hand (someone outside Recursos), when `managerId` is empty */
+    managerName: text('manager_name').notNull().default(''),
     phases: jsonb('phases')
       .notNull()
       .default(sql`'[]'::jsonb`),

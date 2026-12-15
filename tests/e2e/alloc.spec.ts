@@ -400,6 +400,31 @@ test('mês: matrix and cards with photos and logos, the working days per country
   await pt.click();
   await page.getByRole('dialog').getByRole('button', { name: 'Repor calculado' }).click();
   await expect(pt.locator('b')).toHaveText(String(auto));
+  // the working days' chips draw their flag (emoji flags are not shown on Windows)
+  await expect(pt.locator('svg')).toBeVisible();
+  // a simple project (name, description, manager typed by hand), then its allocation
+  await page.getByRole('button', { name: '+ Projeto' }).click();
+  const np = page.getByRole('dialog', { name: 'Novo projeto' });
+  await np.getByLabel('Nome *').fill('Projeto Simples E2E');
+  await np.getByLabel('Descrição').fill('Só para alocar');
+  await np.getByRole('combobox', { name: 'Gestor' }).click();
+  await page.getByRole('option', { name: 'Outra pessoa (escrever)…' }).click();
+  await np.getByLabel('Nome do gestor').fill('Hugo Faísca');
+  await np
+    .getByLabel('Carregar logótipo')
+    .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png });
+  await np.getByRole('button', { name: 'Criar e alocar' }).click();
+  // saved, its logo sent, then the allocation (under load this can take a few seconds)
+  await expect(np).toBeHidden({ timeout: 20_000 });
+  await expect(page.getByRole('dialog', { name: 'Nova alocação' })).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('dialog', { name: 'Nova alocação' }).getByRole('button', { name: 'Cancelar' }).click();
+  const made = (
+    (await (await page.request.get('api/v1/mg')).json()) as {
+      projects: Array<{ name: string; description: string; managerName: string; logo: string }>;
+    }
+  ).projects.find((p) => p.name === 'Projeto Simples E2E')!;
+  expect(made).toMatchObject({ description: 'Só para alocar', managerName: 'Hugo Faísca' });
+  expect(made.logo).not.toBe('');
   // a card per person
   await page.getByRole('button', { name: 'Pessoas', exact: true }).click();
   await expect(page.locator('.al-mo-card').first()).toBeVisible();

@@ -254,6 +254,9 @@ export type MgProject = {
   kind?: MgPjKind;
   /** version of the logo ('' or absent = none; changed only by /mg/projects/:id/logo) */
   logo?: string;
+  description?: string;
+  /** the manager typed by hand (someone outside Recursos), when `manager` is '' */
+  managerName?: string;
 };
 export const MG_PJ_KINDS = ['PROJ', 'UPG', 'SUP', 'INT', 'FORM', 'GERAL'] as const;
 export type MgPjKind = (typeof MG_PJ_KINDS)[number];
@@ -392,6 +395,8 @@ export const MgSchemas = {
       .refine((m) => new Set(m).size === m.length)
       .optional(),
     kind: z.enum(MG_PJ_KINDS).optional(),
+    description: z.string().max(2000).optional(),
+    managerName: line(120).optional(),
     // read-only here: sent back as loaded, ignored when saving
     logo: z.string().max(40).optional(),
   }),

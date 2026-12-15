@@ -510,6 +510,7 @@ export function MgProjects({ mg }: { mg: Mg }) {
               opts: MG_PJ_KINDS.map((k) => ({ v: k, l: tr(MG_PJ_KIND_LABEL[k]) })),
               onChange: set('kind'),
             },
+            { label: tr('Descrição'), val: sel.description ?? '', onChange: set('description') },
             {
               label: tr('Gestor'),
               val: sel.manager,
@@ -522,6 +523,15 @@ export function MgProjects({ mg }: { mg: Mg }) {
               ],
               onChange: set('manager'),
             },
+            ...(sel.manager
+              ? []
+              : [
+                  {
+                    label: tr('Gestor (fora da equipa)'),
+                    val: sel.managerName ?? '',
+                    onChange: set('managerName'),
+                  },
+                ]),
             {
               label: tr('Orçamento'),
               val: sel.budget,
