@@ -118,6 +118,65 @@ export function ptHolidays(y: number): Map<Dn, string> {
 export const holidayOf = (n: Dn): string | null => ptHolidays(yearOf(n)).get(n) ?? null;
 export const holidayName = (k: string, lang: string) => AL_HOLIDAYS[k]?.[lang === 'en' ? 1 : 0] ?? k;
 
+// ── Alocações › Mês: working days per country ────────────────────────────────
+/** The countries whose national holidays are known (others count weekdays only). */
+export const AL_COUNTRIES = ['PT', 'AO', 'MZ'] as const;
+const ccCache = new Map<string, Set<Dn>>();
+/**
+ * The national holidays of a country in a year (days off on weekdays).
+ * Angola: Lei 11/18; Moçambique: a holiday on a Sunday is taken on the Monday.
+ */
+export function countryHolidays(cc: string, y: number): Set<Dn> {
+  const k = `${cc}:${y}`;
+  const hit = ccCache.get(k);
+  if (hit) return hit;
+  const fx = (m: number, d: number) => Date.UTC(y, m - 1, d) / AL_DAY_MS;
+  const e = easterDn(y);
+  let days: Dn[] = [];
+  if (cc === 'PT') days = [...ptHolidays(y).keys()];
+  else if (cc === 'AO')
+    days = [
+      fx(1, 1),
+      fx(2, 4),
+      e - 47,
+      fx(3, 8),
+      fx(3, 23),
+      fx(4, 4),
+      e - 2,
+      fx(5, 1),
+      fx(9, 17),
+      fx(11, 2),
+      fx(11, 11),
+      fx(12, 25),
+    ];
+  else if (cc === 'MZ')
+    days = [
+      fx(1, 1),
+      fx(2, 3),
+      fx(4, 7),
+      fx(5, 1),
+      fx(6, 25),
+      fx(9, 7),
+      fx(9, 25),
+      fx(10, 4),
+      fx(12, 25),
+    ].map((n) => (wdOf(n) === 6 ? n + 1 : n));
+  const out = new Set(days);
+  ccCache.set(k, out);
+  return out;
+}
+/** Weekdays of a month (`ym` 'YYYY-MM') that are not national holidays of the country. */
+export function monthWorkdays(cc: string, ym: string): number {
+  const y = +ym.slice(0, 4);
+  const m = +ym.slice(5, 7);
+  const a = Date.UTC(y, m - 1, 1) / AL_DAY_MS;
+  const b = Date.UTC(y, m, 1) / AL_DAY_MS;
+  const hol = countryHolidays(cc, y);
+  let n = 0;
+  for (let d = a; d < b; d++) if (wdOf(d) < 5 && !hol.has(d)) n++;
+  return n;
+}
+
 // ── Data ─────────────────────────────────────────────────────────────────────
 export const BK_MODES = ['hpd', 'hpw', 'pct', 'fte', 'total'] as const;
 export type BkMode = (typeof BK_MODES)[number];

@@ -602,3 +602,31 @@
     height: 28px !important;
   }
 }
+
+/* Projetos / Alocações › Mês: a project's logo on a white tile (logos are made for light backgrounds) */
+.mg-pjlogo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 10px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.22);
+}
+.mg-pjlogo img {
+  max-width: 86%;
+  max-height: 80%;
+  object-fit: contain;
+}
+.mg-pjlogo b {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.mg-pjlogo-edit {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.mg-pjlogo-edit[aria-busy] > span:first-child {
+  opacity: 0.5;
+}

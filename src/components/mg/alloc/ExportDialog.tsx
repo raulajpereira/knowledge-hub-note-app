@@ -78,7 +78,13 @@ export function ExportDialog({
   const weeks = Math.max(1, Math.round((range[1] - range[0] + 1) / 7));
 
   const team = mg.D.teams.find((x) => x.id === mg.team);
-  const VIEW: Record<View, string> = { tl: 'Pessoas', grid: 'Grelha', proj: 'Projetos', cap: 'Capacidade' };
+  const VIEW: Record<View, string> = {
+    tl: 'Pessoas',
+    grid: 'Grelha',
+    proj: 'Projetos',
+    cap: 'Capacidade',
+    month: 'Mês',
+  };
   const filters = [
     fl.proj && `${tr('Projeto')}: ${mg.pjById[fl.proj]?.code ?? '—'}`,
     fl.client && `${tr('Cliente')}: ${mg.D.clients.find((c) => c.id === fl.client)?.name ?? '—'}`,

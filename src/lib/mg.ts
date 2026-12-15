@@ -200,6 +200,8 @@ export type MgPerson = {
   /** version of the photo ('' or absent = none; changed only by /mg/people/:id/photo) */
   photo?: string;
   skills: Record<string, number>;
+  /** where the person works (ISO country, 'PT' when absent): the working days of Alocações › Mês */
+  country?: string;
 };
 /** Time at the company from the hire date to `today` (both 'YYYY-MM-DD'); null before the hire date. */
 export function mgTenure(hired: string, today: string): { y: number; m: number; d: number } | null {
@@ -248,7 +250,24 @@ export type MgProject = {
   phases: MgPhase[];
   /** SAP modules the project covers (SAP_MODULES ids or the tenant's own names), in the order picked */
   modules?: string[];
+  /** Projeto, Upgrade, Suporte, Interno, Formação, Geral ('PROJ' when absent) */
+  kind?: MgPjKind;
+  /** version of the logo ('' or absent = none; changed only by /mg/projects/:id/logo) */
+  logo?: string;
 };
+export const MG_PJ_KINDS = ['PROJ', 'UPG', 'SUP', 'INT', 'FORM', 'GERAL'] as const;
+export type MgPjKind = (typeof MG_PJ_KINDS)[number];
+export const MG_PJ_KIND_LABEL: Record<MgPjKind, string> = {
+  PROJ: 'Projeto',
+  UPG: 'Upgrade',
+  SUP: 'Suporte',
+  INT: 'Interno',
+  FORM: 'Formação',
+  GERAL: 'Geral',
+};
+export const MG_COUNTRY_LABEL: Record<string, string> = { PT: 'Portugal', AO: 'Angola', MZ: 'Moçambique' };
+/** The countries whose working days are known (weekends and national holidays, lib/alloc). */
+export const MG_COUNTRIES = ['PT', 'AO', 'MZ'] as const;
 export type MgTs = {
   id: string;
   person: string;
@@ -275,6 +294,8 @@ export type MgSettings = {
   xskn?: Record<string, string>;
   xrole?: Record<string, string>;
   hiddenAreas?: string[];
+  /** working days of a country and month typed by hand ('PT:2026-12' → 17), over the computed ones */
+  workdays?: Record<string, number>;
 };
 export type MgData = {
   clients: MgClient[];
@@ -346,6 +367,10 @@ export const MgSchemas = {
     // read-only here: sent back as loaded, ignored when saving
     photo: z.string().max(40).optional(),
     skills: z.record(key, z.number().int().min(1).max(20)).refine((m) => Object.keys(m).length <= 100),
+    country: z
+      .string()
+      .regex(/^[A-Z]{2}$/)
+      .optional(),
   }),
   projects: z.strictObject({
     id: z.uuid(),
@@ -366,6 +391,9 @@ export const MgSchemas = {
       .max(MG_PJ_MOD_MAX)
       .refine((m) => new Set(m).size === m.length)
       .optional(),
+    kind: z.enum(MG_PJ_KINDS).optional(),
+    // read-only here: sent back as loaded, ignored when saving
+    logo: z.string().max(40).optional(),
   }),
   ts: z.strictObject({
     id: z.uuid(),
@@ -401,6 +429,10 @@ export const MgSchemas = {
     xskn: z.record(key, line(60)).optional(),
     xrole: z.record(key, line(120)).optional(),
     hiddenAreas: z.array(key).max(60).optional(),
+    workdays: z
+      .record(z.string().regex(/^[A-Z]{2}:\d{4}-(0[1-9]|1[0-2])$/), z.number().min(0).max(31).multipleOf(0.5))
+      .refine((m) => Object.keys(m).length <= 600)
+      .optional(),
   }),
 };
 export const MgOp = z.discriminatedUnion('op', [

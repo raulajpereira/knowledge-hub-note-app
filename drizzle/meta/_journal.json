@@ -456,6 +456,13 @@
       "when": 1795017600000,
       "tag": "0064_helpdesk",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797292800000,
+      "tag": "0065_alloc_month",
+      "breakpoints": true
     }
   ]
 }

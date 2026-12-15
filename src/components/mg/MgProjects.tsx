@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { MG_PST, MG_RST, mgEur, mgModSkill, wLbl, type MgProject } from '@/lib/mg';
+import {
+  MG_PJ_KIND_LABEL,
+  MG_PJ_KINDS,
+  MG_PST,
+  MG_RST,
+  mgEur,
+  mgModSkill,
+  wLbl,
+  type MgProject,
+} from '@/lib/mg';
+import { ProjectLogoEdit } from './ProjectLogo';
 import { modColor } from '@/lib/sap';
 import { mgL } from '@/lib/mgText';
 import { dnOf, effortLabel, fmtDay, isIsoDay } from '@/lib/alloc';
@@ -374,6 +384,7 @@ export function MgProjects({ mg }: { mg: Mg }) {
     <Split page="mg_projects" list={side} param="pj" backTitle={`${sel.code} · ${sel.name}`}>
       <div style={css('display:flex;flex-direction:column;gap:18px;padding:24px 26px 30px;')}>
         <div style={css('display:flex;align-items:flex-start;gap:14px;min-width:0;')}>
+          <ProjectLogoEdit mg={mg} p={sel} />
           <div style={css('flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;')}>
             <div style={css('display:flex;align-items:center;gap:8px;')}>
               <span style={css(`width:10px;height:10px;border-radius:50%;background:${sel.color};`)} />
@@ -492,6 +503,12 @@ export function MgProjects({ mg }: { mg: Mg }) {
               val: sel.status,
               opts: Object.keys(MG_PST).map((s) => ({ v: s, l: tr(s) })),
               onChange: set('status'),
+            },
+            {
+              label: tr('Tipo'),
+              val: sel.kind ?? 'PROJ',
+              opts: MG_PJ_KINDS.map((k) => ({ v: k, l: tr(MG_PJ_KIND_LABEL[k]) })),
+              onChange: set('kind'),
             },
             {
               label: tr('Gestor'),

@@ -2037,6 +2037,46 @@ describe.skipIf(!enabled)('notes', () => {
     expect(await codeOf(ph.readPersonPhoto(a, p.id))).toBe('not_found');
   });
 
+  it('Alocações › Mês: a person’s country, a project’s type and logo (own tenant only, kept by the sweep)', async () => {
+    const mg = await import('@/server/content/mg');
+    const ph = await import('@/server/content/mgPhoto');
+    const a = await signedIn('mgm-a@example.pt');
+    const b = await signedIn('mgm-b@example.pt');
+    await mg.resetMgSample(a);
+    const d = await mg.loadMg(a);
+    const p = d.people[0]!;
+    const pj = d.projects[0]!;
+    expect(p.country).toBe('PT');
+    expect(pj.kind).toBe('PROJ');
+    expect(pj.logo).toBe('');
+    await mg.applyMgOps(a, [
+      { op: 'put', c: 'people', v: { ...p, country: 'AO' } },
+      { op: 'put', c: 'projects', v: { ...pj, kind: 'SUP', logo: 'x' } },
+      { op: 'put', c: 'settings', v: { ...d.settings, workdays: { 'PT:2026-12': 17 } } },
+    ]);
+    const d2 = await mg.loadMg(a);
+    expect(d2.people.find((x) => x.id === p.id)!.country).toBe('AO');
+    expect(d2.projects.find((x) => x.id === pj.id)).toMatchObject({ kind: 'SUP', logo: '' });
+    expect(d2.settings.workdays).toEqual({ 'PT:2026-12': 17 });
+    // an unknown type is refused
+    expect(
+      await codeOf(mg.applyMgOps(a, [{ op: 'put', c: 'projects', v: { ...pj, kind: 'XPTO' } as never }])),
+    ).toBe('invalid_input');
+    // the logo: a real image only, the tenant's own project only
+    expect(await codeOf(ph.putProjectLogo(a, pj.id, new TextEncoder().encode('<svg onload=x>')))).toBe(
+      'unsupported_image',
+    );
+    expect(await codeOf(ph.putProjectLogo(b, pj.id, PNG))).toBe('not_found');
+    const v = await ph.putProjectLogo(a, pj.id, PNG);
+    expect((await ph.readProjectLogo(a, pj.id)).type).toBe('image/png');
+    expect(await codeOf(ph.readProjectLogo(b, pj.id))).toBe('not_found');
+    expect((await mg.loadMg(a)).projects.find((x) => x.id === pj.id)!.logo).toBe(v);
+    const keys = await admin.unsafe('select k from kh_storage_keys() k');
+    expect(keys.some((r) => String(r.k).endsWith(v))).toBe(true);
+    await ph.deleteProjectLogo(a, pj.id);
+    expect((await mg.loadMg(a)).projects.find((x) => x.id === pj.id)!.logo).toBe('');
+  });
+
   it('management projects in tasks, issues and transports: own tenant only, cleared when deleted', async () => {
     const mg = await import('@/server/content/mg');
     const { createTask, updateTask } = await import('@/server/content/tasks');

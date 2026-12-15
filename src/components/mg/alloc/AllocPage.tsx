@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import {
   dnOf,
   isoOf,
+  todayIso,
   monthStart,
   sumDays,
   type Absence,
@@ -22,11 +23,14 @@ import { Timeline, type GroupBy, type Nav, type Unit } from './Timeline';
 import { Grid, type GUnit } from './Grid';
 import { ProjectsView } from './ProjectsView';
 import { CapacityView } from './CapacityView';
+import { MonthView, type MonthMode } from './MonthView';
+import { addMonths, monthBounds } from './monthData';
+import { exportMonthXlsx } from './monthXlsx';
 import { PhoneAlloc } from './Phone';
 import { GZOOMS, ZOOMS, defaultWindow, monthRange, newBooking, rangeLabel, type TZoom } from './shared';
 import './alloc.css';
 
-export type View = 'tl' | 'grid' | 'proj' | 'cap';
+export type View = 'tl' | 'grid' | 'proj' | 'cap' | 'month';
 export type Filters = {
   proj?: string;
   client?: string;
@@ -83,6 +87,10 @@ export function AllocPage({ mg }: { mg: Mg }) {
   const [groupBy, setGroupBy] = usePersistentState<GroupBy>('mg.al2.group', 'team');
   const [fl, setFl] = usePersistentState<Filters>('mg.al2.filters', {});
   const [win, setWin] = useState<[Dn, Dn]>(defaultWindow);
+  // Mês: the month in view and how it is read (matrix or a card per person)
+  const [ym, setYm] = useState(() => todayIso().slice(0, 7));
+  const [mmode, setMmode] = usePersistentState<MonthMode>('mg.al2.mmode', 'matrix');
+  const [xBusy, setXBusy] = useState(false);
   const [q, setQ] = useState('');
   const [nav, setNav] = useState<Nav>({ kind: 'today', n: 0 });
   const [vis, setVis] = useState<[Dn, Dn]>(win);
@@ -102,7 +110,8 @@ export function AllocPage({ mg }: { mg: Mg }) {
     const k = `${want}|${wantF}|${wantPj}`;
     if (applied.current === k) return;
     applied.current = k;
-    if (want === 'tl' || want === 'grid' || want === 'proj' || want === 'cap') setView(want);
+    if (want === 'tl' || want === 'grid' || want === 'proj' || want === 'cap' || want === 'month')
+      setView(want);
     if (wantF === 'over' || wantPj)
       setFl({ ...(wantF === 'over' ? { over: true } : {}), ...(wantPj ? { proj: wantPj } : {}) });
   }, [want, wantF, wantPj, setView, setFl]);
@@ -114,6 +123,14 @@ export function AllocPage({ mg }: { mg: Mg }) {
     },
     [mg.AL],
   );
+
+  // Mês: its days loaded, and the people filtered over that month
+  useEffect(() => {
+    if (view !== 'month') return;
+    const [a, b] = monthBounds(ym);
+    mg.AL.ensure(a, b);
+    setVis((o) => (o[0] === a && o[1] === b ? o : [a, b]));
+  }, [view, ym, mg.AL]);
 
   const qq = q.trim().toLowerCase();
   const nFilters = [fl.proj, fl.client, fl.area, fl.over, fl.free, fl.hideTent, fl.hidePh, fl.hideAbs].filter(
@@ -154,6 +171,20 @@ export function AllocPage({ mg }: { mg: Mg }) {
   const openBk = useCallback((b: Booking, isNew: boolean) => setPop({ kind: 'bk', b, isNew }), []);
   const openAb = useCallback((a: Absence, isNew: boolean) => setPop({ kind: 'ab', a, isNew }), []);
   const addNew = () => {
+    if (view === 'month') {
+      const [a, b] = monthBounds(ym);
+      openBk(
+        newBooking({
+          project: fl.proj || mg.PJ.find((p) => p.status !== 'Concluído')?.id || '',
+          from: isoOf(a),
+          to: isoOf(b),
+          mode: 'total',
+          value: 8,
+        }),
+        true,
+      );
+      return;
+    }
     const t = dnOf(isoOf(vis[0]));
     const mon = Math.max(t, dnOf(mg.wk(0)));
     openBk(
@@ -173,6 +204,7 @@ export function AllocPage({ mg }: { mg: Mg }) {
     ['grid', 'Grelha'],
     ['proj', 'Projetos'],
     ['cap', 'Capacidade'],
+    ['month', 'Mês'],
   ];
   const isTl = view === 'tl';
   // the capacity view has its own unit (FTE by default)
@@ -186,7 +218,9 @@ export function AllocPage({ mg }: { mg: Mg }) {
         ? tr('Escreva numa célula: distribui pelos dias úteis (feriados e ausências contam 0)')
         : view === 'proj'
           ? tr('Por projeto · uma linha por função · sem pessoa = por atribuir')
-          : tr('Procura vs capacidade por área SAP · férias e feriados descontados');
+          : view === 'month'
+            ? tr('Dias por pessoa e projeto · % sobre os dias úteis do país de cada pessoa')
+            : tr('Procura vs capacidade por área SAP · férias e feriados descontados');
   const GROUPS: Array<[GroupBy, string]> = [
     ['team', 'Equipa'],
     ['project', 'Projeto'],
@@ -367,7 +401,21 @@ export function AllocPage({ mg }: { mg: Mg }) {
             {tr('Filtros')}
             {nFilters > 0 && <span className="n">{nFilters}</span>}
           </button>
-          {view !== 'cap' && xlsxOn && (
+          {view === 'month' && xlsxOn && (
+            <button
+              type="button"
+              className="al-pill"
+              disabled={xBusy}
+              onClick={() => {
+                setXBusy(true);
+                void exportMonthXlsx(mg, ym, people).finally(() => setXBusy(false));
+              }}
+            >
+              <DownloadIcon />
+              {tr('Exportar Excel')}
+            </button>
+          )}
+          {view !== 'cap' && view !== 'month' && xlsxOn && (
             <button type="button" className="al-pill" onClick={() => setExpOpen(true)} aria-haspopup="dialog">
               <DownloadIcon />
               {tr('Exportar')}
@@ -414,81 +462,131 @@ export function AllocPage({ mg }: { mg: Mg }) {
             + {tr('Alocação')}
           </button>
         </div>
-        <div className="al-head-row">
-          {isTl || view === 'proj' ? (
-            <span className="al-seg" role="group" aria-label={tr('Zoom')}>
-              {ZOOMS.filter(([k]) => isTl || k !== 'day').map(([k, l]) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={tz === k || (!isTl && tz === 'day' && k === 'week')}
-                  onClick={() => setTz(k)}
-                >
-                  {tr(l)}
-                </button>
-              ))}
-            </span>
-          ) : view === 'grid' ? (
-            <span className="al-seg" role="group" aria-label={tr('Período')}>
-              {GZOOMS.map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={gz === k} onClick={() => setGz(k)}>
-                  {tr(l)}
-                </button>
-              ))}
-            </span>
-          ) : (
-            <span className="al-seg" role="group" aria-label={tr('Período')}>
-              <button type="button" aria-pressed>
-                {tr('Meses')}
-              </button>
-            </span>
-          )}
-          {navBtns}
-          <span className="al-range">
-            {view === 'cap'
-              ? monthRange(monthStart(vis[0]), monthStart(vis[0], 12) - 1, lang)
-              : span > 70
-                ? monthRange(vis[0], vis[1], lang)
-                : rangeLabel(vis[0], vis[1], lang)}
-          </span>
-          <span style={{ flex: 1 }} />
-          {(isTl || view === 'proj') && legend}
-          {isTl && (
-            <span className="al-seg" role="group" aria-label={tr('Unidade')}>
+        {view === 'month' ? (
+          <div className="al-head-row">
+            <span className="al-seg" role="group" aria-label={tr('Ver como')}>
               {(
                 [
-                  ['hpd', 'h/dia'],
-                  ['pct', '%'],
-                  ['total', 'Total'],
+                  ['matrix', 'Matriz'],
+                  ['people', 'Pessoas'],
                 ] as const
               ).map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={unit === k} onClick={() => setUnit(k)}>
+                <button key={k} type="button" aria-pressed={mmode === k} onClick={() => setMmode(k)}>
                   {tr(l)}
                 </button>
               ))}
             </span>
-          )}
-          {(view === 'grid' || view === 'cap' || view === 'proj') && (
-            <span className="al-seg" role="group" aria-label={tr('Unidade')}>
-              {(
-                (view === 'cap'
-                  ? [
-                      ['fte', 'FTE'],
-                      ['h', 'h'],
-                    ]
-                  : [
-                      ['h', view === 'grid' ? 'Horas' : 'h/sem'],
-                      ['pct', '%'],
-                      ['fte', 'FTE'],
-                    ]) as Array<[GUnit, string]>
-              ).map(([k, l]) => (
-                <button key={k} type="button" aria-pressed={gunit === k} onClick={() => setGunit(k)}>
-                  {tr(l)}
-                </button>
-              ))}
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <button
+                type="button"
+                className="al-pill sm"
+                style={{ padding: '0 10px' }}
+                aria-label={tr('Mês anterior')}
+                title={tr('Mês anterior')}
+                onClick={() => setYm((v) => addMonths(v, -1))}
+              >
+                ‹
+              </button>
+              <button type="button" className="al-pill sm" onClick={() => setYm(todayIso().slice(0, 7))}>
+                {tr('Este mês')}
+              </button>
+              <button
+                type="button"
+                className="al-pill sm"
+                style={{ padding: '0 10px' }}
+                aria-label={tr('Mês seguinte')}
+                title={tr('Mês seguinte')}
+                onClick={() => setYm((v) => addMonths(v, 1))}
+              >
+                ›
+              </button>
             </span>
-          )}
-        </div>
+            <span className="al-range">
+              {((x) => x.charAt(0).toUpperCase() + x.slice(1))(
+                new Date(`${ym}-15`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'pt-PT', {
+                  month: 'long',
+                  year: 'numeric',
+                }),
+              )}
+            </span>
+          </div>
+        ) : (
+          <div className="al-head-row">
+            {isTl || view === 'proj' ? (
+              <span className="al-seg" role="group" aria-label={tr('Zoom')}>
+                {ZOOMS.filter(([k]) => isTl || k !== 'day').map(([k, l]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={tz === k || (!isTl && tz === 'day' && k === 'week')}
+                    onClick={() => setTz(k)}
+                  >
+                    {tr(l)}
+                  </button>
+                ))}
+              </span>
+            ) : view === 'grid' ? (
+              <span className="al-seg" role="group" aria-label={tr('Período')}>
+                {GZOOMS.map(([k, l]) => (
+                  <button key={k} type="button" aria-pressed={gz === k} onClick={() => setGz(k)}>
+                    {tr(l)}
+                  </button>
+                ))}
+              </span>
+            ) : (
+              <span className="al-seg" role="group" aria-label={tr('Período')}>
+                <button type="button" aria-pressed>
+                  {tr('Meses')}
+                </button>
+              </span>
+            )}
+            {navBtns}
+            <span className="al-range">
+              {view === 'cap'
+                ? monthRange(monthStart(vis[0]), monthStart(vis[0], 12) - 1, lang)
+                : span > 70
+                  ? monthRange(vis[0], vis[1], lang)
+                  : rangeLabel(vis[0], vis[1], lang)}
+            </span>
+            <span style={{ flex: 1 }} />
+            {(isTl || view === 'proj') && legend}
+            {isTl && (
+              <span className="al-seg" role="group" aria-label={tr('Unidade')}>
+                {(
+                  [
+                    ['hpd', 'h/dia'],
+                    ['pct', '%'],
+                    ['total', 'Total'],
+                  ] as const
+                ).map(([k, l]) => (
+                  <button key={k} type="button" aria-pressed={unit === k} onClick={() => setUnit(k)}>
+                    {tr(l)}
+                  </button>
+                ))}
+              </span>
+            )}
+            {(view === 'grid' || view === 'cap' || view === 'proj') && (
+              <span className="al-seg" role="group" aria-label={tr('Unidade')}>
+                {(
+                  (view === 'cap'
+                    ? [
+                        ['fte', 'FTE'],
+                        ['h', 'h'],
+                      ]
+                    : [
+                        ['h', view === 'grid' ? 'Horas' : 'h/sem'],
+                        ['pct', '%'],
+                        ['fte', 'FTE'],
+                      ]) as Array<[GUnit, string]>
+                ).map(([k, l]) => (
+                  <button key={k} type="button" aria-pressed={gunit === k} onClick={() => setGunit(k)}>
+                    {tr(l)}
+                  </button>
+                ))}
+              </span>
+            )}
+          </div>
+        )}
       </header>
       {view === 'tl' && (
         <div className="al-body">
@@ -541,6 +639,22 @@ export function AllocPage({ mg }: { mg: Mg }) {
         />
       )}
       {view === 'cap' && <CapacityView mg={mg} unit={gunit} nav={nav} fl={fl} onView={onView} />}
+      {view === 'month' && (
+        <MonthView
+          mg={mg}
+          people={people}
+          ym={ym}
+          mode={mmode}
+          onOpen={(b) => openBk(b, false)}
+          onNew={(person, project) => {
+            const [a, b] = monthBounds(ym);
+            openBk(
+              newBooking({ person, project, from: isoOf(a), to: isoOf(b), mode: 'total', value: 8 }),
+              true,
+            );
+          }}
+        />
+      )}
       {pop?.kind === 'bk' && (
         <BookingPop
           key={pop.b.id}

@@ -8,6 +8,8 @@ import { useId, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   MG_COST,
+  MG_COUNTRIES,
+  MG_COUNTRY_LABEL,
   MG_PERSON_STATUS,
   MG_RATE,
   mgAv,
@@ -507,6 +509,12 @@ export function MgPeople({ mg }: { mg: Mg }) {
               title={tr('Contacto')}
               fields={[
                 { label: tr('Localização'), val: sel.loc, onChange: set('loc') },
+                {
+                  label: tr('País (dias úteis)'),
+                  val: sel.country ?? 'PT',
+                  opts: MG_COUNTRIES.map((c) => ({ v: c, l: tr(MG_COUNTRY_LABEL[c]!) })),
+                  onChange: set('country'),
+                },
                 { label: tr('Email'), val: sel.email, type: 'email', onChange: set('email') },
                 {
                   label: tr('Telefone'),

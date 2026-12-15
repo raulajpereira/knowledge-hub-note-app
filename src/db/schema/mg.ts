@@ -106,6 +106,8 @@ export const mgPeople = pgTable(
     av: text('av').notNull(),
     /** the person's photo in object storage (set only through /mg/people/:id/photo) */
     photoKey: text('photo_key'),
+    /** where the person works (ISO country): its working days in Alocações › Mês */
+    country: text('country').notNull().default('PT'),
     skills: jsonb('skills')
       .notNull()
       .default(sql`'{}'::jsonb`),
@@ -130,6 +132,10 @@ export const mgProjects = pgTable(
     color: text('color').notNull(),
     status: text('status').notNull(),
     managerId: uuid('manager_id').references(() => mgPeople.id, { onDelete: 'set null' }),
+    /** Projeto, Upgrade, Suporte, Interno, Formação, Geral (MG_PJ_KINDS) */
+    kind: text('kind').notNull().default('PROJ'),
+    /** the project's logo in object storage (set only through /mg/projects/:id/logo) */
+    logoKey: text('logo_key'),
     phases: jsonb('phases')
       .notNull()
       .default(sql`'[]'::jsonb`),

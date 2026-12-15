@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { dnOf, holidayOf } from '@/lib/alloc';
 
 // Alocações v2: create by dragging on the timeline (the linked h/dia · % ·
 // total fields), resize and move by dragging, Alt+drag copies, Ctrl+Z undoes,
@@ -112,6 +113,8 @@ const nextMonday = () => {
   d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
   return iso(d);
 };
+/** Working days from Monday to Friday of a week (a national holiday counts 0). */
+const workdays = (mon: string) => [0, 1, 2, 3, 4].filter((k) => !holidayOf(dnOf(addD(mon, k)))).length;
 
 test('timeline: drag to create with the linked fields, resize, move, Alt+drag copy, undo, absence', async ({
   page,
@@ -140,15 +143,16 @@ test('timeline: drag to create with the linked fields, resize, move, Alt+drag co
   const dm = (x: string) => `${x.slice(8, 10)}/${x.slice(5, 7)}/${x.slice(0, 4)}`;
   await expect(pop.getByLabel('De', { exact: true })).toHaveValue(dm(mon));
   await expect(pop.getByLabel('Até', { exact: true })).toHaveValue(dm(addD(mon, 4)));
-  // typing 75 % gives 6 h a day and 30 h in total (5 working days, 8 h capacity)
+  // typing 75 % gives 6 h a day and 30 h in total (5 working days, 8 h capacity; a holiday counts 0)
+  const wd = workdays(mon);
   await pop.getByLabel('% capacidade').click();
   await pop.getByLabel('% capacidade').fill('75');
   await expect(pop.getByLabel('Horas/dia')).toHaveValue('6');
-  await expect(pop.getByLabel('Total')).toHaveValue('30');
+  await expect(pop.getByLabel('Total')).toHaveValue(String(6 * wd));
   await expect(pop.getByLabel('FTE')).toHaveValue('0,75');
   // and the total back to h/dia
   await pop.getByLabel('Total').click();
-  await pop.getByLabel('Total').fill('20');
+  await pop.getByLabel('Total').fill(String(4 * wd));
   await expect(pop.getByLabel('Horas/dia')).toHaveValue('4');
   await pop.getByLabel('Função').fill('Teste E2E');
   await pop.getByRole('button', { name: 'Criar alocação' }).click();
@@ -156,7 +160,7 @@ test('timeline: drag to create with the linked fields, resize, move, Alt+drag co
   const mine = async () => (await range(page)).bookings.filter((b) => b.person === p.id);
   await expect.poll(async () => (await mine()).length).toBe(1);
   const b0 = (await mine())[0]!;
-  expect(b0).toMatchObject({ from: mon, to: addD(mon, 4), mode: 'total', value: 20, role: 'Teste E2E' });
+  expect(b0).toMatchObject({ from: mon, to: addD(mon, 4), mode: 'total', value: 4 * wd, role: 'Teste E2E' });
 
   // resize by the right edge: two more days (the weekend is in the range, not in the mask)
   const bar = page.locator(`[data-item="${b0.id}"]`);
@@ -352,5 +356,65 @@ test('export: Exportar → the dialog → a real .xlsx with the 3 sheets (built 
     /^\d{2}\/\d{2} – \d{2}\/\d{2}\nS\d+/,
   );
   await expect(dlg).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('mês: matrix and cards with photos and logos, the working days per country, the 5-sheet Excel', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await login(page);
+  // a logo for a project (Projetos), shown in the month's columns
+  const mg = (await (await page.request.get('api/v1/mg')).json()) as {
+    projects: Array<{ id: string; name: string }>;
+  };
+  const ym = iso(new Date()).slice(0, 7);
+  const busy = (await range(page, `${ym}-01`, `${ym}-28`)).bookings.find((b) => b.person);
+  const pj = mg.projects.find((p) => p.id === busy?.project) ?? mg.projects[0]!;
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  const up = await page.request.put(`api/v1/mg/projects/${pj.id}/logo`, {
+    data: png,
+    headers: { 'Content-Type': 'image/png' },
+  });
+  expect(up.ok()).toBe(true);
+
+  await page.goto('app/mg-alloc?v=month');
+  await expect(page.getByRole('tab', { name: 'Mês' })).toHaveAttribute('aria-selected', 'true');
+  const mx = page.getByRole('table', { name: 'Alocações do mês' });
+  await expect(mx).toBeVisible();
+  await expect(mx.locator('.al-mo-ph img').first()).toBeVisible();
+  await expect(page.getByText('Ocupação média')).toBeVisible();
+  // the working days of Portugal this month, typed by hand, then back to the computed number
+  const pt = page.locator('.al-mo-cal', { hasText: 'PT' });
+  const auto = Number(await pt.locator('b').innerText());
+  await pt.click();
+  const dlg = page.getByRole('dialog', { name: /Dias úteis · Portugal/ });
+  await dlg.getByLabel('Dias úteis deste mês').fill(String(auto - 3));
+  await dlg.getByRole('button', { name: 'Guardar' }).click();
+  await expect(pt).toHaveAttribute('data-typed', 'true');
+  await expect(pt.locator('b')).toHaveText(String(auto - 3));
+  await pt.click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Repor calculado' }).click();
+  await expect(pt.locator('b')).toHaveText(String(auto));
+  // a card per person
+  await page.getByRole('button', { name: 'Pessoas', exact: true }).click();
+  await expect(page.locator('.al-mo-card').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Matriz', exact: true }).click();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exportar Excel' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe(`Alocacoes_${ym}.xlsx`);
+  const ExcelJS = (await import('exceljs')).default;
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.readFile((await download.path())!);
+  expect(wb.worksheets.map((w) => w.name)).toEqual(['Resumo', 'Matriz', 'Projetos', 'Pessoas', 'Calendário']);
+  // the logo is in the file
+  expect(wb.model.media?.length ?? 0).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

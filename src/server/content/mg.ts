@@ -24,6 +24,7 @@ import {
   type MgOpT,
   type MgExpPart,
   type MgPerson,
+  type MgPjKind,
   type MgProject,
   type MgReq,
   type MgSettings,
@@ -94,6 +95,7 @@ export async function loadMg(auth: AuthContext): Promise<MgData> {
         av: p.av,
         photo: photoVersion(p.photoKey),
         skills: p.skills as Record<string, number>,
+        country: p.country,
       })),
       projects: pj.map((p) => ({
         id: p.id,
@@ -109,6 +111,8 @@ export async function loadMg(auth: AuthContext): Promise<MgData> {
         manager: n(p.managerId),
         phases: p.phases as MgProject['phases'],
         modules: p.modules,
+        kind: p.kind as MgPjKind,
+        logo: photoVersion(p.logoKey),
       })),
       ts: ts.map((t) => ({
         id: t.id,
@@ -217,6 +221,7 @@ function toRow(c: MgCollection, v: unknown) {
           managerId: r('people', x.manager),
           phases: x.phases,
           modules: x.modules ?? [],
+          kind: x.kind ?? 'PROJ',
           updatedAt: now,
         },
       };
