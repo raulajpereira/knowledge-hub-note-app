@@ -124,8 +124,16 @@ function picIn(
   if (!p) return;
   const { w, h } = fit(p, maxW, maxH);
   const id = wb.addImage(p);
+  // the offset inside the cell in EMU (9525 a pixel), given as such: exceljs's own conversion of a
+  // fractional column / row uses a much smaller cell, which put the pictures near the left edge
+  const EMU = 9525;
   ws.addImage(id, {
-    tl: { col: col - 1 + (cellW - w) / 2 / cellW, row: row - 1 + (cellH - h) / 2 / cellH },
+    tl: {
+      nativeCol: col - 1,
+      nativeColOff: Math.max(0, Math.round(((cellW - w) / 2) * EMU)),
+      nativeRow: row - 1,
+      nativeRowOff: Math.max(0, Math.round(((cellH - h) / 2) * EMU)),
+    } as never,
     ext: { width: w, height: h },
     editAs: 'oneCell',
   });

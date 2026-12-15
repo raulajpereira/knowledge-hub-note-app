@@ -120,6 +120,33 @@ describe('the Excel', () => {
     expect(heads).not.toContain('Início');
     expect(heads).not.toContain('Estado');
   });
+  it('a logo is centred in its column (offset in EMU, its own proportions)', async () => {
+    const data = monthData(mgOf(), '2026-11', people);
+    const c = data.cols.find((x) => x.pj)!;
+    // a 1×1 PNG said to be 200×50: it fits in 110×50 as 110×28 (wide logo)
+    const png =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const buf = await buildMonthWorkbook(ExcelJS, {
+      months: [data],
+      lang: 'pt',
+      tr: (s) => s,
+      scope: 'Equipa',
+      photos: {},
+      logos: { [c.id]: { base64: png, extension: 'png', w: 200, h: 50 } },
+      brand: null,
+      now: new Date('2026-11-02T10:00:00Z'),
+    }).xlsx.writeBuffer();
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buf as ArrayBuffer);
+    const img = wb.getWorksheet('Novembro 2026')!.getImages()[0]!;
+    const tl = img.range.tl as unknown as { nativeColOff: number; nativeRowOff: number };
+    const ext = (img.range as unknown as { ext: { width: number; height: number } }).ext;
+    expect(ext.width).toBe(110);
+    expect(ext.height).toBe(28);
+    // column 20 wide = 145 px: (145 - 110) / 2 = 17.5 px; row 46 pt = 61 px: (61 - 28) / 2 = 16.5 px
+    expect(tl.nativeColOff).toBe(Math.round(17.5 * 9525));
+    expect(tl.nativeRowOff).toBe(Math.round(16.5 * 9525));
+  });
   it('several months and in English: a sheet each, Summary per month, Projects and People together', async () => {
     const { wb } = await build(['2026-11', '2026-12'], 'en');
     expect(wb.worksheets.map((w) => w.name)).toEqual([
