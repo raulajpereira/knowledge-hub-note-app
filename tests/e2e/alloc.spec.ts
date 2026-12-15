@@ -471,6 +471,8 @@ test('mês: matrix and cards with photos and logos, the working days per country
   await page.getByRole('button', { name: 'Exportar Excel' }).click();
   const ex = page.getByRole('dialog', { name: 'Exportar Excel' });
   await ex.getByRole('radio', { name: /EN · English/ }).click();
+  await expect(ex.getByRole('radio', { name: /EN · English/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(ex.getByRole('radio', { name: /PT · Português/ })).toHaveAttribute('aria-checked', 'false');
   const next = new Date(`${ym}-15T12:00:00`);
   next.setMonth(next.getMonth() + 1);
   const ym2 = iso(next).slice(0, 7);
