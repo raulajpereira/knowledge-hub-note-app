@@ -1,5 +1,7 @@
 'use client';
 
+import { AL_DAY_H } from './units';
+import { wholeDaysBooking } from './monthData';
 import { bodyZoom } from '@/components/ui/zoom';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -103,6 +105,15 @@ const MODES: Array<[BkMode, string, string]> = [
   ['fte', 'FTE', ''],
   ['total', 'Total', 'h'],
 ];
+// in days: the same fields counted in days (8 h)
+const MODES_D: Array<[BkMode, string, string]> = [
+  ['hpd', 'Dias/dia', 'd'],
+  ['hpw', 'Dias/semana', 'd'],
+  ['pct', '% capacidade', '%'],
+  ['fte', 'FTE', ''],
+  ['total', 'Total', 'd'],
+];
+const isHours = (m: BkMode) => m === 'hpd' || m === 'hpw' || m === 'total';
 
 /** A labelled field of the dialogs: the label above, the control under it. */
 export function Fld({
@@ -151,7 +162,9 @@ export function BookingPop({
   const formId = useId();
   const [b, setB] = useState<Booking>(draft);
   // what is being typed in the effort field of the current mode
-  const [typed, setTyped] = useState<string>(fmtNum(draft.value, lang, 2));
+  // hours per field, or days (8 h) when the person works in days
+  const k = (m: BkMode) => (mg.du === 'd' && isHours(m) ? AL_DAY_H : 1);
+  const [typed, setTyped] = useState<string>(fmtNum(draft.value / k(draft.mode), lang, 2));
   const set = (p: Partial<Booking>) => setB((o) => ({ ...o, ...p }));
   const person = b.person ? mg.pById[b.person] : undefined;
   const ok = isIsoDay(b.from) && isIsoDay(b.to) && b.from <= b.to && !!b.project;
@@ -177,28 +190,33 @@ export function BookingPop({
   const typeIn = (mode: BkMode, raw: string) => {
     setTyped(raw);
     const v = Number(raw.replace(',', '.'));
-    if (Number.isFinite(v) && v >= 0) set({ mode, value: v });
+    if (Number.isFinite(v) && v >= 0) set({ mode, value: v * k(mode) });
   };
   const switchMode = (mode: BkMode) => {
     if (mode === b.mode) return;
     const v = ok ? convertValue(b, mode, mg.env) : b.value;
     setB((o) => ({ ...o, mode, value: v }));
-    setTyped(fmtNum(v, lang, 2));
+    setTyped(fmtNum(v / k(mode), lang, 2));
   };
   const shown = (m: BkMode) => {
     if (m === b.mode) return typed;
     if (!eq) return '';
-    return fmtNum(eq[m], lang, m === 'fte' ? 2 : 1);
+    return fmtNum(eq[m] / k(m), lang, m === 'fte' ? 2 : 1);
   };
   const finish = () => {
     if (!ok) return;
     let out = { ...b, role: b.role.trim().slice(0, 120) };
     // typed hours in half hours (0.5 h is the smallest step)
-    if (out.mode === 'hpd' || out.mode === 'hpw' || out.mode === 'total') out.value = roundStep(out.value);
+    if (isHours(out.mode))
+      out.value =
+        mg.du === 'd' ? (Math.round((out.value / AL_DAY_H) * 2) / 2) * AL_DAY_H : roundStep(out.value);
     if (out.mode === 'fte') out.value = Math.min(3, Math.round(out.value * 100) / 100);
     if (out.mode === 'pct') out.value = Math.min(300, Math.round(out.value));
     if (out.mode === 'hpd') out.value = Math.min(24, out.value);
     if (!out.person && !out.role) out = { ...out, role: tr('Por atribuir') };
+    // in days a total is whole days from the start of the range (spread when they don't fit)
+    if (mg.du === 'd' && out.mode === 'total')
+      out = wholeDaysBooking(mg, out, dnOf(out.from), dnOf(out.to), out.value) ?? out;
     onSave(out);
   };
   const roleSugg = useMemo(() => {
@@ -304,7 +322,7 @@ export function BookingPop({
         </div>
         <Fld as="div" label={tr('Esforço')} hint={tr('escreva num dos campos, os outros acompanham')}>
           <div className="al-eff" role="group" aria-label={tr('Esforço')}>
-            {MODES.map(([m, l, u]) => (
+            {(mg.du === 'd' ? MODES_D : MODES).map(([m, l, u]) => (
               <label key={m} className={b.mode === m ? 'on' : ''}>
                 <span className="k">{tr(l)}</span>
                 <span className="v">
@@ -417,7 +435,9 @@ export function BookingPop({
               <span>
                 {person?.name}{' '}
                 {tr(
-                  `chega a ${fmtNum(conflict.peak, lang)}h/dia (capacidade ${fmtNum(conflict.peakCap, lang)}h).`,
+                  mg.du === 'd'
+                    ? `chega a ${fmtNum(conflict.peak / AL_DAY_H, lang, 2)} d/dia (capacidade ${fmtNum(conflict.peakCap / AL_DAY_H, lang, 2)} d).`
+                    : `chega a ${fmtNum(conflict.peak, lang)}h/dia (capacidade ${fmtNum(conflict.peakCap, lang)}h).`,
                 )}{' '}
                 {tr('É só um aviso: pode manter assim.')}
               </span>
@@ -433,10 +453,14 @@ export function BookingPop({
                     className="al-act"
                     onClick={() => {
                       set({ mode: 'hpd', value: conflict.fits });
-                      setTyped(fmtNum(conflict.fits, lang));
+                      setTyped(fmtNum(conflict.fits / k('hpd'), lang));
                     }}
                   >
-                    {tr(`só o que cabe (${fmtNum(conflict.fits, lang)}h/dia)`)}
+                    {tr(
+                      mg.du === 'd'
+                        ? `só o que cabe (${fmtNum(conflict.fits / AL_DAY_H, lang, 2)} d/dia)`
+                        : `só o que cabe (${fmtNum(conflict.fits, lang)}h/dia)`,
+                    )}
                   </button>
                 )}
                 <button type="button" className="al-act" onClick={() => set({ status: 'tentative' })}>

@@ -14,6 +14,7 @@ import {
   ABS_COL,
   monthData,
   monthDaysBooking,
+  wholeDaysBooking,
   spreadMonthBookings,
   workdaysOf,
 } from '@/components/mg/alloc/monthData';
@@ -204,5 +205,31 @@ describe('days in the month as whole days', () => {
     } as unknown as Mg);
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ ym: '2026-12', days: 3.5 });
+  });
+});
+
+describe('hours or days', () => {
+  const noAbs: CalcEnv = { weekly: () => 40, absences: () => [] };
+  const mg = { env: noAbs } as unknown as Mg;
+  const base = { ...D.bookings[0]!, person: 'p-x', days: {} };
+  it('hours as whole days from the start of any period, what is left on the last day', () => {
+    // week of 14 Dec 2026 (Mon–Fri): 19 h = 8 + 8 + 3
+    const b = wholeDaysBooking(mg, base, dnOf('2026-12-14'), dnOf('2026-12-20'), 19)!;
+    expect([b.from, b.to, b.mode, b.value, b.days]).toEqual([
+      '2026-12-14',
+      '2026-12-16',
+      'hpd',
+      8,
+      { '2026-12-16': 3 },
+    ]);
+    // more than the week holds: nothing (spread as before)
+    expect(wholeDaysBooking(mg, base, dnOf('2026-12-14'), dnOf('2026-12-20'), 48)).toBeNull();
+  });
+  it('the month in hours is the month in days × 8', () => {
+    const d = monthData(mgOf(), '2026-11', people);
+    const h = monthData(mgOf(), '2026-11', people, 1);
+    const r = d.rows.findIndex((x) => x.tot > 0);
+    expect(h.rows[r]!.cap).toBeCloseTo(d.rows[r]!.cap * 8, 0);
+    expect(h.rows[r]!.tot).toBeCloseTo(d.rows[r]!.tot * 8, 0);
   });
 });

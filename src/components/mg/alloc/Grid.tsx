@@ -1,5 +1,7 @@
 'use client';
 
+import { AL_DAY_H, fmtDU, fromDU, toDU } from './units';
+import { wholeDaysBooking } from './monthData';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AL_MASK_ALL,
@@ -234,7 +236,7 @@ export function Grid({
     bks.some((b) => Object.keys(b.days).some((d) => d >= isoOf(c.a) && d <= isoOf(c.b)));
   /** hours → the unit shown */
   const toUnit = (h: number, pid: string, c: Col) => {
-    if (unit === 'h') return h;
+    if (unit === 'h') return toDU(mg.du, h);
     if (unit === 'fte') {
       const s = stdHours(c.a, c.b);
       return s ? h / s : 0;
@@ -250,7 +252,7 @@ export function Grid({
     return fmtNum(v, lang, 1);
   };
   const fromUnit = (v: number, pid: string, c: Col) =>
-    unit === 'h' ? v : unit === 'fte' ? v * stdHours(c.a, c.b) : (v / 100) * capOf(pid, c);
+    unit === 'h' ? fromDU(mg.du, v) : unit === 'fte' ? v * stdHours(c.a, c.b) : (v / 100) * capOf(pid, c);
 
   // ── writing a cell: the hours of a row in a column, spread over its working days ──
   const rowTarget = (r: GRow | undefined): Target | null =>
@@ -288,7 +290,7 @@ export function Grid({
         mask = AL_MASK_ALL;
         hol = true;
       }
-      const nb = newBooking({
+      const nb0 = newBooking({
         person: t.person,
         project: t.project,
         status: t.status,
@@ -300,6 +302,8 @@ export function Grid({
         hol,
         role: r.k === 's' ? r.role : '',
       });
+      // in days: whole days at the start of the column (spread when they don't fit)
+      const nb = (mg.du === 'd' && wholeDaysBooking(mg, nb0, c.a, c.b, hours)) || nb0;
       acc.set(nb.id, nb);
       return;
     }
@@ -312,7 +316,16 @@ export function Grid({
     const days: Dn[] = [];
     for (let n = lo; n <= hi; n++) if (dayCap(weekly, n, abs) > 0) days.push(n);
     if (!days.length) for (let n = lo; n <= hi; n++) days.push(n);
-    const share = spread(days.map(() => hours / days.length));
+    // in days: whole days from the start (spread when they don't fit); in hours: spread evenly
+    let left = hours;
+    const share =
+      mg.du === 'd' && hours <= days.length * AL_DAY_H + 1e-9
+        ? days.map(() => {
+            const h = Math.min(AL_DAY_H, left);
+            left -= h;
+            return h;
+          })
+        : spread(days.map(() => hours / days.length));
     const nd = { ...first!.days };
     for (let n = lo; n <= hi; n++) {
       const i = days.indexOf(n);
@@ -792,11 +805,11 @@ export function Grid({
         })
       : null;
   const totals = (pid: string, bks?: Booking[]) => {
-    if (bks) return <span>{fmtNum(bkSum(bks, { a: va, b: vb }), lang, 0)}h</span>;
+    if (bks) return <span>{fmtDU(mg.du, bkSum(bks, { a: va, b: vb }), lang, mg.du === 'd' ? 1 : 0)}</span>;
     const s = tsum(pid, va, vb);
     return (
       <>
-        <span>{fmtNum(s.conf, lang, 0)}h</span>
+        <span>{fmtDU(mg.du, s.conf, lang, mg.du === 'd' ? 1 : 0)}</span>
         <small>{s.cap ? Math.round((s.conf / s.cap) * 100) : 0}%</small>
       </>
     );
@@ -1106,7 +1119,7 @@ export function Grid({
                           if (!many) move(e.key === 'Tab' ? 0 : 1, e.key === 'Tab' ? 1 : 0, false);
                         }
                       }}
-                      placeholder={unit === 'h' ? 'h' : unit === 'pct' ? '%' : 'FTE'}
+                      placeholder={unit === 'h' ? (mg.du === 'd' ? 'd' : 'h') : unit === 'pct' ? '%' : 'FTE'}
                     />
                   );
                 })()}
@@ -1117,7 +1130,7 @@ export function Grid({
           <div className="al-selbar" role="toolbar" aria-label={tr('Seleção')}>
             <b>{tr(`${selInfo.n} células`)}</b>
             <span>{selInfo.label}</span>
-            <span className="al-mono">Σ {fmtNum(selInfo.sum, lang)}h</span>
+            <span className="al-mono">Σ {fmtDU(mg.du, selInfo.sum, lang)}</span>
             <button type="button" className="al-btn ghost sm" onClick={fillRight}>
               {tr('Preencher')}
             </button>
@@ -1275,7 +1288,7 @@ function ApplyPop({
   const [m, setM] = useState<'each' | 'dist' | 'day'>('each');
   const [raw, setRaw] = useState(fmtNum(v0, lang));
   const v = Number(raw.replace(',', '.')) || 0;
-  const u = unit === 'h' ? 'h' : unit === 'pct' ? '%' : ' FTE';
+  const u = unit === 'h' ? (mg.du === 'd' ? ' d' : 'h') : unit === 'pct' ? '%' : ' FTE';
   const per = { day: 'dia', week: 'semana', month: 'mês', quarter: 'trimestre' }[zoom];
   const opts: Array<['each' | 'dist' | 'day', string, string]> = [
     ['each', tr(`${fmtNum(v, lang)}${u} em cada ${per}`), `${fmtNum(v * ncols, lang)}${u} ${tr('no total')}`],
@@ -1284,7 +1297,11 @@ function ApplyPop({
       tr(`Distribuir ${fmtNum(v, lang)}${u} no período`),
       `${fmtNum(v / ncols, lang)}${u} ${tr(`por ${per}`)}`,
     ],
-    ['day', tr(`Manter horas/dia (${fmtNum(v / (perDay || 1), lang)}h)`), tr('ajusta-se a feriados')],
+    [
+      'day',
+      tr(`Manter horas/dia (${fmtNum(v / (perDay || 1), lang)}${u.trim()})`),
+      tr('ajusta-se a feriados'),
+    ],
   ];
   return (
     <Floating x={x} y={y} w={420} label={tr('Como aplicar')} onClose={onClose}>

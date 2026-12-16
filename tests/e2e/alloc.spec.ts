@@ -384,6 +384,11 @@ test('mês: matrix and cards with photos and logos, the working days per country
 
   await page.goto('app/mg-alloc?v=month');
   await expect(page.getByRole('tab', { name: 'Mês' })).toHaveAttribute('aria-selected', 'true');
+  // hours by default; this test works in days (the person's own choice, kept with the account)
+  const units = page.getByRole('group', { name: 'Horas ou dias' });
+  await expect(units.getByRole('button', { name: 'Em horas' })).toHaveAttribute('aria-pressed', 'true');
+  await units.getByRole('button', { name: 'Em dias' }).click();
+  await expect(units.getByRole('button', { name: 'Em dias' })).toHaveAttribute('aria-pressed', 'true');
   const mx = page.getByRole('table', { name: 'Alocações do mês' });
   await expect(mx).toBeVisible();
   await expect(mx.locator('.al-mo-ph img').first()).toBeVisible();
@@ -449,6 +454,10 @@ test('mês: matrix and cards with photos and logos, the working days per country
   await dd.getByRole('textbox', { name: /^Dias em/ }).fill('4,5');
   await dd.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('cell', { name: `${who.name} · Projeto Simples E2E: 4,5 dias` })).toBeVisible();
+  // in hours the same cell reads 36 horas, and the whole page follows
+  await units.getByRole('button', { name: 'Em horas' }).click();
+  await expect(page.getByRole('cell', { name: `${who.name} · Projeto Simples E2E: 36 horas` })).toBeVisible();
+  await units.getByRole('button', { name: 'Em dias' }).click();
   // a card per person
   await page.getByRole('button', { name: 'Pessoas', exact: true }).click();
   await expect(page.locator('.al-mo-card').first()).toBeVisible();
@@ -497,6 +506,8 @@ test('mês: matrix and cards with photos and logos, the working days per country
     'Projects',
     'People',
   ]);
+  // the Excel files have their own choice: hours by default
+  expect(wb.getWorksheet('Projects')!.getCell(4, 6).value).toBe('Hours');
   // the logo is in the file
   expect(wb.model.media?.length ?? 0).toBeGreaterThan(0);
   expect(errors).toEqual([]);

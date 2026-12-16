@@ -35,6 +35,7 @@ import {
 import { AlProvider, useAl } from './allocStore';
 import { mgTr } from '@/lib/mgText';
 import { usePersistentState, useToast, useViewport } from '@/components/ui';
+import type { AlDU } from './alloc/units';
 
 // The Management screens keep the prototype's single data set: `upd(fn)`
 // changes a copy, the difference with what the server has becomes a batch of
@@ -152,6 +153,9 @@ export function useMg() {
   const { lang } = useI18n();
   const router = useRouter();
   const [team, setTeam] = usePersistentState<string>('mg.team', 'all');
+  // allocations in hours or days: in the app and in the Excel files (each person's own choice)
+  const [du, setDu] = usePersistentState<AlDU>('mg.al.du', 'h');
+  const [xu, setXu] = usePersistentState<AlDU>('mg.al.xu', 'h');
   const tr = useCallback((s: string) => mgTr(s, lang), [lang]);
   /** phone / tablet / desktop (D71): phones consult, the big editing tools stay on larger screens */
   const vp = useViewport();
@@ -356,6 +360,24 @@ export function useMg() {
     [router],
   );
   const confirmTr = useCallback((s: string) => window.confirm(tr(s)), [tr]);
-  return { D, upd, setAll, local, flush, lang, tr, nav, team, setTeam, cf: confirmTr, vp, ...m };
+  return {
+    D,
+    upd,
+    setAll,
+    local,
+    flush,
+    lang,
+    tr,
+    nav,
+    team,
+    setTeam,
+    du,
+    setDu,
+    xu,
+    setXu,
+    cf: confirmTr,
+    vp,
+    ...m,
+  };
 }
 export type Mg = ReturnType<typeof useMg>;

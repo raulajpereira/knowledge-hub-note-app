@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtDU } from './units';
 import { useEffect, useMemo, useState } from 'react';
 import { dnOf, fmtNum, monthStart, sumDays, todayIso, type Booking, type Dn } from '@/lib/alloc';
 import type { Mg } from '../store';
@@ -103,7 +104,7 @@ export function CapacityView({
 
   const val = (h: number, c: Cell) => (unit === 'fte' ? h / (c.std || 1) : unit === 'pct' ? h : h);
   const fmtV = (h: number, c: Cell) =>
-    unit === 'fte' ? fmtNum(h / (c.std || 1), lang, 1) : `${fmtNum(h, lang, 0)}h`;
+    unit === 'fte' ? fmtNum(h / (c.std || 1), lang, 1) : fmtDU(mg.du, h, lang, mg.du === 'd' ? 1 : 0);
   const gaps = useMemo(() => {
     const out: Gap[] = [];
     for (const [g, x] of data) {
@@ -244,7 +245,7 @@ export function CapacityView({
                         >
                           {unit === 'fte'
                             ? `${diff > 0 ? '+' : ''}${fmtNum(diff, lang, 1)}`
-                            : `${diff > 0 ? '+' : ''}${fmtNum(c.cap - c.conf - c.tent - c.ph, lang, 0)}h`}
+                            : `${diff > 0 ? '+' : ''}${fmtDU(mg.du, c.cap - c.conf - c.tent - c.ph, lang, mg.du === 'd' ? 1 : 0)}`}
                         </span>
                       </div>
                     );

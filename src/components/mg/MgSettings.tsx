@@ -7,6 +7,7 @@ import { api } from '@/lib/client/api';
 import { useToast } from '@/components/ui';
 import { css } from './css';
 import { MgProvider, useMg } from './store';
+import type { AlDU } from './alloc/units';
 import './mg.css';
 
 const IN =
@@ -121,8 +122,44 @@ function MgSettings() {
     }
   };
 
+  const unitRow = (label: string, hint: string, v: AlDU, set: (x: AlDU) => void) => (
+    <div
+      style={css(
+        'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;',
+      )}
+    >
+      <div style={css('display:flex;flex-direction:column;gap:2px;min-width:200px;flex:1;')}>
+        <span style={css('font-size:13.5px;font-weight:600;')}>{tr(label)}</span>
+        <span style={css('font-size:12px;color:rgb(var(--t) / calc(.6 * var(--t-k)));')}>{tr(hint)}</span>
+      </div>
+      <div className="kh-set__seg" role="group" aria-label={tr(label)}>
+        {(
+          [
+            ['h', 'Horas'],
+            ['d', 'Dias'],
+          ] as const
+        ).map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={v === k} onClick={() => set(k)}>
+            {tr(l)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div style={css('display:flex;flex-direction:column;gap:18px;')}>
+      <div style={css('display:flex;flex-direction:column;gap:8px;')}>
+        <div style={css('font-size:14px;font-weight:600;')}>{tr('Alocações')}</div>
+        <div style={css('font-size:12.5px;color:rgb(var(--t) / calc(.65 * var(--t-k)));')}>
+          {tr('Só para si. 1 dia = 8 h; em dias aloca-se ao meio dia. Mudar não altera as alocações.')}
+        </div>
+        <div style={css(BOX)}>
+          {unitRow('Na app', 'Pessoas, Grelha, Projetos, Capacidade e Mês', mg.du, mg.setDu)}
+          <div style={css('border-top:1px solid rgb(var(--w) / .07);')} />
+          {unitRow('No Excel', 'Os ficheiros exportados das Alocações', mg.xu, mg.setXu)}
+        </div>
+      </div>
       <div style={css('display:flex;flex-direction:column;gap:8px;')}>
         <div style={css('font-size:14px;font-weight:600;')}>{L(0)}</div>
         <div style={css('font-size:12.5px;color:rgb(var(--t) / calc(.65 * var(--t-k)));')}>{L(1)}</div>

@@ -10,7 +10,15 @@ import type { Fill, Font, Workbook, Worksheet } from 'exceljs';
 import { MG_COUNTRY_LABEL, MG_PJ_KIND_LABEL } from '@/lib/mg';
 import { mgTr } from '@/lib/mgText';
 import type { Mg } from '../store';
-import { ABS_COL, KIND_HEX, KIND_ORDER, monthData, type MonthCol, type MonthData } from './monthData';
+import {
+  ABS_COL,
+  KIND_HEX,
+  KIND_ORDER,
+  MONTH_DAY_H,
+  monthData,
+  type MonthCol,
+  type MonthData,
+} from './monthData';
 
 type ExcelJSModule = { Workbook: new () => Workbook };
 /** a picture and its size in pixels (to keep its proportions) */
@@ -766,8 +774,22 @@ export function monthsBetween(from: string, to: string): string[] {
   return out;
 }
 
+/** the labels that name days, when the file is in hours */
+const IN_HOURS: Record<string, string> = {
+  'dias por pessoa e projeto · % sobre os dias úteis do país de cada pessoa':
+    'horas por pessoa e projeto · % sobre os dias úteis do país de cada pessoa',
+  'Dias disponíveis': 'Horas disponíveis',
+  'Dias alocados': 'Horas alocadas',
+  'Principais projetos (dias)': 'Principais projetos (horas)',
+  Dias: 'Horas',
+  Disponível: 'Disponível (h)',
+  Alocado: 'Alocado (h)',
+  Livre: 'Livre (h)',
+};
 export async function exportMonthXlsx(mg: Mg, yms: string[], people: Mg['P'], lang: 'pt' | 'en') {
-  const months = yms.map((ym) => monthData(mg, ym, people));
+  // in hours or days: the person's choice for the Excel files
+  const inH = mg.xu !== 'd';
+  const months = yms.map((ym) => monthData(mg, ym, people, inH ? 1 : MONTH_DAY_H));
   const photos: Record<string, Pic> = {};
   const logos: Record<string, Pic> = {};
   const pjs = new Map(months.flatMap((d) => d.cols.filter((c) => c.pj?.logo).map((c) => [c.id, c.pj!])));
@@ -786,7 +808,7 @@ export async function exportMonthXlsx(mg: Mg, yms: string[], people: Mg['P'], la
   const brand = await fetchPic('/api/v1/me/assets/logo');
   const mod = await import('exceljs');
   const ExcelJS = ((mod as { default?: unknown }).default ?? mod) as ExcelJSModule;
-  const tr = (s: string) => mgTr(s, lang);
+  const tr = (s: string) => mgTr(inH ? (IN_HOURS[s] ?? s) : s, lang);
   const team = mg.D.teams.find((t) => t.id === mg.team);
   const wb = buildMonthWorkbook(ExcelJS, {
     months,

@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtDU, toDU } from './units';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ABS_TYPES,
@@ -309,7 +310,7 @@ function PersonCard({
             color: r.band ? BAND_FG[r.band] : 'var(--ink)',
           }}
         >
-          {fmtNum(r.conf, lang)}/{fmtNum(r.cap, lang)}h
+          {fmtNum(toDU(mg.du, r.conf), lang)}/{fmtDU(mg.du, r.cap, lang)}
         </span>
       </span>
       <span className="al-days" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
@@ -380,7 +381,7 @@ function PersonSheet({ mg, p, mon, onClose }: { mg: Mg; p: MgPerson; mon: Dn; on
           <div className="al-warn">
             <span>
               <b>
-                {fmtNum(conf, lang)}h {tr('nesta semana')} ({cap ? Math.round((conf / cap) * 100) : 0}%)
+                {fmtDU(mg.du, conf, lang)} {tr('nesta semana')} ({cap ? Math.round((conf / cap) * 100) : 0}%)
               </b>{' '}
               —{' '}
               {bks
@@ -396,7 +397,7 @@ function PersonSheet({ mg, p, mon, onClose }: { mg: Mg; p: MgPerson; mon: Dn; on
           >
             <span>
               <b>
-                {fmtNum(conf, lang)}h / {fmtNum(cap, lang)}h
+                {fmtDU(mg.du, conf, lang)} / {fmtDU(mg.du, cap, lang)}
               </b>{' '}
               {tr('nesta semana')}
               {absList.length > 0 && ` · ${absList.map((a) => tr(ABS_LABEL[a.type]!)).join(', ')}`}
@@ -422,7 +423,7 @@ function PersonSheet({ mg, p, mon, onClose }: { mg: Mg; p: MgPerson; mon: Dn; on
                 <small>
                   {wdShort(n, lang)} {isoOf(n).slice(8)}
                 </small>
-                {fmtNum(h, lang)}h
+                {fmtDU(mg.du, h, lang)}
               </span>
             );
           })}

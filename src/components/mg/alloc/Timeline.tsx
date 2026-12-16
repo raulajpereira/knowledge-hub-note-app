@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtDU, fmtRateDU } from './units';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -339,9 +340,9 @@ export function Timeline({
   };
   const effort = (b: Booking) => {
     if (unit === 'pct') return `${Math.round(eqOf(b).pct)}%`;
-    if (unit === 'total') return `${fmtNum(eqOf(b).total, lang)}h`;
+    if (unit === 'total' || (b.mode === 'total' && mg.du === 'd')) return fmtDU(mg.du, eqOf(b).total, lang);
     return b.mode === 'hpd' || b.mode === 'hpw' || b.mode === 'fte' || b.mode === 'pct'
-      ? `${fmtNum(eqOf(b).hpd, lang)}h/${lang === 'en' ? 'd' : 'd'}`
+      ? fmtRateDU(mg.du, eqOf(b).hpd, 'd', lang)
       : effortLabel(b, lang);
   };
 
@@ -718,7 +719,7 @@ export function Timeline({
             width: w,
             paddingLeft: 8 + Math.max(0, Math.min(view.l + nameW - left, w - 90)),
           }}
-          title={`${tr(ABS_LABEL[a.type]!)} · ${a.from} → ${a.to}${a.hours != null ? ` · ${fmtNum(a.hours, lang)}h` : ''}${a.note ? ` · ${a.note}` : ''}`}
+          title={`${tr(ABS_LABEL[a.type]!)} · ${a.from} → ${a.to}${a.hours != null ? ` · ${fmtDU(mg.du, a.hours, lang)}` : ''}${a.note ? ` · ${a.note}` : ''}`}
           onPointerDown={(e) => startItem(e, it, 'move', row)}
           onContextMenu={(e) => ctxItem(e, it)}
         >
@@ -764,7 +765,7 @@ export function Timeline({
         {w > 44 ? code : code.split('-')[0]}
         {w > 90 && <span className="ef">{effort(b)}</span>}
         {w > 170 && b.role && row.k !== 'ph' && <span className="fn">· {b.role}</span>}
-        {w > 170 && row.k === 'ph' && <span className="fn">· {fmtNum(eqOf(b).total, lang)}h</span>}
+        {w > 170 && row.k === 'ph' && <span className="fn">· {fmtDU(mg.du, eqOf(b).total, lang)}</span>}
         {b.status === 'tentative' && w > 240 && <span className="tag">{tr('tentativo')}</span>}
         {!ghostly && <span className="h l" onPointerDown={(e) => startItem(e, it, 'l', row)} />}
         {!ghostly && <span className="h r" onPointerDown={(e) => startItem(e, it, 'r', row)} />}
@@ -842,7 +843,7 @@ export function Timeline({
         <span
           key={c.a}
           className={`al-strip${over ? ' over' : ''}`}
-          title={`${fmtNum(conf, lang)}h / ${fmtNum(cap, lang)}h`}
+          title={`${fmtDU(mg.du, conf, lang)} / ${fmtDU(mg.du, cap, lang)}`}
           style={{
             left,
             width: w,

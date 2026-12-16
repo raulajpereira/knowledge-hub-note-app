@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtDU, fmtRateDU } from './units';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   bookingSeries,
@@ -293,7 +294,7 @@ export function ProjectsView({
     if (unit === 'pct') return `${Math.round(e.pct)}%`;
     if (unit === 'fte') return `${fmtNum(e.fte, lang, 2)} FTE`;
     void p;
-    return `${fmtNum(e.hpw, lang)}h/${lang === 'en' ? 'wk' : 'sem'}`;
+    return fmtRateDU(mg.du, e.hpw, 'w', lang);
   };
   const projHead = (r: Extract<PRow, { k: 'pj' }>) => {
     const pj = r.pj;
@@ -600,7 +601,7 @@ export function ProjectsView({
                     {c.free.map((f, i) => (
                       <i
                         key={i}
-                        title={`${fmtNum(f, lang)}h`}
+                        title={fmtDU(mg.du, f, lang)}
                         style={{
                           height: `${Math.max(2, (f / mx) * 18)}px`,
                           background:
@@ -708,7 +709,7 @@ function DropPop({
           {row(tr('Período'), `${dayMon(f, lang)} → ${dayMon(t, lang)} · ${tr(`${eq.days} dias úteis`)}`)}
           {row(
             tr('Esforço'),
-            `${fmtNum(eq.hpw, lang)}h/${lang === 'en' ? 'wk' : 'sem'} = ${fmtNum(eq.hpd, lang)}h/${lang === 'en' ? 'day' : 'dia'} · ${fmtNum(total, lang)}h`,
+            `${fmtRateDU(mg.du, eq.hpw, 'w', lang)} = ${fmtRateDU(mg.du, eq.hpd, 'd', lang)} · ${fmtDU(mg.du, total, lang)}`,
           )}
           {row(
             tr('Estado'),

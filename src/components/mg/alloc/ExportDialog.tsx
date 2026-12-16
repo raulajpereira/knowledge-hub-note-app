@@ -134,6 +134,7 @@ export function ExportDialog({
         typeof buildAllocWorkbook
       >[0];
       const wb = buildAllocWorkbook(ExcelJS, {
+        per: m.xu === 'd' ? 8 : 1,
         lang,
         tr: m.tr,
         from: F,

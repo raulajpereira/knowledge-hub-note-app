@@ -39,6 +39,9 @@ export type MonthMode = 'matrix' | 'people';
 
 const fmt = (x: number, lang: string) =>
   x.toLocaleString(lang === 'en' ? 'en-GB' : 'pt-PT', { maximumFractionDigits: 1 });
+/** days → what the person sees: hours (8 per day) or days */
+const qOf = (mg: Mg) => (d: number) => (mg.du === 'h' ? d * MONTH_DAY_H : d);
+const uwOf = (mg: Mg) => (mg.du === 'h' ? 'horas' : 'dias');
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : '—');
 const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
@@ -61,6 +64,7 @@ export function MonthView({
   addTick: number;
 }) {
   const { tr, lang } = mg;
+  const uw = uwOf(mg);
   // the country filter: only the people of one country (and its working days)
   const [cc, setCc] = useState('');
   const [newPj, setNewPj] = useState(false);
@@ -80,7 +84,7 @@ export function MonthView({
     [people],
   );
   const shown = useMemo(() => (cc ? people.filter((p) => (p.country || 'PT') === cc) : people), [people, cc]);
-  const data = useMemo(() => monthData(mg, ym, shown), [mg, ym, shown]);
+  const data = useMemo(() => monthData(mg, ym, shown, mg.du === 'h' ? 1 : MONTH_DAY_H), [mg, ym, shown]);
   const [kinds, setKinds] = useState<MonthKind[]>([]);
   const cols = kinds.length ? data.cols.filter((c) => kinds.includes(c.kind)) : data.cols;
   const kindsHere = KIND_ORDER.filter((k) => data.cols.some((c) => c.kind === k));
@@ -118,7 +122,7 @@ export function MonthView({
           <small>{tr('Ocupação média')}</small>
           <b>{pct(totAll, capAll)}</b>
           <em>
-            {fmt(totAll, lang)} {tr('de')} {fmt(capAll, lang)} {tr('dias')}
+            {fmt(totAll, lang)} {tr('de')} {fmt(capAll, lang)} {tr(uw)}
           </em>
         </div>
         <div className="al-mo-kpi" data-k="over">
@@ -184,7 +188,7 @@ export function MonthView({
           + {tr('Projeto')}
         </button>
       </div>
-      {spread.length > 0 && (
+      {mg.du === 'd' && spread.length > 0 && (
         <div className="al-mo-spread" role="status">
           <span>
             {spread.length === 1
@@ -379,7 +383,8 @@ function PersonCell({ mg, r }: { mg: Mg; r: MonthRow }) {
         <small>{r.p.role}</small>
       </div>
       <span className="al-mo-cc" data-cc={r.cc}>
-        {r.cc} · {mg.lang === 'en' ? `${r.cap}d` : `${String(r.cap).replace('.', ',')}d`}
+        {r.cc} · {fmt(r.cap, mg.lang).replace(/\s/g, '')}
+        {mg.du === 'd' ? 'd' : 'h'}
       </span>
     </div>
   );
@@ -436,6 +441,7 @@ function Matrix({
   onCell: (r: MonthRow, c: MonthCol) => void;
 }) {
   const { tr, lang } = mg;
+  const uw = uwOf(mg);
   const grid = { gridTemplateColumns: `250px 136px repeat(${cols.length}, 96px)` };
   const totAll = data.rows.reduce((x, r) => x + r.tot, 0);
   const capAll = data.rows.reduce((x, r) => x + r.cap, 0);
@@ -460,7 +466,7 @@ function Matrix({
             <div>
               <b>{fmt(r.tot, lang)}</b>
               <small>
-                {tr('de')} {fmt(r.cap, lang)} {tr('dias')}
+                {tr('de')} {fmt(r.cap, lang)} {tr(uw)}
               </small>
             </div>
           </div>
@@ -478,7 +484,7 @@ function Matrix({
                 data-e={!v && !t ? '' : undefined}
                 data-tent={!v && t ? '' : undefined}
                 disabled={c.id === ABS_COL}
-                aria-label={v || t ? `${label}: ${fmt(v ?? t ?? 0, lang)} ${tr('dias')}` : label}
+                aria-label={v || t ? `${label}: ${fmt(v ?? t ?? 0, lang)} ${tr(uw)}` : label}
                 style={
                   {
                     '--tc': KIND_COLOR[c.kind],
@@ -506,14 +512,14 @@ function Matrix({
           <div>
             <b>{fmt(totAll, lang)}</b>
             <small>
-              {tr('de')} {fmt(capAll, lang)} {tr('dias')}
+              {tr('de')} {fmt(capAll, lang)} {tr(uw)}
             </small>
           </div>
         </div>
         {cols.map((c) => (
           <div key={c.id} className="al-mo-ft" role="cell">
             {fmt(c.total, lang)}
-            <small>{tr('dias')}</small>
+            <small>{tr(uw)}</small>
           </div>
         ))}
       </div>
@@ -548,7 +554,7 @@ function Cards({ mg, data }: { mg: Mg; data: MonthData }) {
               <span className="al-mo-big" data-s={r.state}>
                 {Math.round(q * 100)}%
                 <small>
-                  {fmt(r.tot, lang)} / {fmt(r.cap, lang)} d
+                  {fmt(r.tot, lang)} / {fmt(r.cap, lang)} {mg.du === 'd' ? 'd' : 'h'}
                 </small>
               </span>
             </header>
@@ -574,7 +580,10 @@ function Cards({ mg, data }: { mg: Mg; data: MonthData }) {
                       {c?.pj?.name ?? tr('Ausências')}
                       <small>{c ? tr(c.kind === 'ABS' ? 'Ausência' : MG_PJ_KIND_LABEL[c.kind]) : ''}</small>
                     </span>
-                    <b>{fmt(v, lang)}d</b>
+                    <b>
+                      {fmt(v, lang)}
+                      {mg.du === 'd' ? 'd' : 'h'}
+                    </b>
                     <em>{pct(v, r.cap)}</em>
                   </li>
                 );
@@ -810,16 +819,20 @@ function DaysDialog({
       const s = mg.series(x);
       for (let n = Math.max(a, s.from); n <= Math.min(b, s.from + s.h.length - 1); n++) h += s.h[n - s.from]!;
     }
-    return Math.round((h / MONTH_DAY_H) * 10) / 10;
+    return h / MONTH_DAY_H;
   };
+  // typed in hours or in days (the person's choice); kept as days here
+  const H = mg.du === 'h';
+  const q = qOf(mg);
   const fixed = daysOf(outside);
-  const now = Math.round((fixed + daysOf(inside)) * 10) / 10;
-  const [v, setV] = useState(() => (person0 && project0 && now ? String(now).replace('.', ',') : ''));
+  const now = fixed + daysOf(inside);
+  const [v, setV] = useState(() => (person0 && project0 && now ? fmt(q(now), lang).replace(/\s/g, '') : ''));
   const p = mg.pById[person];
   const wd = p ? workdaysOf(mg, p.country || 'PT', ym) : 0;
-  const n = Math.round(Number(v.replace(',', '.')) * 2) / 2;
+  const typed = Number(v.replace(',', '.'));
+  const n = H ? Math.round(typed * 2) / 2 / MONTH_DAY_H : Math.round(typed * 2) / 2;
   const valid = !!person && !!project && v.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 31;
-  const tooLow = valid && n < fixed - 0.05;
+  const tooLow = valid && n < fixed - 0.01;
   const monthName = new Date(`${ym}-15`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'pt-PT', {
     month: 'long',
   });
@@ -827,7 +840,9 @@ function DaysDialog({
     if (!valid || tooLow) return;
     // the days typed less what an allocation of other months already gives here, as whole days
     // from the start of the month
-    const d = Math.round((n - fixed) * 2) / 2;
+    const d = H
+      ? Math.round((n - fixed) * MONTH_DAY_H * 2) / 2 / MONTH_DAY_H
+      : Math.round((n - fixed) * 2) / 2;
     const [keep, ...rest] = inside;
     if (d <= 0) mg.AL.change({ delBk: inside.map((x) => x.id) });
     else
@@ -842,7 +857,7 @@ function DaysDialog({
       open
       size="sm"
       onClose={onClose}
-      title={tr('Dias no mês')}
+      title={tr(H ? 'Horas no mês' : 'Dias no mês')}
       subtitle={`${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} ${ym.slice(0, 4)}`}
       closeLabel={tr('Fechar')}
       footer={
@@ -907,14 +922,14 @@ function DaysDialog({
         )}
         <label>
           <span>
-            {tr('Dias em')} {monthName}
+            {tr(H ? 'Horas em' : 'Dias em')} {monthName}
           </span>
           <input
             inputMode="decimal"
             value={v}
             autoFocus
             placeholder="0"
-            aria-label={`${tr('Dias em')} ${monthName}`}
+            aria-label={`${tr(H ? 'Horas em' : 'Dias em')} ${monthName}`}
             onChange={(e) => setV(e.target.value.replace(/[^0-9.,]/g, ''))}
             onKeyDown={(e) => e.key === 'Enter' && save()}
           />
@@ -927,8 +942,8 @@ function DaysDialog({
         )}
         {tooLow && (
           <p className="al-mo-days-warn">
-            {tr('Este projeto tem uma alocação que continua noutros meses e já dá')}{' '}
-            {String(fixed).replace('.', ',')} {tr('dias neste mês.')}{' '}
+            {tr('Este projeto tem uma alocação que continua noutros meses e já dá')} {fmt(q(fixed), lang)}{' '}
+            {tr(mg.du === 'd' ? 'dias neste mês.' : 'horas neste mês.')}{' '}
             <button type="button" className="al-link" onClick={() => onOpen(outside[0]!)}>
               {tr('Abrir essa alocação')}
             </button>

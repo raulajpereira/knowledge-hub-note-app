@@ -210,7 +210,11 @@ export function AllocPage({ mg }: { mg: Mg }) {
         : view === 'proj'
           ? tr('Por projeto · uma linha por função · sem pessoa = por atribuir')
           : view === 'month'
-            ? tr('Dias por pessoa e projeto · % sobre os dias úteis do país de cada pessoa')
+            ? tr(
+                mg.du === 'd'
+                  ? 'Dias por pessoa e projeto · % sobre os dias úteis do país de cada pessoa'
+                  : 'Horas por pessoa e projeto · % sobre os dias úteis do país de cada pessoa',
+              )
             : tr('Procura vs capacidade por área SAP · férias e feriados descontados');
   const GROUPS: Array<[GroupBy, string]> = [
     ['team', 'Equipa'],
@@ -326,6 +330,21 @@ export function AllocPage({ mg }: { mg: Mg }) {
       >
         ›
       </button>
+    </span>
+  );
+  // hours or days (also in Definições › Gestão): the person's own choice
+  const duSeg = (
+    <span className="al-seg" role="group" aria-label={tr('Horas ou dias')}>
+      {(
+        [
+          ['h', 'Em horas'],
+          ['d', 'Em dias'],
+        ] as const
+      ).map(([k, l]) => (
+        <button key={k} type="button" aria-pressed={mg.du === k} onClick={() => mg.setDu(k)}>
+          {tr(l)}
+        </button>
+      ))}
     </span>
   );
   return (
@@ -492,6 +511,8 @@ export function AllocPage({ mg }: { mg: Mg }) {
                 }),
               )}
             </span>
+            <span style={{ flex: 1 }} />
+            {duSeg}
           </div>
         ) : (
           <div className="al-head-row">
@@ -537,12 +558,21 @@ export function AllocPage({ mg }: { mg: Mg }) {
               <span className="al-seg" role="group" aria-label={tr('Unidade')}>
                 {(
                   [
-                    ['hpd', 'h/dia'],
-                    ['pct', '%'],
-                    ['total', 'Total'],
+                    ['hpd', 'h', 'h/dia'],
+                    ['hpd', 'd', 'd/dia'],
+                    ['pct', '', '%'],
+                    ['total', '', 'Total'],
                   ] as const
-                ).map(([k, l]) => (
-                  <button key={k} type="button" aria-pressed={unit === k} onClick={() => setUnit(k)}>
+                ).map(([k, d, l]) => (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={unit === k && (!d || mg.du === d)}
+                    onClick={() => {
+                      setUnit(k);
+                      if (d) mg.setDu(d);
+                    }}
+                  >
                     {tr(l)}
                   </button>
                 ))}
@@ -553,16 +583,26 @@ export function AllocPage({ mg }: { mg: Mg }) {
                 {(
                   (view === 'cap'
                     ? [
-                        ['fte', 'FTE'],
-                        ['h', 'h'],
+                        ['fte', '', 'FTE'],
+                        ['h', 'h', 'Horas'],
+                        ['h', 'd', 'Dias'],
                       ]
                     : [
-                        ['h', view === 'grid' ? 'Horas' : 'h/sem'],
-                        ['pct', '%'],
-                        ['fte', 'FTE'],
-                      ]) as Array<[GUnit, string]>
-                ).map(([k, l]) => (
-                  <button key={k} type="button" aria-pressed={gunit === k} onClick={() => setGunit(k)}>
+                        ['h', 'h', view === 'grid' ? 'Horas' : 'h/sem'],
+                        ['h', 'd', view === 'grid' ? 'Dias' : 'd/sem'],
+                        ['pct', '', '%'],
+                        ['fte', '', 'FTE'],
+                      ]) as Array<[GUnit, '' | 'h' | 'd', string]>
+                ).map(([k, d, l]) => (
+                  <button
+                    key={l}
+                    type="button"
+                    aria-pressed={gunit === k && (!d || mg.du === d)}
+                    onClick={() => {
+                      setGunit(k);
+                      if (d) mg.setDu(d);
+                    }}
+                  >
                     {tr(l)}
                   </button>
                 ))}

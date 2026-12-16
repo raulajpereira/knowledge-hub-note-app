@@ -83,14 +83,24 @@ export const addMonths = (ym: string, k: number) => {
   return d.toISOString().slice(0, 7);
 };
 
-export function monthData(mg: Mg, ym: string, people: readonly MgPerson[]): MonthData {
+/** per: hours in each unit (8: days, the default; 1: hours) */
+export function monthData(mg: Mg, ym: string, people: readonly MgPerson[], per = MONTH_DAY_H): MonthData {
   const [a, b] = monthBounds(ym);
   const ids = new Set(people.map((p) => p.id));
   const rows: MonthRow[] = people.map((p) => {
     const cc = p.country || 'PT';
     const wd = workdaysOf(mg, cc, ym);
     const weekly = weeklyOf(p.cap);
-    return { p, cc, wd, cap: r1(wd * (weekly / AL_STD_WEEK)), days: {}, tent: {}, tot: 0, state: 'ok' };
+    return {
+      p,
+      cc,
+      wd,
+      cap: r1(wd * (weekly / AL_STD_WEEK) * (MONTH_DAY_H / per)),
+      days: {},
+      tent: {},
+      tot: 0,
+      state: 'ok',
+    };
   });
   const byId = new Map(rows.map((r) => [r.p.id, r]));
   const A = new Date(a * 86_400_000).toISOString().slice(0, 10);
@@ -103,7 +113,7 @@ export function monthData(mg: Mg, ym: string, people: readonly MgPerson[]): Mont
     if (h <= 0) continue;
     const r = byId.get(bk.person)!;
     const t = bk.status === 'tentative' ? r.tent : r.days;
-    t[bk.project] = (t[bk.project] ?? 0) + h / MONTH_DAY_H;
+    t[bk.project] = (t[bk.project] ?? 0) + h / per;
   }
   // absences on working days (a whole day = the person's day)
   for (const r of rows) {
@@ -116,7 +126,7 @@ export function monthData(mg: Mg, ym: string, people: readonly MgPerson[]): Mont
       const off = absenceOff(abs, n);
       if (off > 0) h += Math.min(day, off);
     }
-    if (h > 0) r.days[ABS_COL] = h / MONTH_DAY_H;
+    if (h > 0) r.days[ABS_COL] = h / per;
   }
   for (const r of rows) {
     for (const k of Object.keys(r.days)) r.days[k] = r1(r.days[k]!);
@@ -165,16 +175,40 @@ export function monthData(mg: Mg, ym: string, people: readonly MgPerson[]): Mont
  */
 export function monthDaysBooking(mg: Pick<Mg, 'env'>, base: Booking, ym: string, days: number): Booking {
   const [a, b] = monthBounds(ym);
-  const A = isoOf(a);
-  const B = isoOf(b);
-  const shape = { ...base, mask: AL_MASK_WK, hol: false, status: 'confirmed' as const, days: {} };
+  const hours = Math.round(days * MONTH_DAY_H * 2) / 2;
+  return (
+    wholeDaysBooking(mg, base, a, b, hours) ?? {
+      ...base,
+      mask: AL_MASK_WK,
+      hol: false,
+      days: {},
+      from: isoOf(a),
+      to: isoOf(b),
+      mode: 'total',
+      value: hours,
+    }
+  );
+}
+
+/**
+ * Hours from a to b as whole days (8 h) on the first working days of the period (weekends,
+ * national holidays and whole-day absences skipped), what is left of a day on the last one.
+ * null when the period has too few working days (or no hours): then it is spread as before.
+ */
+export function wholeDaysBooking(
+  mg: Pick<Mg, 'env'>,
+  base: Booking,
+  a: Dn,
+  b: Dn,
+  hours: number,
+): Booking | null {
+  const shape = { ...base, mask: AL_MASK_WK, hol: false, days: {} as Record<string, number> };
   const free: Dn[] = [];
   for (let n = a; n <= b; n++) if (eligible(shape, n, mg.env)) free.push(n);
-  const whole = Math.floor(days);
-  const part = Math.round((days - whole) * 2) / 2;
-  const need = whole + (part > 0 ? 1 : 0);
-  if (!need) return { ...shape, from: A, to: B, mode: 'total', value: 0 };
-  if (need > free.length) return { ...shape, from: A, to: B, mode: 'total', value: days * MONTH_DAY_H };
+  const whole = Math.floor(hours / MONTH_DAY_H + 1e-9);
+  const rest = Math.round((hours - whole * MONTH_DAY_H) * 2) / 2;
+  const need = whole + (rest > 0 ? 1 : 0);
+  if (!need || need > free.length) return null;
   const last = free[need - 1]!;
   return {
     ...shape,
@@ -182,7 +216,7 @@ export function monthDaysBooking(mg: Pick<Mg, 'env'>, base: Booking, ym: string,
     to: isoOf(last),
     mode: 'hpd',
     value: MONTH_DAY_H,
-    days: part > 0 ? { [isoOf(last)]: part * MONTH_DAY_H } : {},
+    days: rest > 0 ? { [isoOf(last)]: rest } : {},
   };
 }
 

@@ -49,6 +49,8 @@ export type XlsxInput = {
   /** the filter in words, for the title bar and the footer */
   filterText: string;
   now: Date;
+  /** hours in each unit written: 1 = hours (default), 8 = days */
+  per?: number;
 };
 type ExcelJSModule = { Workbook: new () => Workbook };
 
@@ -340,14 +342,18 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
   // every total is a formula: Excel / LibreOffice compute them on open (cached results for previews)
   wb.calcProperties.fullCalcOnLoad = true;
   const DIAS = tr('Dias');
+  // hours, or days of 8 h (the person's choice for the Excel files)
+  const perU = x.per ?? 1;
+  const inDays = perU !== 1;
+  const U = (h: number) => h / perU;
   /** a period cell of the Semanas / Meses sheets: the sum of its days on the Dias sheet (same row) */
   const fromDias = (row: number, a: Dn, b: Dn, result: number) =>
     fx(`SUM('${DIAS.replace(/'/g, "''")}'!${colL(4 + (a - F))}${row}:${colL(4 + (b - F))}${row})`, result);
 
   const SHEETS: Array<[string, Zoom, number, string]> = [
-    [tr('Dias'), 'day', 5.2, tr('horas por dia')],
-    [tr('Semanas'), 'week', 12.5, tr('horas por semana')],
-    [tr('Meses'), 'month', 12, tr('horas por mês')],
+    [tr('Dias'), 'day', 5.2, tr(inDays ? 'dias por dia (1 dia = 8 h)' : 'horas por dia')],
+    [tr('Semanas'), 'week', 12.5, tr(inDays ? 'dias por semana (1 dia = 8 h)' : 'horas por semana')],
+    [tr('Meses'), 'month', 12, tr(inDays ? 'dias por mês (1 dia = 8 h)' : 'horas por mês')],
   ];
   for (const [name, zoom, colW, unit] of SHEETS) {
     const cols: Col[] = columns(zoom, F, T, lang, (k) => holidayName(k, lang)).map((c) => ({
@@ -633,7 +639,7 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
         ws.getCell(r, 1).value = `${p.name} · ${tr('capacidade')}`;
         cols.forEach((c, i) => {
           const k = sumArr(l.cap, c.a, c.b);
-          ws.getCell(r, c0 + i).value = periodVal(r, c, k);
+          ws.getCell(r, c0 + i).value = periodVal(r, c, U(k));
         });
         r++;
         continue;
@@ -674,13 +680,13 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
           // the booking's days hold the hours (numbers on Dias, sums of Dias elsewhere)
           if (c.b < bA || c.a > bB) return;
           const cell = ws.getCell(r, c0 + i);
-          num(cell, periodVal(r, c, h));
+          num(cell, periodVal(r, c, U(h)));
           if (!h) return;
           cell.fill = tent ? hatch(col, tint(col, 0.6)) : solid(col);
           cell.font = font({ size: 8.5, bold: !tent, italic: tent, color: { argb: 'FF24180F' } });
           cell.border = { bottom: thin('FFFFFF'), left: thin('FFFFFF') };
         });
-        num(ws.getCell(r, cT), fx(`SUM(${colL(c0)}${r}:${colL(cT - 1)}${r})`, tot));
+        num(ws.getCell(r, cT), fx(`SUM(${colL(c0)}${r}:${colL(cT - 1)}${r})`, U(tot)));
         if (curP && b.person === curP.pid) (tent ? curP.tent : curP.conf).push(r);
         else if (cur) (tent ? cur.tent : cur.conf).push(r);
         if (tent) tentRows.push(r);
@@ -719,10 +725,10 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
         cols.forEach((c, i) => {
           const h = per(c.a, c.b);
           const cell = ws.getCell(r, c0 + i);
-          num(cell, periodVal(r, c, h));
+          num(cell, periodVal(r, c, U(h)));
           cell.font = font({ size: 8.5, italic: true, color: { argb: `FF${C.muted}` } });
         });
-        num(ws.getCell(r, cT), fx(`SUM(${colL(c0)}${r}:${colL(cT - 1)}${r})`, per(F, T)));
+        num(ws.getCell(r, cT), fx(`SUM(${colL(c0)}${r}:${colL(cT - 1)}${r})`, U(per(F, T))));
         ws.getCell(r, cT).font = font({ italic: true, color: { argb: `FF${C.muted}` } });
         curP?.conf.push(r);
         if (cur) cur.lastRow = r;
@@ -805,16 +811,16 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
         const h = sumArr(l.conf, c.a, c.b);
         const cell = ws.getCell(row, c0 + i);
         // the confirmed project rows (+ "Outros projetos" when the group shows only some of them)
-        num(cell, fx(sumOf(conf.map((rr) => `${L}${rr}`)), h));
+        num(cell, fx(sumOf(conf.map((rr) => `${L}${rr}`)), U(h)));
         cell.font = font({ bold: true });
       });
       const tot = sumArr(l.conf, F, T);
       const capH = sumArr(l.cap, F, T);
       const tc = ws.getCell(row, cT);
-      num(tc, fx(`SUM(${colL(c0)}${row}:${colL(cT - 1)}${row})`, tot));
+      num(tc, fx(`SUM(${colL(c0)}${row}:${colL(cT - 1)}${row})`, U(tot)));
       tc.font = font({ bold: true, size: 9.5 });
       const kc = ws.getCell(row, cT + 1);
-      num(kc, fx(`SUM(${colL(c0)}${cap}:${colL(cT - 1)}${cap})`, capH));
+      num(kc, fx(`SUM(${colL(c0)}${cap}:${colL(cT - 1)}${cap})`, U(capH)));
       kc.font = font({ color: { argb: `FF${C.muted}` } });
       const pc = ws.getCell(row, cT + 2);
       pc.value = {
