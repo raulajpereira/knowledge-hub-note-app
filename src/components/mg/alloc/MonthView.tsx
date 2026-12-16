@@ -11,12 +11,14 @@ import type { Booking } from '@/lib/alloc';
 import type { Mg } from '../store';
 import { Av } from '../ui';
 import { PjLogo } from '../ProjectLogo';
-import { AL_MASK_WK, isoOf } from '@/lib/alloc';
+import { isoOf } from '@/lib/alloc';
 import { newBooking } from './shared';
 import {
   ABS_COL,
   MONTH_DAY_H,
   monthBounds,
+  monthDaysBooking,
+  spreadMonthBookings,
   workdaysOf,
   KIND_COLOR,
   KIND_ORDER,
@@ -89,6 +91,15 @@ export function MonthView({
   const monthName = new Date(`${ym}-15`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'pt-PT', {
     month: 'long',
   });
+
+  // allocations kept the old way (hours spread over the whole month): listed, and turned into
+  // whole days at the start of the month only when asked
+  const spread = useMemo(() => spreadMonthBookings(mg), [mg]);
+  const [spreadList, setSpreadList] = useState(false);
+  const convert = () => {
+    mg.AL.change({ bk: spread.map((x) => monthDaysBooking(mg, x.bk, x.ym, x.days)) });
+    setSpreadList(false);
+  };
 
   const click = (r: MonthRow, c: MonthCol) => {
     if (c.id === ABS_COL) return;
@@ -173,6 +184,70 @@ export function MonthView({
           + {tr('Projeto')}
         </button>
       </div>
+      {spread.length > 0 && (
+        <div className="al-mo-spread" role="status">
+          <span>
+            {spread.length === 1
+              ? tr('1 alocação está espalhada pelo mês inteiro (horas por dia) em vez de dias inteiros.')
+              : tr(
+                  '{n} alocações estão espalhadas pelo mês inteiro (horas por dia) em vez de dias inteiros.',
+                ).replace('{n}', String(spread.length))}
+          </span>
+          <button type="button" className="al-pill" onClick={() => setSpreadList(true)}>
+            {tr('Ver lista')}
+          </button>
+          <button type="button" className="al-btn" onClick={convert}>
+            {tr('Converter')}
+          </button>
+        </div>
+      )}
+      {spreadList && (
+        <Modal
+          open
+          onClose={() => setSpreadList(false)}
+          title={tr('Alocações a converter')}
+          subtitle={tr(
+            'Os dias de cada uma passam a dias inteiros nos primeiros dias úteis do mês. Nada muda até carregar em Converter.',
+          )}
+          closeLabel={tr('Fechar')}
+          footer={
+            <div className="al-mo-np-ft">
+              <button type="button" className="al-pill" onClick={() => setSpreadList(false)}>
+                {tr('Cancelar')}
+              </button>
+              <button type="button" className="al-btn" onClick={convert}>
+                {tr('Converter')}
+              </button>
+            </div>
+          }
+        >
+          <table className="al-mo-spread-t">
+            <thead>
+              <tr>
+                <th>{tr('Pessoa')}</th>
+                <th>{tr('Projeto')}</th>
+                <th>{tr('Mês')}</th>
+                <th>{tr('Dias')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {spread.map((x) => (
+                <tr key={x.bk.id}>
+                  <td>{mg.pById[x.bk.person]?.name ?? '—'}</td>
+                  <td>{mg.pjById[x.bk.project]?.name ?? '—'}</td>
+                  <td>
+                    {new Date(`${x.ym}-15`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'pt-PT', {
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </td>
+                  <td>{fmt(x.days, lang)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Modal>
+      )}
       {days && (
         <DaysDialog
           mg={mg}
@@ -750,26 +825,14 @@ function DaysDialog({
   });
   const save = () => {
     if (!valid || tooLow) return;
-    const hours = Math.round((n - fixed) * MONTH_DAY_H * 2) / 2;
+    // the days typed less what an allocation of other months already gives here, as whole days
+    // from the start of the month
+    const d = Math.round((n - fixed) * 2) / 2;
     const [keep, ...rest] = inside;
-    if (hours <= 0) mg.AL.change({ delBk: inside.map((x) => x.id) });
+    if (d <= 0) mg.AL.change({ delBk: inside.map((x) => x.id) });
     else
       mg.AL.change({
-        bk: [
-          keep
-            ? {
-                ...keep,
-                from: A,
-                to: B,
-                mode: 'total',
-                value: hours,
-                mask: AL_MASK_WK,
-                hol: false,
-                days: {},
-                status: 'confirmed',
-              }
-            : newBooking({ person, project, from: A, to: B, mode: 'total', value: hours }),
-        ],
+        bk: [monthDaysBooking(mg, keep ?? newBooking({ person, project, from: A, to: B }), ym, d)],
         delBk: rest.map((x) => x.id),
       });
     onClose();

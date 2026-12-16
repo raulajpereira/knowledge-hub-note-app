@@ -14,6 +14,15 @@ export const MG_EX_AL: Record<string, string> = {
   'Remover projeto': 'Remove project',
   'Das alocações': 'From allocations',
   'Dias no mês': 'Days in the month',
+  '1 alocação está espalhada pelo mês inteiro (horas por dia) em vez de dias inteiros.':
+    '1 allocation is spread over the whole month (hours per day) instead of whole days.',
+  '{n} alocações estão espalhadas pelo mês inteiro (horas por dia) em vez de dias inteiros.':
+    '{n} allocations are spread over the whole month (hours per day) instead of whole days.',
+  'Ver lista': 'See the list',
+  Converter: 'Convert',
+  'Alocações a converter': 'Allocations to convert',
+  'Os dias de cada uma passam a dias inteiros nos primeiros dias úteis do mês. Nada muda até carregar em Converter.':
+    "Each one's days become whole days on the month's first working days. Nothing changes until you click Convert.",
   'Dias em': 'Days in',
   'Este projeto tem uma alocação que continua noutros meses e já dá':
     'This project has an allocation that goes on into other months and already gives',

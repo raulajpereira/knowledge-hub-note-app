@@ -5,7 +5,19 @@
 // their weekly hours; absences count as a column of their own ("Ausências"),
 // as they did in the team's spreadsheet, so 100% means a full month.
 import { MG_PJ_KINDS, type MgPerson, type MgPjKind, type MgProject } from '@/lib/mg';
-import { AL_STD_WEEK, absenceOff, baseDayCap, monthWorkdays, wdOf, weeklyOf, type Dn } from '@/lib/alloc';
+import {
+  AL_MASK_WK,
+  AL_STD_WEEK,
+  absenceOff,
+  baseDayCap,
+  eligible,
+  isoOf,
+  monthWorkdays,
+  wdOf,
+  weeklyOf,
+  type Booking,
+  type Dn,
+} from '@/lib/alloc';
 import type { Mg } from '../store';
 
 export const MONTH_DAY_H = AL_STD_WEEK / 5;
@@ -142,4 +154,51 @@ export function monthData(mg: Mg, ym: string, people: readonly MgPerson[]): Mont
     x === 'PT' ? -1 : y === 'PT' ? 1 : x.localeCompare(y),
   );
   return { ym, a, b, cols, rows, countries };
+}
+
+// ── "X days this month" as whole days at the start of the month ───────────────
+/**
+ * The month's days of a person on a project as a booking: whole days (8 h) on
+ * the first working days of the month (weekends, national holidays and whole-day
+ * absences skipped), a half day last when the number has one. When the month has
+ * fewer working days than asked, the hours are spread over the whole month.
+ */
+export function monthDaysBooking(mg: Pick<Mg, 'env'>, base: Booking, ym: string, days: number): Booking {
+  const [a, b] = monthBounds(ym);
+  const A = isoOf(a);
+  const B = isoOf(b);
+  const shape = { ...base, mask: AL_MASK_WK, hol: false, status: 'confirmed' as const, days: {} };
+  const free: Dn[] = [];
+  for (let n = a; n <= b; n++) if (eligible(shape, n, mg.env)) free.push(n);
+  const whole = Math.floor(days);
+  const part = Math.round((days - whole) * 2) / 2;
+  const need = whole + (part > 0 ? 1 : 0);
+  if (!need) return { ...shape, from: A, to: B, mode: 'total', value: 0 };
+  if (need > free.length) return { ...shape, from: A, to: B, mode: 'total', value: days * MONTH_DAY_H };
+  const last = free[need - 1]!;
+  return {
+    ...shape,
+    from: isoOf(free[0]!),
+    to: isoOf(last),
+    mode: 'hpd',
+    value: MONTH_DAY_H,
+    days: part > 0 ? { [isoOf(last)]: part * MONTH_DAY_H } : {},
+  };
+}
+
+/**
+ * The month's days kept the old way (a total of hours spread over every working
+ * day of the month, as Mês did at first): shown in Mês to be turned into whole days.
+ */
+export function spreadMonthBookings(mg: Pick<Mg, 'BK' | 'env'>) {
+  return (
+    mg.BK.filter((bk) => {
+      if (bk.mode !== 'total' || !bk.person || bk.from.slice(8) !== '01') return false;
+      const ym = bk.from.slice(0, 7);
+      return bk.to === isoOf(monthBounds(ym)[1]) && Object.keys(bk.days).length === 0;
+    })
+      .map((bk) => ({ bk, ym: bk.from.slice(0, 7), days: Math.round((bk.value / MONTH_DAY_H) * 2) / 2 }))
+      // more days than the month has stay spread: nothing to convert
+      .filter((x) => x.days > 0 && monthDaysBooking(mg, x.bk, x.ym, x.days).mode === 'hpd')
+  );
 }

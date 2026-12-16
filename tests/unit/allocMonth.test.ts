@@ -10,7 +10,13 @@ import {
   type CalcEnv,
 } from '@/lib/alloc';
 import { MgSchemas, mgSample } from '@/lib/mg';
-import { ABS_COL, monthData, workdaysOf } from '@/components/mg/alloc/monthData';
+import {
+  ABS_COL,
+  monthData,
+  monthDaysBooking,
+  spreadMonthBookings,
+  workdaysOf,
+} from '@/components/mg/alloc/monthData';
 import { buildMonthWorkbook } from '@/components/mg/alloc/monthXlsx';
 import { mgTr } from '@/lib/mgText';
 import type { Mg } from '@/components/mg/store';
@@ -163,5 +169,40 @@ describe('the Excel', () => {
     // People: the days of both months
     const pp = wb.getWorksheet('People')!;
     expect(String(pp.getCell(5, 7).formula)).toMatch(/^'November 2026'!D\d+\+'December 2026'!D\d+$/);
+  });
+});
+
+describe('days in the month as whole days', () => {
+  const noAbs: CalcEnv = { weekly: () => 40, absences: () => [] };
+  const mg = { env: noAbs } as unknown as Mg;
+  const base = {
+    ...D.bookings[0]!,
+    person: 'p-x',
+    mode: 'total' as const,
+    from: '2026-12-01',
+    to: '2026-12-31',
+    value: 3.5 * 8,
+    days: {},
+  };
+  it('fills the first working days of the month, skipping holidays and weekends', () => {
+    // December 2026: Tue 1 (Restauração), Wed 2, Thu 3, Fri 4, Mon 7, Tue 8 (Imaculada)
+    const b = monthDaysBooking(mg, base, '2026-12', 3.5);
+    expect([b.from, b.to, b.mode, b.value]).toEqual(['2026-12-02', '2026-12-07', 'hpd', 8]);
+    expect(b.days).toEqual({ '2026-12-07': 4 });
+    const s = bookingSeries(b, noAbs);
+    expect(s.h.reduce((x, h) => x + h, 0)).toBe(28);
+    expect(Math.max(...s.h)).toBe(8);
+  });
+  it('more days than the month has: spread over the month', () => {
+    const b = monthDaysBooking(mg, base, '2026-12', 30);
+    expect([b.from, b.to, b.mode, b.value]).toEqual(['2026-12-01', '2026-12-31', 'total', 240]);
+  });
+  it('lists the month allocations kept as hours over the whole month', () => {
+    const list = spreadMonthBookings({
+      env: noAbs,
+      BK: [base, monthDaysBooking(mg, base, '2026-12', 2), monthDaysBooking(mg, base, '2026-12', 30)],
+    } as unknown as Mg);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ ym: '2026-12', days: 3.5 });
   });
 });

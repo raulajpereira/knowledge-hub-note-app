@@ -433,14 +433,14 @@ test('mês: matrix and cards with photos and logos, the working days per country
   ).projects.find((p) => p.name === 'Projeto Simples E2E')!;
   expect(made).toMatchObject({ description: 'Só para alocar', managerName: 'Hugo Faísca' });
   expect(made.logo).not.toBe('');
-  // kept as an allocation of the month: 3 days = 24 h
+  // kept as whole days (8 h) on the first working days of the month: 3 days
   await expect
     .poll(async () =>
       (await range(page, `${ym}-01`, `${ym}-28`)).bookings
         .filter((b) => b.project === made.id && b.person === who.id)
         .map((b) => [b.from.slice(0, 7), b.to.slice(0, 7), b.mode, b.value]),
     )
-    .toEqual([[ym, ym, 'total', 24]]);
+    .toEqual([[ym, ym, 'hpd', 8]]);
   // the cell shows the 3 days; a click asks for the days again (here 4,5)
   const cell = page.getByRole('cell', { name: `${who.name} · Projeto Simples E2E: 3 dias` });
   await expect(cell).toBeVisible();
