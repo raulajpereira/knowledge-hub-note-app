@@ -21,6 +21,8 @@ import { backfill, startIndexer } from './search/indexer';
 import { startEmbedServer } from './search/server';
 import { stopOcr } from './search/ocr';
 import { unloadModel } from './search/embedder';
+import { importCatalog, runSapLibSync } from '@/server/saplib/sync';
+import { embedSapLib } from './saplib';
 
 type JobHandler = () => Promise<unknown>;
 
@@ -28,6 +30,14 @@ const handlers: Record<string, JobHandler> = {
   heartbeat: async () => {
     await redis().set(WORKER_HEARTBEAT_KEY, String(Date.now()), 'EX', 600);
   },
+  // Biblioteca SAP: the shipped catalogue and, once a week, the open SAP documentation on GitHub
+  saplib: async () => {
+    const out = env().SAPLIB_DOCS ? await runSapLibSync() : { catalog: await importCatalog() };
+    console.log('[saplib]', JSON.stringify(out));
+    return out;
+  },
+  // its vectors, a few at a time (semantic search on)
+  'saplib-embed': async () => (env().SEMANTIC_SEARCH ? embedSapLib() : 0),
   // services, public address, email queue and server errors → email the console admins
   monitor: async () => runMonitor(),
   // the header bell: due / overdue tasks, reminders, meetings, invitations (+ emails, daily summary)
@@ -99,6 +109,19 @@ async function main() {
     await queue(QUEUES.system).removeJobScheduler('inbound');
     console.log('[inbound] off: INBOUND_IMAP_HOST / _USER / _PASSWORD / INBOUND_ADDRESS not all set');
   }
+
+  // Biblioteca SAP: on Sundays at 04:23, and once now (a new catalogue comes with each deploy)
+  await queue(QUEUES.system).upsertJobScheduler(
+    'saplib',
+    { pattern: '23 4 * * 0' },
+    { name: 'saplib', opts: { removeOnComplete: 20, removeOnFail: 50 } },
+  );
+  await queue(QUEUES.system).add('saplib', {}, { removeOnComplete: 20, removeOnFail: 50 });
+  await queue(QUEUES.system).upsertJobScheduler(
+    'saplib-embed',
+    { every: 3 * 60_000 },
+    { name: 'saplib-embed', opts: { removeOnComplete: 50, removeOnFail: 100 } },
+  );
 
   // every day at 03:17 (server time)
   await queue(QUEUES.system).upsertJobScheduler(

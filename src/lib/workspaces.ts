@@ -103,6 +103,8 @@ export const WS_EVERYWHERE = [
   'mg_budget',
   // the helpdesk's tickets are the person's, in every workspace
   'helpdesk',
+  // the SAP library is the same reference in every workspace (its notes are the team's)
+  'saplib',
 ] as const;
 
 /** The modules a workspace shows: the plan's, the ones chosen for it, and (outside the first one) only the separated ones. */

@@ -9,11 +9,16 @@ import { strToU8, zipSync } from 'fflate';
 // selected text. Helpdesk (1.1): a table of tickets on a page behind the
 // person's own login there is read with that login, in their browser, every few
 // minutes, and sent to the app with a token the app hands to the extension
-// ("Ligar a extensão", scope 'ext': it only reaches the Helpdesk routes). The
-// helpdesk's password is never seen. The zip is made for this server: its
-// address is written into the extension.
+// ("Ligar a extensão", scope 'ext': it only reaches the extension's routes). The
+// helpdesk's password is never seen. Biblioteca SAP (1.2): on SAP's own pages
+// (help.sap.com, learning.sap.com, cap.cloud.sap, developers.sap.com,
+// community.sap.com), once the person allows those sites from the popup, a
+// small "KH" button opens the team's panel: their notes and questions on that
+// page, "Lição feita" on SAP Learning, a new note. The page itself is never
+// changed or read beyond its address and title. The zip is made for this
+// server: its address is written into the extension.
 
-export const EXTENSION_VERSION = '1.1.0';
+export const EXTENSION_VERSION = '1.2.0';
 
 const popupHtml = `<!doctype html>
 <html lang="pt">
@@ -35,6 +40,10 @@ const popupHtml = `<!doctype html>
   <p id="t">…</p>
   <button class="p" id="page">Guardar esta página</button>
   <button id="sel">Guardar o texto selecionado</button>
+  <div class="hd" id="sl" hidden><b>Biblioteca SAP</b><span id="slt"></span>
+    <button class="p" id="slon" hidden>Mostrar o painel da equipa nas páginas SAP</button>
+    <button id="slpair" hidden>Ligar a extensão à minha conta</button>
+  </div>
   <div class="hd" id="hd" hidden><b>Helpdesk</b><span id="hdt"></span>
     <button class="p" id="link" hidden>Ligar esta lista ao KnowledgeHub</button>
     <button id="pair" hidden>Ligar a extensão à minha conta</button>
@@ -45,7 +54,16 @@ const popupHtml = `<!doctype html>
 `;
 
 const common = (app: string) => `const APP = ${JSON.stringify(app)};
-const API = APP + '/api/ext/v1/helpdesk';
+const API = APP + '/api/ext/v1';
+const SAP_SITES = ['https://help.sap.com/*', 'https://learning.sap.com/*', 'https://cap.cloud.sap/*', 'https://developers.sap.com/*', 'https://community.sap.com/*'];
+const onSap = (u) => { try { return ['help.sap.com', 'learning.sap.com', 'developers.sap.com', 'community.sap.com', 'cap.cloud.sap'].includes(new URL(u).hostname); } catch (e) { return false; } };
+async function registerSapPanel() {
+  if (!(await chrome.permissions.contains({ origins: SAP_SITES }))) return false;
+  const have = await chrome.scripting.getRegisteredContentScripts({ ids: ['kh-saplib'] });
+  if (!have.length)
+    await chrome.scripting.registerContentScripts([{ id: 'kh-saplib', matches: SAP_SITES, js: ['saplib.js'], runAt: 'document_idle', persistAcrossSessions: true }]);
+  return true;
+}
 /** Opens the app's "Partilhar" with the page (the person is signed in there). */
 function share(tab, text) {
   const q = new URLSearchParams();
@@ -98,7 +116,7 @@ async function token() {
 async function ext(path, body) {
   const t = await token();
   if (!t) throw new Error('unpaired');
-  const r = await fetch(API + path, {
+  const r = await fetch(API + (path.startsWith('/saplib') ? '' : '/helpdesk') + path, {
     method: body === undefined ? 'GET' : 'POST',
     headers: Object.assign({ Authorization: 'Bearer ' + t }, body === undefined ? {} : { 'Content-Type': 'application/json' }),
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -121,6 +139,32 @@ chrome.tabs.query({ active: true, currentWindow: true }, async ([tab]) => {
   $('page').onclick = () => { share(tab, sel); window.close(); };
   b.onclick = () => { share({ title: tab.title, url: tab.url }, sel); window.close(); };
   if (!/^https?:/i.test(tab.url || '') || (tab.url || '').startsWith(APP)) return;
+  // Biblioteca SAP: the team's panel on SAP's pages
+  if (onSap(tab.url)) {
+    $('sl').hidden = false;
+    if (!(await token())) {
+      $('slt').textContent = 'Ligue a extensão a partir da Biblioteca SAP (botão «Painel nas páginas SAP»).';
+      $('slpair').hidden = false;
+      $('slpair').onclick = () => { chrome.tabs.create({ url: APP + '/app/saplib' }); window.close(); };
+      return;
+    }
+    if (await chrome.permissions.contains({ origins: SAP_SITES })) {
+      $('slt').textContent = 'O painel da equipa está ativo: use o botão «KH» no canto da página.';
+      return;
+    }
+    $('slt').textContent = 'Veja e escreva as notas da equipa ao lado das páginas da SAP.';
+    $('slon').hidden = false;
+    $('slon').onclick = () => {
+      // asked on the click: only SAP's own sites
+      chrome.permissions.request({ origins: SAP_SITES }, async (ok) => {
+        if (!ok) { $('slt').textContent = 'Sem esta permissão o painel não aparece nas páginas da SAP.'; return; }
+        await chrome.runtime.sendMessage({ kh: 'saplib-register' });
+        try { await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['saplib.js'] }); } catch (e) { /* reload shows it */ }
+        window.close();
+      });
+    };
+    return;
+  }
   // Helpdesk: a table of tickets on this page?
   let table = null;
   try {
@@ -170,6 +214,24 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.alarms.create('kh-sync', { periodInMinutes: 1 });
 });
 chrome.runtime.onStartup.addListener(() => chrome.alarms.create('kh-sync', { periodInMinutes: 1 }));
+chrome.runtime.onInstalled.addListener(() => void registerSapPanel());
+chrome.runtime.onStartup.addListener(() => void registerSapPanel());
+
+// ---- Biblioteca SAP: the panel's requests (the token stays here, never in the page)
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || typeof m.kh !== 'string' || !m.kh.startsWith('saplib')) return;
+  const run = async () => {
+    if (m.kh === 'saplib-register') return { ok: await registerSapPanel() };
+    if (!sender.tab || !onSap(sender.tab.url)) throw new Error('not an SAP page');
+    if (m.kh === 'saplib-page') return ext('/saplib/page?url=' + encodeURIComponent(sender.tab.url));
+    if (m.kh === 'saplib-post')
+      return ext('/saplib/posts', { kind: m.kind === 'question' ? 'question' : 'note', module: String(m.module || ''), itemId: m.itemId || null, pageUrl: sender.tab.url, pageTitle: String(sender.tab.title || '').slice(0, 500), body: String(m.body || ''), answer: m.answer ? String(m.answer) : undefined });
+    if (m.kh === 'saplib-done') return ext('/saplib/progress', { itemId: String(m.itemId || ''), done: !!m.done });
+    throw new Error('unknown');
+  };
+  run().then((r) => reply({ ok: true, r }), (e) => reply({ ok: false, error: String((e && e.message) || e) }));
+  return true;
+});
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === 'kh-sel') share(tab, info.selectionText || '');
   else if (info.linkUrl) share({ title: info.selectionText || '', url: info.linkUrl }, '');
@@ -252,6 +314,101 @@ async function tick(force) {
 }
 `;
 
+/** Biblioteca SAP: the team's panel on SAP's pages (a closed shadow root; text only, never the page's HTML). */
+const saplibJs = (app: string) => `(() => {
+  if (window.__khSapLib) return;
+  window.__khSapLib = true;
+  const APP = ${JSON.stringify(app)};
+  const host = document.createElement('div');
+  host.style.cssText = 'all:initial;position:fixed;z-index:2147483646;right:18px;bottom:18px';
+  const root = host.attachShadow({ mode: 'closed' });
+  root.innerHTML = '<style>' +
+    '*{box-sizing:border-box;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}' +
+    '.b{width:46px;height:46px;border-radius:50%;border:0;background:#2a1e18;color:#fff;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);position:relative}' +
+    '.b i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ffd166;color:#2a1e18;font-style:normal;font-size:11px;line-height:18px;padding:0 4px}' +
+    '.p{position:absolute;right:0;bottom:56px;width:340px;max-height:70vh;overflow:auto;border-radius:18px;background:#2a1e18;color:#fbf6f2;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}' +
+    'h1{font-size:14px;font-weight:700;margin:0 0 2px}.m{opacity:.7;font-size:12px;margin:0 0 10px}' +
+    '.n{background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.3);border-radius:12px;padding:8px 10px;margin:0 0 8px;white-space:pre-wrap}' +
+    '.n.q{background:rgba(98,182,255,.14);border-color:rgba(98,182,255,.35)}.n small{display:block;opacity:.65;font-size:11.5px;margin-top:3px}' +
+    'textarea,select{width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;padding:8px;margin:4px 0}' +
+    'button.a{border:0;border-radius:999px;padding:8px 14px;background:#fff;color:#2a1e18;font-weight:700;cursor:pointer;margin-top:4px}' +
+    'button.g{border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;background:transparent;color:inherit;cursor:pointer;margin:0 6px 8px 0}' +
+    'a{color:#9fd0ff}.e{color:#ffb4a0}</style><button class="b" title="KnowledgeHub — notas da equipa">KH</button>';
+  const btn = root.querySelector('.b');
+  let panel = null, info = null, lastUrl = '';
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const ask = (m) => new Promise((ok) => chrome.runtime.sendMessage(m, (r) => ok(r || { ok: false, error: 'no answer' })));
+  const badge = () => {
+    const n = info && info.posts ? info.posts.length : 0;
+    let i = btn.querySelector('i');
+    if (!n) { if (i) i.remove(); return; }
+    if (!i) { i = el('i'); btn.appendChild(i); }
+    i.textContent = String(n);
+  };
+  async function load() {
+    lastUrl = location.href;
+    const r = await ask({ kh: 'saplib-page' });
+    info = r.ok ? r.r : { error: r.error };
+    badge();
+    if (panel) draw();
+  }
+  function draw() {
+    panel.textContent = '';
+    panel.appendChild(el('h1', '', 'Notas da equipa'));
+    if (!info || info.error) {
+      panel.appendChild(el('p', 'e', info && /unpaired/.test(info.error) ? 'Ligue a extensão na Biblioteca SAP do KnowledgeHub.' : 'Não foi possível ler a Biblioteca agora.'));
+      return;
+    }
+    panel.appendChild(el('p', 'm', info.item ? info.item.title : 'Esta página ainda não está na Biblioteca: as notas ficam ligadas ao seu endereço.'));
+    if (info.item && info.item.kind === 'lesson') {
+      const d = el('button', 'g', info.done ? '✓ Lição feita' : 'Marcar lição como feita');
+      d.onclick = async () => { const r = await ask({ kh: 'saplib-done', itemId: info.item.id, done: !info.done }); if (r.ok) { info.done = !info.done; draw(); } };
+      panel.appendChild(d);
+    }
+    for (const p of info.posts) {
+      const n = el('div', 'n' + (p.kind === 'question' ? ' q' : ''), p.body);
+      if (p.kind === 'question' && p.answer) n.appendChild(el('div', '', '→ ' + p.answer));
+      n.appendChild(el('small', '', (p.author || '—') + ' · ' + new Date(p.createdAt).toLocaleDateString()));
+      panel.appendChild(n);
+    }
+    if (!info.posts.length) panel.appendChild(el('p', 'm', 'Ainda sem notas da equipa aqui.'));
+    const kind = el('select');
+    for (const [v, t] of [['note', 'Nova nota'], ['question', 'Nova pergunta de treino']]) { const o = el('option', '', t); o.value = v; kind.appendChild(o); }
+    const mod = el('select');
+    for (const m of info.modules) { const o = el('option', '', m.pt); o.value = m.key; mod.appendChild(o); }
+    mod.value = (info.item && info.item.module) || localStorage.getItem('kh-saplib-mod') || info.modules[0].key;
+    const body = el('textarea'); body.rows = 3; body.placeholder = 'Dica, armadilha ou decisão de projeto…'; body.maxLength = 8000;
+    const ans = el('textarea'); ans.rows = 2; ans.placeholder = 'Resposta'; ans.hidden = true; ans.maxLength = 8000;
+    kind.onchange = () => { ans.hidden = kind.value !== 'question'; body.placeholder = kind.value === 'question' ? 'Pergunta' : 'Dica, armadilha ou decisão de projeto…'; };
+    const save = el('button', 'a', 'Guardar');
+    const msg = el('p', 'm', '');
+    save.onclick = async () => {
+      if (!body.value.trim() || (kind.value === 'question' && !ans.value.trim())) return;
+      save.disabled = true;
+      try { localStorage.setItem('kh-saplib-mod', mod.value); } catch (e) { /* page storage blocked */ }
+      const r = await ask({ kh: 'saplib-post', kind: kind.value, module: mod.value, itemId: info.item ? info.item.id : null, body: body.value.trim(), answer: ans.value.trim() });
+      save.disabled = false;
+      if (r.ok) await load(); else msg.textContent = 'Não foi possível guardar.';
+    };
+    panel.append(kind, mod, body, ans, save, msg);
+    const open = el('a', '', 'Abrir na Biblioteca SAP ↗');
+    open.href = APP + '/app/saplib' + (info.item ? '?m=' + encodeURIComponent(info.item.module) : '');
+    open.target = '_blank'; open.rel = 'noopener';
+    const f = el('p', 'm'); f.appendChild(open); panel.appendChild(f);
+  }
+  btn.onclick = () => {
+    if (panel) { panel.remove(); panel = null; return; }
+    panel = el('div', 'p');
+    root.appendChild(panel);
+    draw();
+  };
+  (document.body || document.documentElement).appendChild(host);
+  void load();
+  // SAP's pages change their address without reloading
+  setInterval(() => { if (location.href !== lastUrl) void load(); }, 1500);
+})();
+`;
+
 /** Runs on the app's own pages: "Ligar a extensão" hands the token over (same page, same origin only). */
 const contentJs = () => `window.addEventListener('message', (e) => {
   if (e.source !== window || e.origin !== location.origin) return;
@@ -276,14 +433,14 @@ const manifest = (app: string, icon: boolean) => {
       manifest_version: 3,
       name: 'KnowledgeHub — Guardar',
       description:
-        'Guarda a página ou o texto selecionado no KnowledgeHub (como nota ou tarefa) e mantém a lista do Helpdesk sincronizada.',
+        'Guarda a página ou o texto selecionado no KnowledgeHub, mantém a lista do Helpdesk sincronizada e mostra as notas da equipa nas páginas da SAP.',
       version: EXTENSION_VERSION,
       action: { default_popup: 'popup.html', ...(icon ? { default_icon: { 128: 'icon.png' } } : {}) },
       ...(icon ? { icons: { 128: 'icon.png' } } : {}),
       background: { service_worker: 'background.js' },
       permissions: ['activeTab', 'scripting', 'contextMenus', 'alarms', 'storage'],
       host_permissions: [appHost],
-      // the helpdesk's site: asked when a list is linked ("Ligar esta lista")
+      // the helpdesk's site: asked when a list is linked ("Ligar esta lista"); SAP's sites: asked for the panel
       optional_host_permissions: ['https://*/*', 'http://*/*'],
       content_scripts: [
         { matches: [`${appHost.replace(/\/\*$/, '')}/*`], js: ['content.js'], run_at: 'document_start' },
@@ -310,6 +467,7 @@ export async function extensionZip(appUrl: string): Promise<Uint8Array> {
     'knowledgehub-extension/popup.js': strToU8(popupJs(app)),
     'knowledgehub-extension/background.js': strToU8(backgroundJs(app)),
     'knowledgehub-extension/content.js': strToU8(contentJs()),
+    'knowledgehub-extension/saplib.js': strToU8(saplibJs(app)),
   };
   if (icon) files['knowledgehub-extension/icon.png'] = icon;
   return zipSync(files, { level: 6 });

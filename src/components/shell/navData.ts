@@ -33,6 +33,8 @@ export const NAV_ICON_PATHS: Record<string, string> = {
     '<path d="M2 7h11v9H2z"></path><path d="M13 10h4l3 3v3h-7"></path><circle cx="6" cy="17.5" r="1.8"></circle><circle cx="17" cy="17.5" r="1.8"></circle>',
   sapnotes:
     '<path d="M6 3h9l4 4v14H6z"></path><path d="M14 3v5h5"></path><path d="M9.5 16.5l1.5-5 1.5 3 1.5-2 1 4"></path>',
+  saplib:
+    '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z"></path><path d="M10 4h3v16h-3"></path><path d="M15.2 4.6l2.9-.8 3.4 13.1-2.9.8z"></path><line x1="6.5" y1="8" x2="7.5" y2="8"></line>',
   tickets:
     '<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"></path><path d="M14 6v2"></path><path d="M14 11v2"></path><path d="M14 16v2"></path>',
   tags: '<path d="M3 12V4h8l10 10-8 8z"></path><circle cx="7.5" cy="8.5" r="1.3"></circle>',
@@ -230,6 +232,11 @@ export const NAV_DEFAULT = [
   {
     type: 'item',
     id: 'sapnotes',
+    nested: true,
+  },
+  {
+    type: 'item',
+    id: 'saplib',
     nested: true,
   },
   {

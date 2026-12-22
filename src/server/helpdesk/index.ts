@@ -169,18 +169,18 @@ export async function pairExtension(auth: AuthContext, meta: { ip: string | null
     scope: 'ext',
     ttlMs: EXT_TTL_MS,
     ip: meta.ip,
-    userAgent: 'KnowledgeHub — extensão do browser (Helpdesk)',
+    userAgent: 'KnowledgeHub — extensão do browser',
   });
   return { token: s.token, expiresAt: s.expiresAt.toISOString() };
 }
 
-/** The person behind the extension's token (Authorization: Bearer …), with Helpdesk in their plan. */
-export async function extAuth(req: Request): Promise<AuthContext> {
+/** The person behind the extension's token (Authorization: Bearer …), with the module (Helpdesk, Biblioteca SAP) in their plan. */
+export async function extAuth(req: Request, moduleId = 'helpdesk'): Promise<AuthContext> {
   const m = /^Bearer\s+([A-Za-z0-9_-]{20,100})$/.exec(req.headers.get('authorization') ?? '');
   const auth = m ? await resolveSession(m[1], 'ext') : null;
   if (!auth) throw new ApiError(401, 'unauthenticated');
   assertWritable(auth);
-  await requireModuleFor(auth, 'helpdesk');
+  await requireModuleFor(auth, moduleId);
   return auth;
 }
 

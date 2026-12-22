@@ -50,6 +50,8 @@ jobs:
       ENCRYPTION_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
       HIBP_CHECK: 'false'
       MAIL_OUTBOX_DIR: /tmp/kh-outbox
+      # Biblioteca SAP: only the shipped catalogue in CI (no weekly GitHub download)
+      SAPLIB_DOCS: 'off'
     steps:
       - name: Resolve base path
         run: |

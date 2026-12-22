@@ -131,6 +131,8 @@ export const serverEnvSchema = z.object({
   EMBED_IDLE_MIN: z.coerce.number().int().min(0).default(60),
   // OCR of images and scanned PDFs (tesseract.js, por+eng) in the worker
   OCR: onOff.transform((v) => v ?? true),
+  /** Biblioteca SAP: read the openly licensed SAP documentation from GitHub once a week */
+  SAPLIB_DOCS: onOff.transform((v) => v ?? true),
   OCR_MAX_MB: z.coerce.number().min(1).max(200).default(15),
   OCR_MAX_PAGES: z.coerce.number().int().min(1).max(200).default(20),
 

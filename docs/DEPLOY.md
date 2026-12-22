@@ -65,6 +65,7 @@ Valores a preencher no `.env`:
 
 ## 3. GitHub (Settings → Secrets and variables → Actions)
 
+- Biblioteca SAP: `SAPLIB_DOCS=on|off` (por omissão `on`). O worker lê uma vez por semana a documentação SAP de licença aberta (SAP-docs no GitHub, CC BY 4.0; CAP, Apache-2.0) de `api.github.com` e `codeload.github.com` (~200 MB de downloads, ~100 MB na base de dados) e, na app, as imagens dessas páginas passam por `raw.githubusercontent.com`. Com `off`, só o catálogo que vem com a app (certificações, programas de estudo, guias).
 - **Secret** `VPS_APP_DIR_V2` = `/opt/knowledgehub-v2` (os outros secrets
   `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY` já existem e são reutilizados).
 - **Variable** `KH_BASE_PATH` = `/v2` (opcional; é o valor por omissão).

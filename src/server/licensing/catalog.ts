@@ -73,6 +73,8 @@ export const MODULE_GROUPS: ReadonlyArray<{
       ['tcodes', 'SAP TCodes', 'SAP TCodes'],
       ['transports', 'Ordens de Transporte', 'Transport Requests'],
       ['sapnotes', 'Notas SAP', 'SAP Notes'],
+      // migration 0068: certifications, study and documentation for SuccessFactors, HCM and BTP
+      ['saplib', 'Biblioteca SAP', 'SAP Library'],
       ['tickets', 'Tickets', 'Tickets'],
       // migration 0064: the helpdesk page's tickets, read by the browser extension
       ['helpdesk', 'Helpdesk', 'Helpdesk'],
@@ -200,6 +202,7 @@ export const PLANS: PlanDef[] = (
         'systems',
         'transports',
         'sapnotes',
+        'saplib',
         'tickets',
         'helpdesk',
         'tcodes',
@@ -235,6 +238,7 @@ export const PLANS: PlanDef[] = (
         'systems',
         'transports',
         'sapnotes',
+        'saplib',
         'tickets',
         'helpdesk',
         'tcodes',
