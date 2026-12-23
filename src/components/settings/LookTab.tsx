@@ -19,7 +19,9 @@ import {
   BG_DEFAULTS,
   DEFAULT_ACCENT,
   FONTS,
+  NAV_STYLES,
   type KnownPrefs,
+  type NavStyle,
 } from '@/lib/prefs';
 import { useI18n } from '@/i18n/client';
 import type { Lang } from '@/i18n';
@@ -68,6 +70,7 @@ export function LookTab() {
   const [accent, setAccent] = usePref<string>('accent', DEFAULT_ACCENT);
   const [theme, setTheme] = usePref<ThemePref>('theme', 'dark');
   const [density, setDensity] = usePref<Density>('density', 'comfortable');
+  const [navStyle, setNavStyle] = usePref<NavStyle>('navStyle', 'compact');
   const [start, setStart] = usePref<string>('startPage', 'home');
   const [hover, setHover] = useState<FontName | null>(null);
   const startOptions = [
@@ -451,6 +454,32 @@ export function LookTab() {
           </div>
         }
       />
+
+      <Card title={t('set_navTitle')} desc={t('set_navDesc')}>
+        <div className="kh-set__tiles kh-set__tiles--nav" role="group" aria-label={t('set_navTitle')}>
+          {NAV_STYLES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className="kh-set__tile"
+              aria-pressed={navStyle === id}
+              onClick={() => setNavStyle(id === 'compact' ? null : id)}
+            >
+              <span className="kh-navpv" data-look={id} aria-hidden="true">
+                <span>
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <i key={i} data-on={i === 1 || undefined} />
+                  ))}
+                </span>
+              </span>
+              <span className="kh-set__tileFoot">
+                <span>{t(`set_nav_${id}`)}</span>
+                <span className="kh-set__dot" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </Card>
 
       <Card
         title={t('set_startTitle')}

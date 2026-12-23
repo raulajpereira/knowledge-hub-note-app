@@ -139,6 +139,37 @@ test('sidebar: folds to its icons from the header, kept after a reload', async (
   await prefIs(page, 'ui.navMini', false);
 });
 
+test('sidebar style: chosen in Aparência, same items in the same order, kept after a reload', async ({
+  page,
+}) => {
+  await login(page);
+  await page.waitForURL(/\/app(\/|$)/);
+  await page.goto('app/settings?tab=look');
+  const side = page.locator('.kh-main > .kh-aside');
+  await expect(side.getByRole('link', { name: 'Notas', exact: true })).toBeVisible();
+  const names = await side.locator('.kh-nav__item').allInnerTexts();
+  expect(names.length).toBeGreaterThan(5);
+  const styles = page.getByRole('group', { name: 'Estilo da barra lateral' });
+  await expect(styles.getByRole('button', { name: 'Compacta' })).toHaveAttribute('aria-pressed', 'true');
+  for (const [name, id] of [
+    ['Painel único', 'panel'],
+    ['Encostada', 'edge'],
+    ['Cor de destaque', 'accent'],
+    ['Dois tons', 'duo'],
+  ] as const) {
+    await styles.getByRole('button', { name }).click();
+    await expect(side).toHaveAttribute('data-look', id);
+    expect(await side.locator('.kh-nav__item').allInnerTexts()).toEqual(names);
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `nav-${id}.png`) });
+  }
+  await prefIs(page, 'navStyle', 'duo');
+  await page.reload();
+  await expect(side).toHaveAttribute('data-look', 'duo');
+  await styles.getByRole('button', { name: 'Compacta' }).click();
+  await expect(side).toHaveAttribute('data-look', 'compact');
+  await prefIs(page, 'navStyle', undefined);
+});
+
 test('list density: compact sets data-density and persists', async ({ page }) => {
   await login(page);
   await page.waitForURL(/\/app$/);

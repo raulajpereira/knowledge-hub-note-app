@@ -54,6 +54,9 @@ export const FONTS = [
   'Outfit',
   'Nunito Sans',
 ] as const;
+/** Definições › Aparência › Estilo da barra lateral (shell/navstyles.css). */
+export const NAV_STYLES = ['compact', 'panel', 'edge', 'accent', 'duo'] as const;
+export type NavStyle = (typeof NAV_STYLES)[number];
 export const DEFAULT_ACCENT = 'oklch(0.76 0.17 245)';
 export const ACCENT_SWATCHES = [
   'oklch(0.76 0.17 245)',
@@ -201,6 +204,7 @@ export const PREF_SCHEMAS = {
   weatherLoc: WeatherLoc,
   theme: z.enum(THEMES),
   density: z.enum(DENSITIES),
+  navStyle: z.enum(NAV_STYLES),
   startPage: START_PAGE,
   tagColors: TagColorsPref,
 } satisfies Record<string, z.ZodTypeAny>;

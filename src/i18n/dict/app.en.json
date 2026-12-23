@@ -1244,5 +1244,12 @@
   "wx_free": "No meetings in the next hours",
   "wx_next": "Up next",
   "hd_hideGone": "Hide those off the list",
-  "hd_onlyGone": "No tickets on the list. Hidden because they left it: {n}."
+  "hd_onlyGone": "No tickets on the list. Hidden because they left it: {n}.",
+  "set_navTitle": "Sidebar style",
+  "set_navDesc": "The items and their order are always the same; only the look changes. On computers; on phones the menu stays as it is.",
+  "set_nav_compact": "Compact",
+  "set_nav_panel": "Single panel",
+  "set_nav_edge": "Edge to edge",
+  "set_nav_accent": "Highlight colour",
+  "set_nav_duo": "Two tones"
 }

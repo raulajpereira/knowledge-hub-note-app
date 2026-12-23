@@ -1244,5 +1244,12 @@
   "wx_free": "Sem reuniões nas próximas horas",
   "wx_next": "A seguir",
   "hd_hideGone": "Ocultar fora da lista",
-  "hd_onlyGone": "Sem tickets na lista. Ocultos por já não estarem na lista: {n}."
+  "hd_onlyGone": "Sem tickets na lista. Ocultos por já não estarem na lista: {n}.",
+  "set_navTitle": "Estilo da barra lateral",
+  "set_navDesc": "Os itens e a ordem são sempre os mesmos; só muda o aspeto. No computador; no telemóvel o menu fica como está.",
+  "set_nav_compact": "Compacta",
+  "set_nav_panel": "Painel único",
+  "set_nav_edge": "Encostada",
+  "set_nav_accent": "Cor de destaque",
+  "set_nav_duo": "Dois tons"
 }

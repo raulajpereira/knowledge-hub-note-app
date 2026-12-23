@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AmbientBackground, TagColorsProvider, useToast, useViewport } from '@/components/ui';
 import type { TagColorMap } from '@/lib/tags';
 import { useI18n } from '@/i18n/client';
-import { COL_DEFAULTS, COL_LIMITS, effectivePrefs, type Prefs } from '@/lib/prefs';
+import { COL_DEFAULTS, COL_LIMITS, effectivePrefs, type NavStyle, type Prefs } from '@/lib/prefs';
 import { appearanceCss, appearanceOf } from './appearance';
 import { assetUrl } from './assetUrl';
 import './fonts';
@@ -26,6 +26,7 @@ import { ThemeSync } from './ThemeSync';
 import { Ticker } from './Ticker';
 import type { ShellMe } from './types';
 import './shell.css';
+import './navstyles.css';
 import './mobile.css';
 import { CommandPalette, useCommandPaletteKey } from './CommandPalette';
 import { api as apiCall, setPageWorkspace } from '@/lib/client/api';
@@ -93,6 +94,7 @@ function Shell({ me, children }: { me: ShellMe; children: React.ReactNode }) {
   const [cols, setCols] = usePref<Cols>('cols', {});
   const side = cols.side ?? COL_DEFAULTS.side;
   // folded to its icons with the header button (kept per person)
+  const [navStyle] = usePref<NavStyle>('navStyle', 'compact');
   const [mini, setMini] = usePref<boolean>('ui.navMini', false);
   const [dragW, setDragW] = useState<number | null>(null);
   const drag = useRef<{ x: number; w: number } | null>(null);
@@ -254,7 +256,7 @@ function Shell({ me, children }: { me: ShellMe; children: React.ReactNode }) {
                   <div className="kh-handle__bar" />
                 </div>
               )}
-              {!focus && !compact && <Sidebar mini={mini} />}
+              {!focus && !compact && <Sidebar mini={mini} look={navStyle} />}
               <main className="kh-content">{children}</main>
             </div>
             {vp !== 'phone' && <Ticker />}

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Suspense, useMemo, useState } from 'react';
 import { SidebarViews } from '@/components/views/Views';
 import { useI18n } from '@/i18n/client';
-import type { NavEntry } from '@/lib/prefs';
+import type { NavEntry, NavStyle } from '@/lib/prefs';
 import { normalizeNav, sideRows } from './nav';
 import { Crown, Icon, NavIcon } from './icons';
 import { tierGradient, tierOf } from './plan';
@@ -15,7 +15,7 @@ import { useCounts } from './counts';
 import { usePref } from './PrefsProvider';
 import { useShell } from './ShellContext';
 
-export function Sidebar({ mini = false }: { mini?: boolean }) {
+export function Sidebar({ mini = false, look }: { mini?: boolean; look?: NavStyle }) {
   const { t } = useI18n();
   const [report, setReport] = useState(false);
   const path = usePathname();
@@ -42,7 +42,13 @@ export function Sidebar({ mini = false }: { mini?: boolean }) {
   const current = (href: string) => (path === href ? 'page' : undefined);
 
   return (
-    <aside className="kh-aside" data-mini={mini || undefined} data-zs="" aria-label="Navigation">
+    <aside
+      className="kh-aside"
+      data-mini={mini || undefined}
+      data-look={look}
+      data-zs=""
+      aria-label="Navigation"
+    >
       <nav className="kh-nav">
         {rows.map((r, i) =>
           r.kind === 'item' ? (
