@@ -122,7 +122,7 @@ function Toggle({
         border: 0,
         padding: 3,
         cursor: disabled ? 'default' : 'pointer',
-        background: on ? 'oklch(0.78 0.14 150)' : 'rgb(var(--w) / .2)',
+        background: on ? 'oklch(0.78 0.19 150)' : 'rgb(var(--w) / .2)',
         display: 'flex',
         justifyContent: on ? 'flex-end' : 'flex-start',
       }}
@@ -225,7 +225,7 @@ export function Plans() {
                       {eur(p.price * 12 * (1 - p.disc / 100))} {A('/ utilizador / ano')}
                     </span>
                     {p.disc > 0 && (
-                      <span className="kh-ad-st" style={{ background: 'oklch(0.75 0.13 150 / .45)' }}>
+                      <span className="kh-ad-st" style={{ background: 'oklch(0.75 0.19 150 / .45)' }}>
                         -{p.disc}%
                       </span>
                     )}

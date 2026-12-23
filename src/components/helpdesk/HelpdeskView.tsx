@@ -75,10 +75,10 @@ const DESC = 1;
 const TL_COLORS = [
   { id: 'accent', css: 'var(--accent)' },
   { id: 'teal', css: 'oklch(0.72 0.12 190)' },
-  { id: 'green', css: 'oklch(0.72 0.15 150)' },
-  { id: 'violet', css: 'oklch(0.7 0.15 300)' },
-  { id: 'amber', css: 'oklch(0.8 0.13 80)' },
-  { id: 'rose', css: 'oklch(0.72 0.16 15)' },
+  { id: 'green', css: 'oklch(0.72 0.19 150)' },
+  { id: 'violet', css: 'oklch(0.7 0.179 300)' },
+  { id: 'amber', css: 'oklch(0.8 0.159 80)' },
+  { id: 'rose', css: 'oklch(0.72 0.17 15)' },
 ] as const;
 
 /** "18/11 09:58" */
@@ -569,17 +569,17 @@ export function HelpdeskView() {
               m.items ? m.items.filter((x) => x.status === 'open').length : '…',
             )}
             {stat(
-              'oklch(0.62 0.16 150)',
+              'oklch(0.62 0.164 150)',
               t('hd_mProgress'),
               (m.items ?? []).filter((x) => x.status === 'progress').length,
             )}
             {stat(
-              'oklch(0.75 0.13 80)',
+              'oklch(0.75 0.149 80)',
               t('hd_mPending'),
               (m.items ?? []).filter((x) => tkKind(x.status) === 'pending').length,
             )}
             {stat(
-              'oklch(0.7 0.14 30)',
+              'oklch(0.7 0.184 30)',
               t('hd_mDone'),
               (m.items ?? []).filter((x) => tkKind(x.status) === 'done').length,
             )}
@@ -587,17 +587,17 @@ export function HelpdeskView() {
         ) : (
           <div className="kh-ot-stats">
             {stat(
-              'oklch(0.72 0.15 150)',
+              'oklch(0.72 0.19 150)',
               t('hd_inList'),
               data ? data.items.filter((i) => i.inList).length : '…',
             )}
             {stat(
-              'oklch(0.7 0.12 250)',
+              'oklch(0.7 0.157 250)',
               t('hd_new7'),
               (data?.items ?? []).filter((i) => Date.parse(i.firstSeenAt) > week).length,
             )}
-            {stat('oklch(0.75 0.13 80)', t('hd_changesToday'), changesToday.length)}
-            {stat('oklch(0.7 0.14 30)', t('hd_gone'), (data?.items ?? []).filter((i) => !i.inList).length)}
+            {stat('oklch(0.75 0.149 80)', t('hd_changesToday'), changesToday.length)}
+            {stat('oklch(0.7 0.184 30)', t('hd_gone'), (data?.items ?? []).filter((i) => !i.inList).length)}
           </div>
         )}
 

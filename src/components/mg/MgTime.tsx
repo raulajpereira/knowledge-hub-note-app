@@ -19,10 +19,10 @@ const STICKY =
 const TSGRID = 'minmax(200px,1fr) repeat(5,72px) 72px';
 const stC = (s: string) =>
   s === 'Submetido'
-    ? 'oklch(0.8 0.14 150)'
+    ? 'oklch(0.8 0.19 150)'
     : s === 'Rascunho'
-      ? 'oklch(0.84 0.13 85)'
-      : 'oklch(0.72 0.15 30)';
+      ? 'oklch(0.84 0.165 85)'
+      : 'oklch(0.72 0.168 30)';
 
 /** The timesheet of a person for a week, created as a draft on first write. */
 function entryOf(d: MgData, person: string, week: string): MgTs {
@@ -238,8 +238,8 @@ export function MgTime({ mg }: { mg: Mg }) {
         : l > pl * 1.05
           ? 'oklch(0.84 0.13 30)'
           : l < pl * 0.9
-            ? 'oklch(0.86 0.12 85)'
-            : 'oklch(0.86 0.12 150)';
+            ? 'oklch(0.86 0.148 85)'
+            : 'oklch(0.86 0.19 150)';
     const row = (x: B, last: { t: string; c: string }) => {
       const l = x.cells.reduce((a, b) => a + b, 0);
       const d = l - x.plan;
@@ -404,7 +404,7 @@ export function MgTime({ mg }: { mg: Mg }) {
                   {cellsOf(
                     row(x, {
                       t: `${subm}/${kids.length}`,
-                      c: subm === kids.length ? 'oklch(0.86 0.13 150)' : 'oklch(0.86 0.12 85)',
+                      c: subm === kids.length ? 'oklch(0.86 0.19 150)' : 'oklch(0.86 0.148 85)',
                     }),
                   )}
                 </div>
@@ -471,7 +471,7 @@ export function MgTime({ mg }: { mg: Mg }) {
             </span>
             {row(T, {
               t: `${subAll}/${allP.size}`,
-              c: subAll === allP.size ? 'oklch(0.86 0.13 150)' : 'oklch(0.86 0.12 85)',
+              c: subAll === allP.size ? 'oklch(0.86 0.19 150)' : 'oklch(0.86 0.148 85)',
             }).map((c, i) => (
               <span
                 key={i}
@@ -668,7 +668,7 @@ function PersonSheet({
               {weekLbl} ·{' '}
               <span
                 style={css(
-                  `color:${st === 'Submetido' ? 'oklch(0.86 0.13 150)' : st === 'Rascunho' ? 'oklch(0.86 0.12 85)' : 'oklch(0.8 0.14 30)'};`,
+                  `color:${st === 'Submetido' ? 'oklch(calc(0.86 * var(--lk)) 0.19 150)' : st === 'Rascunho' ? 'oklch(calc(0.86 * var(--lk)) 0.148 85)' : 'oklch(calc(0.8 * var(--lk)) 0.14 30)'};`,
                 )}
               >
                 {tr(st)}
@@ -770,7 +770,7 @@ function PersonSheet({
               </span>
               <span
                 style={css(
-                  `color:${tot > cap ? 'oklch(calc(.84 * var(--lk)) .13 30)' : tot >= cap * 0.9 ? 'oklch(calc(.86 * var(--lk)) .13 150)' : 'var(--ink)'};`,
+                  `color:${tot > cap ? 'oklch(calc(.84 * var(--lk)) .13 30)' : tot >= cap * 0.9 ? 'oklch(calc(.86 * var(--lk)) .17 150)' : 'var(--ink)'};`,
                 )}
               >
                 {tot}h
@@ -888,7 +888,7 @@ function PersonSheet({
                 ))}
                 <span
                   style={css(
-                    `text-align:center;color:${tot > cap ? 'oklch(calc(.84 * var(--lk)) .13 30)' : tot >= cap * 0.9 ? 'oklch(calc(.86 * var(--lk)) .13 150)' : 'var(--ink)'};`,
+                    `text-align:center;color:${tot > cap ? 'oklch(calc(.84 * var(--lk)) .13 30)' : tot >= cap * 0.9 ? 'oklch(calc(.86 * var(--lk)) .17 150)' : 'var(--ink)'};`,
                   )}
                 >
                   {tot}h

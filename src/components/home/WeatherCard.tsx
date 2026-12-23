@@ -22,19 +22,23 @@ import { usePref } from '@/components/shell/PrefsProvider';
 import { useI18n } from '@/i18n/client';
 import { WeatherHours, Ico, WindArrow } from './WeatherHours';
 import { WeatherPicker } from './WeatherPicker';
+import { localDay } from '@/lib/tasks';
 import { WxIcon, WxSky, condKind } from './weatherArt';
+import { skyAt } from './skyCanvas';
+import { useDayTour } from './useDayTour';
+import { useShell } from '@/components/shell/ShellContext';
 import { ICON, dayTime, deg, duration, fill, hm, hourLabel, weekday, type TempUnit } from './weatherFmt';
 
 const LISBOA: WeatherLoc = { lat: 38.72, lon: -9.14, city: 'Lisboa', region: 'Portugal' };
 const REFRESH_MS = 30 * 60 * 1000;
 const CACHE_KEY = 'kh.wx.v2';
 const LEVEL_COLOR = {
-  yellow: 'oklch(0.85 0.16 95)',
-  orange: 'oklch(0.74 0.17 55)',
+  yellow: 'oklch(0.85 0.168 95)',
+  orange: 'oklch(0.74 0.175 55)',
   red: 'oklch(0.62 0.22 27)',
 };
 const UV_SCALE =
-  'linear-gradient(90deg,oklch(0.75 0.15 145),oklch(0.85 0.16 95) 30%,oklch(0.75 0.17 55) 55%,oklch(0.62 0.22 27) 78%,oklch(0.6 0.2 310))';
+  'linear-gradient(90deg,oklch(0.75 0.19 145),oklch(0.85 0.168 95) 30%,oklch(0.75 0.17 55) 55%,oklch(0.62 0.22 27) 78%,oklch(0.6 0.2 310))';
 
 type Cached = { k: string; wx: Wx };
 const locKey = (l: WeatherLoc) => `${l.lat.toFixed(2)},${l.lon.toFixed(2)}`;
@@ -42,7 +46,7 @@ const locKey = (l: WeatherLoc) => `${l.lat.toFixed(2)},${l.lon.toFixed(2)}`;
 function readCache(k: string): Wx | null {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as Cached | null;
-    return c?.k === k ? c.wx : null;
+    return c?.k === k && c.wx?.days && c.wx.now ? c.wx : null;
   } catch {
     return null;
   }
@@ -106,6 +110,8 @@ export function WeatherCard() {
     setBusy(true);
     api<Wx>(`/weather?lat=${loc.lat}&lon=${loc.lon}`)
       .then((r) => {
+        // the page being left mid-answer gives an empty one
+        if (!r?.days || !r.now) throw new Error('empty');
         setWx(r);
         setStatus('ok');
         writeCache(k, r);
@@ -185,7 +191,40 @@ export function WeatherCard() {
   ]);
 
   const clk = useClock(lang);
-  const sky = <WxSky cond={now?.cond ?? 'cloudy'} isDay={isDay} paused={full} scale={phone ? 0.6 : 1} />;
+  // the banner's next hours: moving through them shows the sky, the
+  // temperature and the time of that moment; letting go comes back to now
+  const next = (wx?.hours ?? []).filter((h) => h.step === 1).slice(0, 17);
+  const tour = useDayTour(Math.max(0, next.length - 1));
+  const pos = Math.min(tour.pos, Math.max(0, next.length - 1));
+  const away = pos > 0.02;
+  const at0 = next[Math.floor(pos)];
+  const at1 = next[Math.min(next.length - 1, Math.floor(pos) + 1)];
+  const near = next[Math.round(pos)];
+  const mixed = (k: 't' | 'feels') => at0![k] + (at1![k] - at0![k]) * (pos - Math.floor(pos));
+  const seen =
+    away && at0 && at1 && near
+      ? { ...near, t: mixed('t'), feels: mixed('feels') }
+      : now
+        ? { ...now, time: now.time }
+        : null;
+  const seenMs = Date.now() + pos * 3600_000;
+  const { modules } = useShell();
+  const agenda = useAgenda(modules.has('meetings') && modules.has('notes'));
+  // the meetings' times are "HH:MM" of today
+  const seenAt = new Date(seenMs);
+  const sameDay = localDay(seenAt) === localDay(new Date());
+  const seenHm = `${String(seenAt.getHours()).padStart(2, '0')}:${String(seenAt.getMinutes()).padStart(2, '0')}`;
+  const meeting = sameDay ? agenda?.find((m) => m.start > seenHm) : undefined;
+  const sky = (
+    <WxSky
+      key={wx ? 'on' : 'off'}
+      cond={seen?.cond ?? 'cloudy'}
+      isDay={seen?.day ?? true}
+      paused={full}
+      scale={phone ? 0.6 : 1}
+      live={wx ? () => skyAt(wx, next, pos, Date.now()) : undefined}
+    />
+  );
   const placeChip = (ref: React.RefObject<HTMLButtonElement | null>, at: 'banner' | 'full') => (
     <button
       ref={ref}
@@ -403,7 +442,9 @@ export function WeatherCard() {
         <div className="kh-wxb__left">
           {/* the date and time (they left the header for the "Registar horas" button) */}
           <div className="kh-wxb__clock">
-            <span className="kh-wxb__time">{clk.clock}</span>
+            <span className="kh-wxb__time">
+              {away ? hm(new Date(seenMs).toISOString(), lang) : clk.clock}
+            </span>
             <span className="kh-wxb__date">{clk.date}</span>
           </div>
           {placeChip(bannerPlaceRef, 'banner')}
@@ -426,12 +467,12 @@ export function WeatherCard() {
             <>
               <div className="kh-wx__hero kh-wxb__hero">
                 <span className="kh-wx__heroicon">
-                  <WxIcon cond={now!.cond} day={isDay} size={52} />
+                  <WxIcon cond={seen!.cond} day={seen!.day} size={52} />
                 </span>
-                <div className="kh-wx__temp">{deg(now!.t, unit)}</div>
+                <div className="kh-wx__temp">{deg(seen!.t, unit)}</div>
                 <div className="kh-wx__cond">
-                  <b>{t(`wx_k_${now!.cond}`)}</b>
-                  <span>{fill(t('wx_feelsLike'), { n: deg(now!.feels, unit) })}</span>
+                  <b>{t(`wx_k_${seen!.cond}`)}</b>
+                  <span>{fill(t('wx_feelsLike'), { n: deg(seen!.feels, unit) })}</span>
                 </div>
               </div>
               <div className="kh-wxb__chips">
@@ -443,7 +484,7 @@ export function WeatherCard() {
                 )}
                 <span className="kh-wx__chip kh-wxb__opt">
                   <Ico d={ICON.wind} size={12} />
-                  <b>{now!.wind}</b>km/h
+                  <b>{seen!.wind}</b>km/h
                 </span>
                 {warnChip}
               </div>
@@ -451,25 +492,66 @@ export function WeatherCard() {
           )}
         </div>
         {wx && (
-          <div className="kh-wxb__right">
-            <div className="kh-wxb__hours" aria-hidden="true">
-              {wx.hours.slice(0, 6).map((h, i) => (
-                <span key={h.time}>
-                  <small>{i === 0 ? t('wx_now') : hourLabel(h.time, lang, wx.tz)}</small>
+          <div className="kh-wxb__side">
+            {agenda && (
+              <div className="kh-wxb__meet">
+                <Ico d={ICON.cal} size={17} />
+                {meeting ? (
+                  <span>
+                    <b>{meeting.title}</b>
+                    <small>
+                      {t('wx_next')} · {meeting.start}
+                    </small>
+                  </span>
+                ) : (
+                  <span>{t('wx_free')}</span>
+                )}
+              </div>
+            )}
+            <div className="kh-wxb__rain">
+              <Ico d={ICON.umbrella} size={17} />
+              <span>{rainLine(wx.hours, wx.tz, t, lang)}</span>
+            </div>
+            <div className="kh-wxb__acts">
+              {next.length > 2 && (
+                <button type="button" className="kh-wxb__play kh-wxb__live" onClick={tour.toggle}>
+                  <Ico d={tour.playing ? ICON.stop : ICON.play} size={13} />
+                  {t(tour.playing ? 'wx_stop' : 'wx_play')}
+                </button>
+              )}
+              <span className="kh-wxb__more">{t('wx_full')}</span>
+            </div>
+          </div>
+        )}
+        {next.length > 1 && (
+          <div className="kh-wxb__strip kh-wxb__live">
+            <div className="kh-wxb__hours" role="group" aria-label={t('wx_scrub')}>
+              {next.map((h, i) => (
+                <button
+                  key={h.time}
+                  type="button"
+                  aria-pressed={Math.round(pos) === i}
+                  aria-label={`${i === 0 ? t('wx_now') : hourLabel(h.time, lang, wx!.tz)}, ${t(`wx_k_${h.cond}`)}, ${deg(h.t, unit)}`}
+                  onClick={() => tour.go(i)}
+                >
+                  <small>{i === 0 ? t('wx_now') : hourLabel(h.time, lang, wx!.tz)}</small>
                   <WxIcon cond={h.cond} day={h.day} size={26} />
                   <b style={{ color: tempInk(h.t) }}>{deg(h.t, unit)}</b>
                   <i>{h.pop !== null && h.pop >= 20 ? `${h.pop}%` : ''}</i>
-                </span>
+                </button>
               ))}
             </div>
-            <div className="kh-wxb__hint">
-              <Ico d={ICON.umbrella} size={13} />
-              <span className="kh-wx__ell">{rainLine(wx.hours, wx.tz, t, lang)}</span>
-              <span className="kh-wxb__more">
-                {t('wx_full')}
-                <Ico d={ICON.right} size={12} sw={2.4} />
-              </span>
-            </div>
+            <input
+              type="range"
+              className="kh-wxb__range"
+              min={0}
+              max={next.length - 1}
+              step={0.05}
+              value={pos}
+              aria-label={t('wx_scrub')}
+              aria-valuetext={`${hm(new Date(seenMs).toISOString(), lang)}, ${deg(seen!.t, unit)}`}
+              {...tour.range}
+            />
           </div>
         )}
       </div>
@@ -509,6 +591,24 @@ export function WeatherCard() {
       )}
     </section>
   );
+}
+
+/** Today's meetings (the "O seu dia" list); null while unknown or without the module. */
+function useAgenda(on: boolean) {
+  const [list, setList] = useState<Array<{ id: string; title: string; start: string }> | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    let alive = true;
+    void api<{ meetings: Array<{ id: string; title: string; start: string }> }>(
+      `/notes/daily?day=${localDay(new Date())}`,
+    )
+      .then((r) => alive && setList(r.meetings))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [on]);
+  return list;
 }
 
 function Skeleton({ label }: { label: string }) {
@@ -766,7 +866,7 @@ function Tiles({ wx, unit }: { wx: Wx; unit: TempUnit }) {
           </b>
           {n.dew !== null && <span>{fill(t('wx_dew'), { n: deg(n.dew, unit) })}</span>}
           <span className="kh-wx__meter">
-            <span style={{ width: `${n.hum}%`, background: 'oklch(0.72 0.12 235)' }} />
+            <span style={{ width: `${n.hum}%`, background: 'oklch(0.72 0.147 235)' }} />
           </span>
         </div>
       )}

@@ -32,10 +32,10 @@ export function Badge({ className, ...rest }: React.HTMLAttributes<HTMLSpanEleme
 
 /** Admin Console status colours (prototype `ST`). */
 export const STATUS_TONES = {
-  ok: 'oklch(0.75 0.13 150 / .45)',
-  info: 'oklch(0.75 0.12 245 / .5)',
-  warn: 'oklch(0.72 0.15 50 / .55)',
-  danger: 'oklch(0.66 0.17 25 / .5)',
+  ok: 'oklch(0.75 0.19 150 / .45)',
+  info: 'oklch(0.75 0.133 245 / .5)',
+  warn: 'oklch(0.72 0.183 50 / .55)',
+  danger: 'oklch(0.66 0.19 25 / .5)',
   neutral: 'rgb(var(--w) / .14)',
 } as const;
 

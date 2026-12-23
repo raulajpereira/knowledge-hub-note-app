@@ -278,16 +278,16 @@ export function useMg() {
     const band = (h: number, cap: number) => loadBand(h, cap);
     const LC = [
       'rgb(var(--t) / calc(.5 * var(--t-k)))',
-      'oklch(0.86 0.12 85)',
-      'oklch(0.86 0.12 150)',
+      'oklch(0.86 0.148 85)',
+      'oklch(0.86 0.19 150)',
       'oklch(0.82 0.14 30)',
     ];
     const lc = (h: number, cap: number) => LC[band(h, cap)]!;
     const HEAT = [
       { bg: 'rgb(var(--w) / .04)', fg: 'rgb(var(--t) / calc(.35 * var(--t-k)))' },
-      { bg: 'oklch(0.78 0.12 85 / .42)', fg: 'var(--ink)' },
-      { bg: 'oklch(0.7 0.12 150 / .6)', fg: 'var(--ink-hi)' },
-      { bg: 'oklch(0.66 0.16 25 / .75)', fg: 'var(--ink-hi)' },
+      { bg: 'oklch(0.78 0.154 85 / .42)', fg: 'var(--ink)' },
+      { bg: 'oklch(0.7 0.185 150 / .6)', fg: 'var(--ink-hi)' },
+      { bg: 'oklch(0.66 0.19 25 / .75)', fg: 'var(--ink-hi)' },
     ];
     const heat = (h: number, cap: number) => HEAT[band(h, cap)]!;
     const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);

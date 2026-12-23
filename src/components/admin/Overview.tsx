@@ -38,7 +38,7 @@ const CATS: Record<Item['cat'], [string, string]> = {
   late: ['Pagamentos em atraso', 'oklch(0.78 0.15 50)'],
   requests: ['Pedidos de plano', 'oklch(0.72 0.17 25)'],
   trial: ['Trials a terminar', 'oklch(0.76 0.13 245)'],
-  seats: ['Lugares esgotados', 'oklch(0.78 0.14 150)'],
+  seats: ['Lugares esgotados', 'oklch(0.78 0.19 150)'],
   renew: ['Renovações próximas', 'rgb(var(--t) / calc(.7 * var(--t-k)))'],
 };
 

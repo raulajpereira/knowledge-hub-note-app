@@ -389,7 +389,7 @@ export function ProjectsView({
             <span className="nm" style={{ fontSize: 13 }}>
               {b.role || (p ? mg.tr(p.role) : tr('Por atribuir'))}
             </span>
-            <span className="rl" style={!p ? { color: 'oklch(calc(.86 * var(--lk)) .13 85)' } : undefined}>
+            <span className="rl" style={!p ? { color: 'oklch(calc(.86 * var(--lk)) .148 85)' } : undefined}>
               {p ? p.name : tr('Por atribuir')}
             </span>
           </span>
@@ -727,7 +727,7 @@ function DropPop({
                 {tr(`fica a ${pct}% · ${c.days.length} dias acima da capacidade`)}
               </span>
             ) : (
-              <span style={{ color: 'oklch(calc(.86 * var(--lk)) .13 150)' }}>
+              <span style={{ color: 'oklch(calc(.86 * var(--lk)) .17 150)' }}>
                 {tr(`fica a ${pct}% · sem conflitos`)}
               </span>
             ),

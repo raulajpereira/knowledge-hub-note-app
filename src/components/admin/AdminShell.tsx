@@ -61,9 +61,9 @@ export const ROLES: Record<AdminRole, [string, string, string]> = {
     'Acesso total, incluindo gerir administradores',
     'linear-gradient(135deg,#ffd9a8,#ff9fb2 45%,#b9a6ff)',
   ],
-  admin: ['Administrador', 'Acesso total exceto gerir administradores', 'oklch(0.75 0.12 245)'],
-  billing: ['Faturação', 'Clientes, licenças, códigos e pacotes', 'oklch(0.8 0.13 70)'],
-  support: ['Suporte', 'Utilizadores, pedidos e auditoria', 'oklch(0.75 0.13 150)'],
+  admin: ['Administrador', 'Acesso total exceto gerir administradores', 'oklch(0.75 0.133 245)'],
+  billing: ['Faturação', 'Clientes, licenças, códigos e pacotes', 'oklch(0.8 0.156 70)'],
+  support: ['Suporte', 'Utilizadores, pedidos e auditoria', 'oklch(0.75 0.19 150)'],
   readonly: ['Só leitura', 'Vê tudo, não altera nada', '#e8e2dc'],
 };
 
@@ -358,7 +358,7 @@ function Console({ me }: { me: AdminMe }) {
               width: 11,
               height: 11,
               borderRadius: '50%',
-              background: 'oklch(0.78 0.15 150)',
+              background: 'oklch(0.78 0.19 150)',
               border: '2px solid rgba(40,30,25,.9)',
             }}
           />

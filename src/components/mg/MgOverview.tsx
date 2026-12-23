@@ -101,7 +101,9 @@ export function MgOverview({ mg }: { mg: Mg }) {
             {tm.tn && (
               <>
                 {' · '}
-                <span style={css(`color:${tm.tc};font-weight:600;`)}>{tm.tn}</span>
+                <span style={css(`color:oklch(from ${tm.tc} calc(l * var(--lk)) c h);font-weight:600;`)}>
+                  {tm.tn}
+                </span>
               </>
             )}
             {lvl && ` · ${LV[p.level]}`}
@@ -174,7 +176,7 @@ export function MgOverview({ mg }: { mg: Mg }) {
               )}
             >
               <span
-                style={css('width:10px;height:10px;border-radius:3px;background:oklch(0.78 0.11 200);')}
+                style={css('width:10px;height:10px;border-radius:3px;background:oklch(0.78 0.127 200);')}
               />
               {L(9)}
             </span>
@@ -216,7 +218,7 @@ export function MgOverview({ mg }: { mg: Mg }) {
                   >
                     <div
                       style={css(
-                        `position:absolute;left:0;right:0;bottom:0;height:${Math.min(100, p)}%;border-radius:10px 10px 0 0;background:${p > 100 ? 'oklch(0.7 0.15 30)' : 'oklch(0.78 0.11 200)'};`,
+                        `position:absolute;left:0;right:0;bottom:0;height:${Math.min(100, p)}%;border-radius:10px 10px 0 0;background:${p > 100 ? 'oklch(0.7 0.184 30)' : 'oklch(0.78 0.127 200)'};`,
                       )}
                     />
                   </div>
@@ -235,7 +237,7 @@ export function MgOverview({ mg }: { mg: Mg }) {
         <div style={css('display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;')}>
           <div style={css(BOX)}>
             <div style={css('display:flex;align-items:center;gap:8px;padding:0 6px 8px;')}>
-              <span style={css('width:8px;height:8px;border-radius:50%;background:oklch(0.72 0.16 25);')} />
+              <span style={css('width:8px;height:8px;border-radius:50%;background:oklch(0.72 0.167 25);')} />
               <span style={css('font-size:15px;font-weight:600;')}>{L(11)}</span>
               <span
                 style={css('margin-left:auto;font-size:12px;color:rgb(var(--t) / calc(.6 * var(--t-k)));')}
@@ -264,7 +266,7 @@ export function MgOverview({ mg }: { mg: Mg }) {
           </div>
           <div style={css(BOX)}>
             <div style={css('display:flex;align-items:center;gap:8px;padding:0 6px 8px;')}>
-              <span style={css('width:8px;height:8px;border-radius:50%;background:oklch(0.8 0.14 150);')} />
+              <span style={css('width:8px;height:8px;border-radius:50%;background:oklch(0.8 0.19 150);')} />
               <span style={css('font-size:15px;font-weight:600;')}>{L(14)}</span>
               <span
                 style={css('margin-left:auto;font-size:12px;color:rgb(var(--t) / calc(.6 * var(--t-k)));')}
@@ -279,7 +281,7 @@ export function MgOverview({ mg }: { mg: Mg }) {
                   x.p,
                   <span
                     style={css(
-                      "font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:oklch(calc(.86 * var(--lk)) .12 150);",
+                      "font-family:'Geist Mono',monospace;font-size:13px;font-weight:600;color:oklch(calc(.86 * var(--lk)) .17 150);",
                     )}
                   >
                     {Math.round(x.f)}h
@@ -336,7 +338,7 @@ export function MgOverview({ mg }: { mg: Mg }) {
                   >
                     <div
                       style={css(
-                        `height:100%;width:${Math.min(100, r)}%;border-radius:999px;background:${r > 90 ? 'oklch(0.72 0.15 30)' : p.color};`,
+                        `height:100%;width:${Math.min(100, r)}%;border-radius:999px;background:${r > 90 ? 'oklch(0.72 0.168 30)' : p.color};`,
                       )}
                     />
                   </div>

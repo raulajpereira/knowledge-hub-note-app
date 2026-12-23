@@ -26,7 +26,7 @@ export const NOTE_CATEGORIES: Array<[string, Lbl]> = [
 export const NOTE_PRIORITIES: Array<[string, Lbl, string]> = [
   ['hot', L('HotNews', 'HotNews'), 'oklch(0.68 0.2 25)'],
   ['high', L('Correção com prioridade alta', 'Correction with high priority'), 'oklch(0.76 0.16 50)'],
-  ['medium', L('Correção com prioridade média', 'Correction with medium priority'), 'oklch(0.84 0.13 85)'],
+  ['medium', L('Correção com prioridade média', 'Correction with medium priority'), 'oklch(0.84 0.165 85)'],
   ['low', L('Correção com prioridade baixa', 'Correction with low priority'), 'oklch(0.8 0.08 200)'],
   [
     'info',
@@ -43,9 +43,9 @@ export const NOTE_IMPL: Array<[string, Lbl]> = [
 export const NOTE_STATUS: Array<[string, Lbl, string]> = [
   ['new', L('Não avaliada', 'Not assessed'), 'rgba(255,255,255,.14)'],
   ['nrel', L('Não relevante', 'Not relevant'), 'oklch(0.6 0.02 250 / .55)'],
-  ['todo', L('Por implementar', 'To implement'), 'oklch(0.8 0.14 75 / .6)'],
-  ['done', L('Implementada', 'Implemented'), 'oklch(0.74 0.15 150 / .65)'],
-  ['obs', L('Obsoleta / substituída', 'Obsolete / replaced'), 'oklch(0.66 0.13 300 / .55)'],
+  ['todo', L('Por implementar', 'To implement'), 'oklch(0.8 0.162 75 / .6)'],
+  ['done', L('Implementada', 'Implemented'), 'oklch(0.74 0.19 150 / .65)'],
+  ['obs', L('Obsoleta / substituída', 'Obsolete / replaced'), 'oklch(0.66 0.19 300 / .55)'],
 ];
 export const NOTE_STATUS_IDS = NOTE_STATUS.map((s) => s[0]) as [string, ...string[]];
 export const statusColor = (k: string) => NOTE_STATUS.find((s) => s[0] === k)?.[2] ?? NOTE_STATUS[0]![2];

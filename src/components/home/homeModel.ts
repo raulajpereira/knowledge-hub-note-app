@@ -100,17 +100,6 @@ export const HOME_ICONS: Record<HomeType, string> = {
 };
 
 export const QUICK_DEF = ['tasks', 'notes', 'issues', 'voice', 'emails', 'artifacts'];
-export const QUICK_TINT: Record<string, string> = {
-  tasks: 'oklch(0.8 0.13 30 / .28)',
-  notes: 'oklch(0.86 0.1 85 / .26)',
-  issues: 'oklch(0.78 0.11 240 / .28)',
-  voice: 'oklch(0.76 0.12 300 / .28)',
-  emails: 'oklch(0.82 0.11 210 / .26)',
-  artifacts: 'oklch(0.8 0.1 160 / .24)',
-  api: 'oklch(0.8 0.12 130 / .24)',
-  transports: 'oklch(0.85 0.12 75 / .26)',
-  systems: 'oklch(0.72 0.14 260 / .26)',
-};
 export const SC_DEF = [
   { id: 'sc1', title: 'SAP Help Portal', url: 'https://help.sap.com' },
   { id: 'sc2', title: 'SAP Community', url: 'https://community.sap.com' },

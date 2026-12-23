@@ -2,6 +2,7 @@
 // night, showers, light/heavy rain and sleet icons for the richer conditions.
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import type { Cond } from '@/lib/weather';
+import { startSky, type SkyState } from './skyCanvas';
 
 export type WxKind = 'clear' | 'partly' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';
 
@@ -410,11 +411,14 @@ export function WxSky({
   isDay,
   paused = false,
   scale = 1,
+  live,
 }: {
   cond: Cond;
   isDay: boolean;
   paused?: boolean;
   scale?: number;
+  /** draws the sky in real time from this state (needs a graphics card; else the CSS sky) */
+  live?: () => SkyState;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(true);
@@ -433,6 +437,24 @@ export function WxSky({
     };
   }, []);
   const kind = condKind(cond);
+  const cv = useRef<HTMLCanvasElement>(null);
+  const want = useRef(live);
+  want.current = live;
+  const run = useRef(true);
+  run.current = !paused && seen && shown;
+  const [gl, setGl] = useState(!!live);
+  const can = !!live;
+  useEffect(() => {
+    if (!can || !cv.current) return;
+    const stop = startSky(
+      cv.current,
+      () => want.current!(),
+      () => run.current,
+      () => setGl(false),
+    );
+    if (!stop) setGl(false);
+    return () => stop?.();
+  }, [can]);
   return (
     <div
       ref={ref}
@@ -441,9 +463,14 @@ export function WxSky({
       data-paused={paused || !seen || !shown ? '' : undefined}
       aria-hidden="true"
     >
-      <div style={{ position: 'absolute', inset: 0, background: wxBg(kind, isDay), opacity: 0.75 }} />
-      <WxFx cond={cond} isDay={isDay} scale={scale} />
-      <div style={{ position: 'absolute', inset: 0, background: 'rgb(var(--d) / calc(.12 * var(--d-k)))' }} />
+      {gl ? (
+        <canvas ref={cv} className="kh-wx__live" />
+      ) : (
+        <div style={{ position: 'absolute', inset: 0, background: wxBg(kind, isDay), opacity: 0.75 }} />
+      )}
+      {/* snow always falls in front; the rest only without the live sky */}
+      {(!gl || kind === 'snow') && <WxFx cond={cond} isDay={isDay} scale={scale} />}
+      <div className="kh-wx__veil" />
     </div>
   );
 }

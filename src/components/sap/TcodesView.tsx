@@ -183,7 +183,7 @@ export function TcodesView() {
       aria-pressed={x.fav}
       style={{
         color: x.fav
-          ? 'oklch(calc(.86 * var(--lk)) .13 85)'
+          ? 'oklch(calc(.86 * var(--lk)) .148 85)'
           : big
             ? 'var(--ink)'
             : 'rgb(var(--t) / calc(.45 * var(--t-k)))',
@@ -297,7 +297,7 @@ export function TcodesView() {
         </div>
         <div className="kh-sap-chips">
           {chip('all', t('x_all'), 'rgb(var(--t) / calc(.5 * var(--t-k)))', all.length)}
-          {chip('fav', `★ ${t('x_favs')}`, 'oklch(0.86 0.13 85)', all.filter((x) => x.fav).length)}
+          {chip('fav', `★ ${t('x_favs')}`, 'oklch(0.86 0.148 85)', all.filter((x) => x.fav).length)}
           {usedMods.map((m) => chip(m, m, modColor(m), modN.get(m)!))}
           <div style={{ flex: 1 }} />
           <select

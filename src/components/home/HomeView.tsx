@@ -20,7 +20,6 @@ import { useI18n } from '@/i18n/client';
 import {
   HOME_ICONS,
   QUICK_DEF,
-  QUICK_TINT,
   SC_DEF,
   WIDGET_PAGE,
   defaultWidgets,
@@ -111,7 +110,7 @@ type HomeData = Pick<ServerHomeData, 'sapNotes' | 'fn' | 'files' | 'voice'> & {
 // Prototype home: priority dots and the two task groups.
 const H_PRI = {
   high: 'oklch(0.82 0.1 35)',
-  medium: 'oklch(0.88 0.09 85)',
+  medium: 'oklch(0.88 0.126 85)',
   low: 'rgb(var(--w) / .35)',
 } as const;
 const H_GROUPS = [
@@ -539,7 +538,7 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
       label: t('h_st_issues'),
       count: openIssues.length,
       sub: `${openIssues.filter((x) => x.priority === 'critical' || x.priority === 'high').length} ${t('h_st_critical')}`,
-      dot: 'oklch(0.78 0.11 240)',
+      dot: 'oklch(0.78 0.12 240)',
       page: 'issues',
     },
     {
@@ -547,7 +546,7 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
       label: t('h_st_trs'),
       count: data.transports?.length ?? 0,
       sub: `${data.transports?.filter((x) => !x.released).length ?? 0} ${t('h_st_modif')}`,
-      dot: 'oklch(0.85 0.12 75)',
+      dot: 'oklch(0.85 0.124 75)',
       page: 'transports',
     },
     {
@@ -555,7 +554,7 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
       label: t('h_st_mail'),
       count: data.emails?.starred.length ?? 0,
       sub: `${data.emails?.total ?? 0} ${t('h_st_mailSub')}`,
-      dot: 'oklch(0.86 0.13 85)',
+      dot: 'oklch(0.86 0.148 85)',
       page: 'emails',
     },
   ].filter((s) => modules.has(s.m));
@@ -597,7 +596,15 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
                     {s.label}
                   </span>
                 </span>
-                <span className="kh-mono" style={{ fontSize: 30, fontWeight: 600, lineHeight: 1 }}>
+                <span
+                  style={{
+                    fontSize: 30,
+                    fontWeight: 600,
+                    lineHeight: 1,
+                    letterSpacing: '-.02em',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   {'count' in s ? s.count : 0}
                 </span>
                 <span
@@ -631,14 +638,7 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
             >
               {quick.map((id) => (
                 <div key={id} style={{ position: 'relative', display: 'flex', minWidth: 0 }}>
-                  <Link
-                    href={hrefOf(id)}
-                    scroll={false}
-                    className="kh-quick"
-                    style={{
-                      background: `linear-gradient(160deg,${QUICK_TINT[id] ?? 'rgb(var(--sf) / calc(.14 * var(--sf-k)))'},rgb(var(--sf) / calc(.04 * var(--sf-k))))`,
-                    }}
-                  >
+                  <Link href={hrefOf(id)} scroll={false} className="kh-quick">
                     <span className="kh-quick__ic">
                       <NavIcon id={id} />
                     </span>
@@ -945,9 +945,9 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
       case 'issues': {
         if (!openIssues.length) return <div className="kh-card__empty">{t('home_noItems')}</div>;
         const ST = [
-          ['open', 's_open', 'oklch(0.78 0.11 240)'],
-          ['progress', 's_progress', 'oklch(0.76 0.12 300)'],
-          ['waiting', 's_waiting', 'oklch(0.85 0.12 75)'],
+          ['open', 's_open', 'oklch(0.78 0.12 240)'],
+          ['progress', 's_progress', 'oklch(0.76 0.139 300)'],
+          ['waiting', 's_waiting', 'oklch(0.85 0.124 75)'],
         ] as const;
         const IPRI = { critical: 'oklch(0.7 0.19 25)', ...H_PRI };
         const ipo = { critical: 0, high: 1, medium: 2, low: 3 };
@@ -1018,9 +1018,9 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
         const trs = data.transports ?? [];
         const stOf = (x: (typeof trs)[number]) => (!x.released ? 'mod' : x.qas ? 'qas' : 'rel');
         const TRS = {
-          mod: [t('o_mod'), 'oklch(0.82 0.11 210)'],
-          rel: [t('o_st_rel'), 'oklch(0.78 0.12 300)'],
-          qas: [t('o_st_qas'), 'oklch(0.85 0.12 75)'],
+          mod: [t('o_mod'), 'oklch(0.82 0.136 210)'],
+          rel: [t('o_st_rel'), 'oklch(0.78 0.127 300)'],
+          qas: [t('o_st_qas'), 'oklch(0.85 0.124 75)'],
         } as const;
         return (
           <>
@@ -1139,7 +1139,7 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
                     style={{
                       background:
                         d < 0
-                          ? 'oklch(0.65 0.17 30 / .3)'
+                          ? 'oklch(0.65 0.19 30 / .3)'
                           : d <= 1
                             ? 'rgb(var(--w) / .22)'
                             : 'rgb(var(--w) / .1)',
@@ -1285,7 +1285,7 @@ export function HomeView({ initialHour }: { initialHour?: number | null } = {}) 
           <div className="kh-hlist">
             {data.emails.starred.map((m) => (
               <Link key={m.id} href={`/app/emails?m=${m.id}`} className={rowCls} scroll={false}>
-                <span style={{ color: 'oklch(calc(.86 * var(--lk)) .13 85)', display: 'flex' }}>
+                <span style={{ color: 'oklch(calc(.86 * var(--lk)) .148 85)', display: 'flex' }}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />
                   </svg>

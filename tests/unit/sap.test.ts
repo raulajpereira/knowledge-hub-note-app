@@ -67,7 +67,7 @@ it('connection text, colours and the transaction catalogue', () => {
   ).toBe('BSD - DEV\nSID: BSD\nServidor: 172.16.23.1\nInstância: 00\nMandante: 100\nSAProuter: r');
   expect(envColor('PRD')).toBe('oklch(0.72 0.17 25)');
   expect(envColor('X')).toBe('oklch(0.8 0 0)');
-  expect(modColor('FI')).toBe('oklch(0.82 0.12 150)');
+  expect(modColor('FI')).toBe('oklch(0.82 0.19 150)');
   // the standard catalogue: no repeated codes, only known modules and types
   const codes = TX_SEED.map((x) => x[0]);
   expect(new Set(codes).size).toBe(codes.length);

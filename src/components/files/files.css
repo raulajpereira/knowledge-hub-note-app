@@ -60,7 +60,7 @@
   transition: width 0.3s ease;
 }
 .kh-fl-quota[data-full] .kh-fl-quota__bar span {
-  background: oklch(0.75 0.15 45);
+  background: oklch(0.75 0.154 45);
 }
 .kh-fl-quota__note {
   font-size: 11.5px;

@@ -57,10 +57,10 @@ type Meta = { folders: string[]; rk?: string };
 const DAY = 86_400_000;
 const ST = [
   'oklch(0.68 0.19 25)',
-  'oklch(0.74 0.16 45)',
-  'oklch(0.84 0.13 85)',
-  'oklch(0.8 0.13 150)',
-  'oklch(0.82 0.13 165)',
+  'oklch(0.74 0.162 45)',
+  'oklch(0.84 0.165 85)',
+  'oklch(0.8 0.19 150)',
+  'oklch(0.82 0.166 165)',
 ];
 const PANEL = { def: 460, lim: [320, 1300] as const };
 const avc = (s: string) => {
@@ -755,7 +755,7 @@ export function VaultView() {
           <div className="kh-pw-title">
             <div>{t('nav_passwords')}</div>
             <div>
-              <span style={{ color: 'oklch(calc(.82 * var(--lk)) .12 150)', display: 'flex' }}>
+              <span style={{ color: 'oklch(calc(.82 * var(--lk)) .17 150)', display: 'flex' }}>
                 <Svg d={I.shieldOk} s={13} w={2} />
               </span>
               {t('vt_sub')}
@@ -789,10 +789,10 @@ export function VaultView() {
           </button>
         </div>
         <div className="kh-pw-health">
-          {hc('all', t('p_h_total'), items.length, 'oklch(0.82 0.12 150)')}
+          {hc('all', t('p_h_total'), items.length, 'oklch(0.82 0.19 150)')}
           {hc('weak', t('p_h_weak'), all.filter((x) => x.weak).length, 'oklch(0.72 0.17 30)')}
-          {hc('reused', t('p_h_reused'), all.filter((x) => x.reused).length, 'oklch(0.84 0.13 85)')}
-          {hc('old', t('p_h_old'), all.filter((x) => x.old).length, 'oklch(0.76 0.12 300)')}
+          {hc('reused', t('p_h_reused'), all.filter((x) => x.reused).length, 'oklch(0.84 0.165 85)')}
+          {hc('old', t('p_h_old'), all.filter((x) => x.old).length, 'oklch(0.76 0.139 300)')}
         </div>
         <div className="kh-pw-folders">
           {fc('all', t('p_f_all'), items.length)}
@@ -955,7 +955,7 @@ export function VaultView() {
                 title={t('x_fav')}
                 aria-label={t('x_fav')}
                 aria-pressed={a.e.fav}
-                style={{ color: a.e.fav ? 'oklch(calc(.86 * var(--lk)) .13 85)' : undefined }}
+                style={{ color: a.e.fav ? 'oklch(calc(.86 * var(--lk)) .148 85)' : undefined }}
                 onClick={() => patch(a.id, { fav: !a.e.fav })}
               >
                 <Svg d={I.star} s={16} w={1.8} fill={a.e.fav ? 'currentColor' : 'none'} />
@@ -1037,7 +1037,7 @@ export function VaultView() {
                       <div
                         className="kh-pw-totp__ring"
                         style={{
-                          background: `conic-gradient(oklch(0.85 0.12 160) ${Math.round((left / 30) * 100)}%, rgb(var(--sf) / calc(.14 * var(--sf-k))) 0)`,
+                          background: `conic-gradient(oklch(0.85 0.185 160) ${Math.round((left / 30) * 100)}%, rgb(var(--sf) / calc(.14 * var(--sf-k))) 0)`,
                         }}
                       >
                         <div>{left}</div>

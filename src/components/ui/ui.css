@@ -52,7 +52,7 @@
     rgb(var(--sf) / calc(0.16 * var(--sf-k))),
     rgb(var(--sf) / calc(0.06 * var(--sf-k)))
   );
-  backdrop-filter: blur(var(--kh-blur-panel)) saturate(160%);
+  backdrop-filter: blur(var(--kh-blur-panel)) saturate(118%);
   border: 1px solid rgb(var(--w) / 0.18);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
@@ -71,7 +71,7 @@
     rgb(var(--sf) / calc(0.14 * var(--sf-k))),
     rgb(var(--sf) / calc(0.05 * var(--sf-k)))
   );
-  backdrop-filter: blur(var(--kh-blur-panel)) saturate(150%);
+  backdrop-filter: blur(var(--kh-blur-panel)) saturate(118%);
   border-color: rgb(var(--w) / 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
@@ -211,7 +211,7 @@
     rgb(var(--sf) / calc(0.14 * var(--sf-k))),
     rgb(var(--sf) / calc(0.05 * var(--sf-k)))
   );
-  backdrop-filter: blur(var(--kh-blur-panel)) saturate(160%);
+  backdrop-filter: blur(var(--kh-blur-panel)) saturate(118%);
   color: var(--text);
   cursor: pointer;
   transition: background 0.15s;
@@ -435,7 +435,7 @@ textarea.kh-input--md {
     rgb(var(--sf) / calc(0.14 * var(--sf-k))),
     rgb(var(--sf) / calc(0.05 * var(--sf-k)))
   );
-  backdrop-filter: blur(var(--kh-blur-panel)) saturate(160%);
+  backdrop-filter: blur(var(--kh-blur-panel)) saturate(118%);
   color: rgb(var(--t) / calc(0.7 * var(--t-k)));
 }
 .kh-search svg {
@@ -501,7 +501,7 @@ textarea.kh-input--md {
   padding: 0;
 }
 .kh-switch[aria-checked='true'] {
-  background: oklch(0.72 0.15 150);
+  background: oklch(0.72 0.19 150);
 }
 .kh-switch::after {
   content: '';
@@ -536,7 +536,7 @@ textarea.kh-input--md {
     rgb(var(--sf) / calc(0.16 * var(--sf-k))),
     rgb(var(--sf) / calc(0.06 * var(--sf-k)))
   );
-  backdrop-filter: blur(var(--kh-blur-panel)) saturate(160%);
+  backdrop-filter: blur(var(--kh-blur-panel)) saturate(118%);
   border: 1px solid rgb(var(--w) / 0.18);
 }
 .kh-seg button {
@@ -565,11 +565,11 @@ textarea.kh-input--md {
   font-size: 13px;
   line-height: 1.45;
   border: 1px solid oklch(0.78 0.14 35 / 0.4);
-  background: oklch(0.7 0.14 30 / 0.18);
+  background: oklch(0.7 0.184 30 / 0.18);
 }
 .kh-msg--ok {
-  border-color: oklch(0.8 0.13 150 / 0.4);
-  background: oklch(0.75 0.13 150 / 0.18);
+  border-color: oklch(0.8 0.19 150 / 0.4);
+  background: oklch(0.75 0.19 150 / 0.18);
 }
 
 /* ── Select (custom glass menu — prototype initSelects) ────────────────── */
@@ -611,13 +611,9 @@ textarea.kh-input--md {
   flex-direction: column;
   gap: 4px;
   color: var(--ink);
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.2 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-  );
-  backdrop-filter: blur(var(--kh-blur-menu)) saturate(170%);
-  border: 1px solid rgb(var(--w) / 0.24);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 18px 50px rgb(0 0 0 / calc(0.35 * var(--sh-k)));
@@ -684,14 +680,14 @@ textarea.kh-input--md {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(var(--d) / calc(0.18 * var(--d-k)));
+  background: var(--dim-bg);
   backdrop-filter: blur(var(--glass-blur-user, 8px));
   animation: kh-fade 0.15s ease-out;
 }
 /* Second layer (e.g. a confirm over a modal) dims less so the stack reads
    as layers of glass rather than a darker and darker screen. */
 .kh-overlay--confirm {
-  background: rgb(var(--d) / calc(0.12 * var(--d-k)));
+  background: var(--dim-bg);
   backdrop-filter: blur(var(--glass-blur-user, 6px));
 }
 .kh-modal {
@@ -705,13 +701,9 @@ textarea.kh-input--md {
   border-radius: 30px;
   overflow: auto;
   color: var(--ink);
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.22 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-  );
-  backdrop-filter: blur(var(--kh-blur-modal)) saturate(170%);
-  border: 1px solid rgb(var(--w) / 0.28);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     0 40px 90px rgb(0 0 0 / calc(0.35 * var(--sh-k)));
@@ -721,7 +713,7 @@ textarea.kh-input--md {
   width: min(440px, 100%);
   gap: 14px;
   border-radius: 28px;
-  backdrop-filter: blur(var(--kh-blur-modal)) saturate(160%);
+  backdrop-filter: var(--pop-filter);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     0 30px 70px rgb(0 0 0 / calc(0.25 * var(--sh-k)));
@@ -855,14 +847,9 @@ textarea.kh-input--md {
   height: 46px;
   align-items: center;
   border-radius: 21px 21px 0 0;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.2 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-  );
-  backdrop-filter: blur(var(--kh-blur-header)) saturate(160%);
+  background: var(--kh-sticky-bg);
+  backdrop-filter: blur(var(--kh-blur-header)) saturate(118%);
   border-bottom: 1px solid rgb(var(--w) / 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .kh-table__th {
   position: relative;
@@ -959,13 +946,9 @@ button.kh-table__th {
   color: var(--ink);
   font-size: 13.5px;
   font-weight: 500;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.2 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-  );
-  backdrop-filter: blur(var(--kh-blur-menu)) saturate(170%);
-  border: 1px solid rgb(var(--w) / 0.24);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 18px 50px rgb(0 0 0 / calc(0.35 * var(--sh-k)));
@@ -1016,10 +999,11 @@ button.kh-table__th {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background: var(--amb-image), var(--amb-base);
 }
-.kh-ambient__blob {
-  position: absolute;
-  border-radius: 50%;
+/* light theme: the same glows on a pale base */
+:root[data-theme='light'] .kh-ambient {
+  background: var(--amb-image), var(--bg-base);
 }
 .kh-ambient::after {
   /* light theme: a pale veil so the white glass reads over any wallpaper */
@@ -1156,13 +1140,9 @@ button.kh-table__th {
   padding: 8px;
   border-radius: 20px;
   color: var(--ink);
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.2 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-  );
-  backdrop-filter: blur(var(--kh-blur-menu)) saturate(170%);
-  border: 1px solid rgb(var(--w) / 0.24);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 18px 50px rgb(0 0 0 / calc(0.35 * var(--sh-k)));
@@ -1173,7 +1153,7 @@ button.kh-table__th {
 .kh-taglist {
   padding: 6px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(52, 52, 60, 0.9), rgba(40, 40, 47, 0.9));
+  background: var(--pop-bg);
 }
 .kh-taglist > button {
   flex: none;
@@ -1260,7 +1240,7 @@ button.kh-table__th {
   position: fixed;
   inset: 0;
   z-index: 8999;
-  background: rgb(var(--d) / calc(0.18 * var(--d-k)));
+  background: var(--dim-bg);
   animation: kh-fade 0.15s ease-out;
 }
 .kh-popover.kh-popover--sheet {
@@ -1275,11 +1255,7 @@ button.kh-table__th {
   border-radius: 28px 28px 0 0;
   border-bottom: 0;
   padding-bottom: env(safe-area-inset-bottom);
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.3 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.2 * var(--sf-k)))
-  );
+  background: var(--pop-bg);
   animation: kh-sheet-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -1309,12 +1285,8 @@ button.kh-table__th {
     padding: calc(14px + env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 10px
       max(18px, env(safe-area-inset-left));
     align-items: center;
-    background: linear-gradient(
-      180deg,
-      rgb(var(--sf) / calc(0.3 * var(--sf-k))),
-      rgb(var(--sf) / calc(0.18 * var(--sf-k)))
-    );
-    backdrop-filter: blur(var(--kh-blur-modal));
+    background: var(--pop-bg);
+    backdrop-filter: var(--pop-filter);
   }
   .kh-modal__title {
     font-size: 19px;

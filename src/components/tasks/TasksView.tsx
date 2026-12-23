@@ -15,6 +15,7 @@ import {
   useConfirm,
   usePersistentState,
   useToast,
+  tintOf,
 } from '@/components/ui';
 import { usePref } from '@/components/shell/PrefsProvider';
 import { useShell } from '@/components/shell/ShellContext';
@@ -85,11 +86,11 @@ type Patch = Partial<
 };
 type Cols = { side?: number; list?: number; insp?: number };
 
-const TYPE_C: Record<Type, string> = { tech: 'oklch(0.78 0.13 245)', mgmt: 'oklch(0.76 0.14 305)' };
-const PRI: Record<Prio, [string, string, string]> = {
-  high: ['t_high', 'oklch(0.82 0.1 35)', '#3a1d12'],
-  medium: ['t_med', 'oklch(0.88 0.09 85)', '#3a2a0e'],
-  low: ['t_low', 'rgb(var(--w) / .16)', 'var(--ink)'],
+const TYPE_C: Record<Type, string> = { tech: 'oklch(0.78 0.13 245)', mgmt: 'oklch(0.76 0.148 305)' };
+const PRI: Record<Prio, [label: string, color: string]> = {
+  high: ['t_high', 'oklch(0.7 0.19 28)'],
+  medium: ['t_med', 'oklch(0.85 0.17 85)'],
+  low: ['t_low', 'rgb(var(--w) / .5)'],
 };
 /** ISO instant → the value of a datetime-local input (local time). */
 const toLocalInput = (iso: string) => {
@@ -292,7 +293,7 @@ function Detail({
                   type="button"
                   role="radio"
                   aria-checked={on}
-                  style={on ? { background: TYPE_C[y], color: '#16131f' } : undefined}
+                  style={on ? tintOf(TYPE_C[y]) : undefined}
                   onClick={() => onPatch({ type: y })}
                 >
                   <span className="kh-tk-dot" style={{ background: TYPE_C[y] }} />
@@ -418,7 +419,7 @@ function Detail({
                 key={p}
                 type="button"
                 aria-pressed={on}
-                style={on ? { background: PRI[p][1], color: PRI[p][2], borderColor: PRI[p][1] } : undefined}
+                style={on ? tintOf(PRI[p][1]) : undefined}
                 onClick={() => onPatch({ priority: p })}
               >
                 {t(PRI[p][0])}
@@ -1111,10 +1112,7 @@ export function TasksView() {
                       )}
                     </div>
                   </div>
-                  <span
-                    className="kh-tk-prio"
-                    style={{ background: PRI[x.priority][1], color: PRI[x.priority][2] }}
-                  >
+                  <span className="kh-tk-prio" style={tintOf(PRI[x.priority][1])}>
                     {t(PRI[x.priority][0])}
                   </span>
                 </div>

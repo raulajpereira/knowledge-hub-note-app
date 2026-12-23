@@ -5,14 +5,14 @@ import { z } from 'zod';
 
 export const CL_TYPES = {
   PROG: ['SE38', 'oklch(0.8 0.13 50)', 'cl_t_prog'],
-  FUGR: ['SE37', 'oklch(0.76 0.12 300)', 'cl_t_fugr'],
-  FUNC: ['SE37', 'oklch(0.78 0.13 340)', 'cl_t_func'],
-  CLAS: ['SE24', 'oklch(0.8 0.11 175)', 'cl_t_clas'],
-  INTF: ['SE24', 'oklch(0.82 0.1 210)', 'cl_t_intf'],
-  TABL: ['SE11', 'oklch(0.78 0.11 245)', 'cl_t_tabl'],
-  STRU: ['SE11', 'oklch(0.8 0.09 270)', 'cl_t_stru'],
-  DTEL: ['SE11', 'oklch(0.82 0.12 145)', 'cl_t_dtel'],
-  DOMA: ['SE11', 'oklch(0.85 0.12 100)', 'cl_t_doma'],
+  FUGR: ['SE37', 'oklch(0.76 0.139 300)', 'cl_t_fugr'],
+  FUNC: ['SE37', 'oklch(0.78 0.168 340)', 'cl_t_func'],
+  CLAS: ['SE24', 'oklch(0.8 0.145 175)', 'cl_t_clas'],
+  INTF: ['SE24', 'oklch(0.82 0.136 210)', 'cl_t_intf'],
+  TABL: ['SE11', 'oklch(0.78 0.115 245)', 'cl_t_tabl'],
+  STRU: ['SE11', 'oklch(0.8 0.096 270)', 'cl_t_stru'],
+  DTEL: ['SE11', 'oklch(0.82 0.19 145)', 'cl_t_dtel'],
+  DOMA: ['SE11', 'oklch(0.85 0.17 100)', 'cl_t_doma'],
   SNIP: ['—', 'oklch(0.85 0.03 60)', 'cl_t_snip'],
 } as const;
 export type ClType = keyof typeof CL_TYPES;

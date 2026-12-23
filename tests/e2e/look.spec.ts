@@ -119,6 +119,26 @@ test('light theme: tokens switch and survive a reload', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('sidebar: folds to its icons from the header, kept after a reload', async ({ page }) => {
+  await login(page);
+  const side = page.locator('.kh-main > .kh-aside');
+  const notes = side.getByRole('link', { name: 'Notas', exact: true });
+  await expect(notes).toBeVisible();
+  const wide = (await side.boundingBox())!.width;
+  await page.getByRole('button', { name: 'Recolher menu' }).click();
+  await expect.poll(async () => (await side.boundingBox())!.width).toBeLessThan(wide / 2);
+  await prefIs(page, 'ui.navMini', true);
+  await page.reload();
+  // the names stay for screen readers and as tooltips; the links work
+  await expect(notes).toHaveAttribute('title', 'Notas');
+  await notes.click();
+  await expect(page).toHaveURL(/\/app\/notes/);
+  await expect(notes).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Abrir menu' }).click();
+  await expect.poll(async () => (await side.boundingBox())!.width).toBe(wide);
+  await prefIs(page, 'ui.navMini', false);
+});
+
 test('list density: compact sets data-density and persists', async ({ page }) => {
   await login(page);
   await page.waitForURL(/\/app$/);

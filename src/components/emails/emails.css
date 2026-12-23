@@ -89,7 +89,7 @@
   border: 1px solid rgb(var(--w) / 0.18);
 }
 .kh-em-msg[data-err] {
-  background: oklch(0.6 0.16 25 / 0.25);
+  background: oklch(0.6 0.19 25 / 0.25);
 }
 .kh-em-folders {
   flex: 0 0 auto;
@@ -259,7 +259,7 @@
   color: rgb(var(--t) / calc(0.7 * var(--t-k)));
 }
 .kh-em-ic--star {
-  color: oklch(calc(0.86 * var(--lk)) 0.13 85);
+  color: oklch(calc(0.86 * var(--lk)) 0.148 85);
 }
 .kh-em-item__from,
 .kh-em-item__snip {
@@ -363,8 +363,8 @@
   padding: 0;
 }
 .kh-em-act[data-star] {
-  color: oklch(calc(0.86 * var(--lk)) 0.13 85);
-  background: oklch(0.86 0.13 85 / 0.18);
+  color: oklch(calc(0.86 * var(--lk)) 0.148 85);
+  background: oklch(0.86 0.148 85 / 0.18);
 }
 .kh-em-act[data-on] {
   background: rgb(var(--w) / 0.24);

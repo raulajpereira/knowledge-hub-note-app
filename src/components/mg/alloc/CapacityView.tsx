@@ -190,11 +190,11 @@ export function CapacityView({
                       {tr('cap.')} {fmtNum(capAvg, lang, 1)} FTE · {tr(`${x.people.length} pessoas`)}
                     </span>
                     {phAvg > 0.05 ? (
-                      <span style={{ color: 'oklch(calc(.86 * var(--lk)) .13 85)' }}>
+                      <span style={{ color: 'oklch(calc(.86 * var(--lk)) .148 85)' }}>
                         {fmtNum(phAvg, lang, 1)} FTE {tr('por atribuir')}
                       </span>
                     ) : (
-                      <span style={{ color: 'oklch(calc(.86 * var(--lk)) .12 150)' }}>{tr('coberto')}</span>
+                      <span style={{ color: 'oklch(calc(.86 * var(--lk)) .17 150)' }}>{tr('coberto')}</span>
                     )}
                   </div>
                   {x.cells.map((c, i) => {
@@ -220,7 +220,7 @@ export function CapacityView({
                             className="al-stripe"
                             style={{
                               height: sc(c.tent),
-                              background: 'color-mix(in oklch, oklch(0.78 0.12 300) 70%, transparent)',
+                              background: 'color-mix(in oklch, oklch(0.78 0.127 300) 70%, transparent)',
                               backgroundImage:
                                 'repeating-linear-gradient(135deg, rgb(255 255 255 / .35) 0 3px, transparent 3px 7px)',
                             }}
@@ -228,7 +228,7 @@ export function CapacityView({
                           <i
                             style={{
                               height: sc(c.ph),
-                              border: c.ph ? '1.5px dashed oklch(0.85 0.13 85)' : 0,
+                              border: c.ph ? '1.5px dashed oklch(0.85 0.159 85)' : 0,
                               borderRadius: '3px 3px 0 0',
                             }}
                           />
@@ -269,7 +269,7 @@ export function CapacityView({
             {tr('tentativo')}
           </span>
           <span className="al-lg">
-            <i style={{ border: '1.5px dashed oklch(0.85 0.13 85)' }} />
+            <i style={{ border: '1.5px dashed oklch(0.85 0.159 85)' }} />
             {tr('por atribuir')}
           </span>
           <span className="al-lg">
@@ -300,7 +300,7 @@ export function CapacityView({
                     color:
                       g.kind === 'short'
                         ? 'oklch(calc(.84 * var(--lk)) .14 30)'
-                        : 'oklch(calc(.86 * var(--lk)) .12 150)',
+                        : 'oklch(calc(.86 * var(--lk)) .17 150)',
                   }}
                 >
                   {tr(g.kind === 'short' ? 'falta' : 'livre')} {fmtNum(g.v, lang, 1)} FTE

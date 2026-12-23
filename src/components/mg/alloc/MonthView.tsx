@@ -598,12 +598,12 @@ function Cards({ mg, data }: { mg: Mg; data: MonthData }) {
 }
 
 const PALETTE = [
-  'oklch(0.72 0.13 250)',
-  'oklch(0.72 0.13 300)',
-  'oklch(0.74 0.12 80)',
-  'oklch(0.72 0.1 190)',
-  'oklch(0.72 0.14 150)',
-  'oklch(0.7 0.15 25)',
+  'oklch(0.72 0.145 250)',
+  'oklch(0.72 0.165 300)',
+  'oklch(0.74 0.147 80)',
+  'oklch(0.72 0.12 190)',
+  'oklch(0.72 0.19 150)',
+  'oklch(0.7 0.183 25)',
 ];
 /** A short code from the name ("Fatura Eletrónica" → "FE-01"), unique among the projects. */
 function codeOf(mg: Mg, name: string) {

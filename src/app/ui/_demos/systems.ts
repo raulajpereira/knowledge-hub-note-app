@@ -81,7 +81,7 @@ export const SYSTEMS: SysRow[] = [
 ];
 
 export const ENV_COLOR = {
-  DEV: 'oklch(0.82 0.11 210)',
-  QAS: 'oklch(0.85 0.12 75)',
+  DEV: 'oklch(0.82 0.136 210)',
+  QAS: 'oklch(0.85 0.124 75)',
   PRD: 'oklch(0.72 0.17 25)',
 } as const;

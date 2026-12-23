@@ -17,7 +17,7 @@
     rgb(var(--sf) / calc(0.12 * var(--sf-k))),
     rgb(var(--sf) / calc(0.04 * var(--sf-k)))
   );
-  backdrop-filter: blur(var(--glass-blur-user, 34px)) saturate(150%);
+  backdrop-filter: blur(var(--glass-blur-user, 34px)) saturate(118%);
   border: 1px solid var(--sl-line);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: var(--ink);
@@ -417,7 +417,8 @@ select.sl-chip {
   font-size: 24px;
   font-weight: 800;
   line-height: 1.15;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 .sl-big-s {
   font-size: 17px;

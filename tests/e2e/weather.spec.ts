@@ -162,6 +162,43 @@ test('weather banner → popup: now, warnings, hours, a day, details; keyboard',
   await expect(dlg).toHaveCount(0);
 });
 
+test('banner: moving through the next hours; letting go comes back to now', async ({ page }) => {
+  await mockWeather(page);
+  await login(page);
+  const banner = page.getByTestId('weather');
+  await expect(banner.locator('.kh-wx__temp')).toHaveText('20°');
+  const slider = banner.getByRole('slider', { name: 'Percorrer as próximas horas' });
+  await expect(slider).toHaveValue('0');
+
+  // drag to the middle: the banner follows; released, it glides back to now
+  await slider.scrollIntoViewIfNeeded();
+  const box = (await slider.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 12, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, y, { steps: 6 });
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(5);
+  await page.mouse.up();
+  await expect(slider).toHaveValue('0');
+  await expect(banner.locator('.kh-wx__temp')).toHaveText('20°');
+
+  // an hour picked from the list stays, until "Agora"
+  const hours = banner.getByRole('group', { name: 'Percorrer as próximas horas' }).getByRole('button');
+  await hours.nth(4).click();
+  await expect(slider).toHaveValue('4');
+  await expect(hours.nth(4)).toHaveAttribute('aria-pressed', 'true');
+  await hours.first().click();
+  await expect(slider).toHaveValue('0');
+
+  // the day goes by, and can be stopped
+  await banner.getByRole('button', { name: 'Ver o dia passar' }).click();
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(0.3);
+  await banner.getByRole('button', { name: 'Parar' }).click();
+  await expect(slider).toHaveValue('0');
+  // none of this opened the full forecast
+  await expect(page.getByRole('dialog', { name: 'Meteorologia' })).toHaveCount(0);
+});
+
 test('weather: location picker from the banner and the popup, °F, kept after reload', async ({ page }) => {
   const asked = await mockWeather(page);
   await login(page);

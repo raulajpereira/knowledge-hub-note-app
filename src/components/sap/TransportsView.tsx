@@ -57,11 +57,11 @@ type Patch = Partial<
 export const stageOf = (x: Pick<Transport, 'junkAt' | 'releasedAt' | 'prdAt' | 'qasAt'>): Stage =>
   x.junkAt ? 'junk' : !x.releasedAt ? 'mod' : x.prdAt ? 'prd' : x.qasAt ? 'qas' : 'rel';
 export const STAGE_C: Record<Stage, string> = {
-  junk: 'oklch(0.7 0.17 25)',
-  mod: 'oklch(0.82 0.11 210)',
-  rel: 'oklch(0.78 0.12 300)',
-  qas: 'oklch(0.85 0.12 75)',
-  prd: 'oklch(0.8 0.14 150)',
+  junk: 'oklch(0.7 0.183 25)',
+  mod: 'oklch(0.82 0.136 210)',
+  rel: 'oklch(0.78 0.127 300)',
+  qas: 'oklch(0.85 0.124 75)',
+  prd: 'oklch(0.8 0.19 150)',
 };
 const STAGE_L: Record<Stage, string> = {
   junk: 'o_junk',
@@ -371,7 +371,7 @@ export function TransportsView() {
   const typeTag = (x: Transport) => (
     <span
       className="kh-ot-tag"
-      style={{ background: x.type === 'C' ? 'oklch(0.8 0.12 75 / .35)' : 'oklch(0.72 0.12 240 / .38)' }}
+      style={{ background: x.type === 'C' ? 'oklch(0.8 0.162 75 / .35)' : 'oklch(0.72 0.156 240 / .38)' }}
     >
       {x.type === 'C' ? 'Customizing' : 'Workbench'}
     </span>
@@ -487,7 +487,7 @@ export function TransportsView() {
               className="kh-ot-tag"
               style={
                 at
-                  ? { background: 'oklch(0.8 0.14 150 / .28)', borderColor: 'oklch(0.8 0.14 150 / .6)' }
+                  ? { background: 'oklch(0.8 0.19 150 / .28)', borderColor: 'oklch(0.8 0.19 150 / .6)' }
                   : {
                       background: 'rgb(var(--w) / .05)',
                       borderColor: 'rgb(var(--w) / .14)',
@@ -855,7 +855,7 @@ export function TransportsView() {
                   className="kh-ot-step"
                   style={
                     at
-                      ? { background: 'oklch(0.8 0.14 150 / .14)', borderColor: 'oklch(0.8 0.14 150 / .45)' }
+                      ? { background: 'oklch(0.8 0.19 150 / .14)', borderColor: 'oklch(0.8 0.19 150 / .45)' }
                       : undefined
                   }
                   onClick={() => void toggleStep(act, k)}

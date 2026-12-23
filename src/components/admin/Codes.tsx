@@ -200,7 +200,7 @@ export function Codes() {
                   ) : !r.expiresAt ? (
                     <Cell
                       main={
-                        <span style={{ color: 'oklch(calc(.86 * var(--lk)) .13 150)' }}>
+                        <span style={{ color: 'oklch(calc(.86 * var(--lk)) .17 150)' }}>
                           {A('Vitalício')}
                         </span>
                       }

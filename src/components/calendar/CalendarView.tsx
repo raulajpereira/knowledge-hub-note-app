@@ -46,14 +46,14 @@ type Item = {
   /** Ambientes: the item's workspace (the combined view shows and opens it there) */
   ws?: string;
 };
-const IC = 'oklch(0.76 0.12 245)';
-const MC = 'oklch(0.82 0.1 120)';
+const IC = 'oklch(0.76 0.127 245)';
+const MC = 'oklch(0.82 0.187 120)';
 const KIND_L = { task: 'c_task', issue: 'c_issue', meeting: 'k_meeting' } as const;
 const HREF = { task: '/app/tasks?t=', issue: '/app/issues?i=', meeting: '/app/meetings?m=' } as const;
 
 const PRI: Record<Prio, string> = {
   high: 'oklch(0.78 0.14 45)',
-  medium: 'oklch(0.85 0.12 80)',
+  medium: 'oklch(0.85 0.139 80)',
   low: 'oklch(0.8 0.02 60)',
 };
 const PRI_L: Record<Prio, string> = { high: 't_high', medium: 't_med', low: 't_low' };

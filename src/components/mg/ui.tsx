@@ -578,8 +578,8 @@ export function PersonPop({
   const my = mg.BK.filter((x) => x.person === p.id && x.to >= mg.wk(0));
   const C = [
     'rgb(var(--t) / calc(.6 * var(--t-k)))',
-    'oklch(0.86 0.12 85)',
-    'oklch(0.86 0.12 150)',
+    'oklch(0.86 0.148 85)',
+    'oklch(0.86 0.19 150)',
     'oklch(0.82 0.14 30)',
   ][b];
   return (
@@ -602,7 +602,7 @@ export function PersonPop({
             {tr(`${p.role} · ${mg.LV[p.level]} · ${cap}h/semana`)}
           </span>
         </div>
-        <span style={css(`font-family:'Geist Mono',monospace;font-size:26px;font-weight:700;color:${C};`)}>
+        <span style={css(`font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;color:${C};`)}>
           {pcap ? Math.round((avg / pcap) * 100) : avg ? 100 : 0}%
         </span>
         <button

@@ -15,8 +15,8 @@ const PER: Record<string, [number, number, string]> = {
 };
 type Cat = 'below' | 'ok' | 'over';
 const CAT: Record<Cat, [string, string, string]> = {
-  below: ['Abaixo da Alocação', 'oklch(calc(.86 * var(--lk)) .12 85)', '< 90% da capacidade'],
-  ok: ['Dentro da Alocação', 'oklch(calc(.86 * var(--lk)) .12 150)', '90–100% da capacidade'],
+  below: ['Abaixo da Alocação', 'oklch(calc(.86 * var(--lk)) .148 85)', '< 90% da capacidade'],
+  ok: ['Dentro da Alocação', 'oklch(calc(.86 * var(--lk)) .17 150)', '90–100% da capacidade'],
   over: ['Acima da Alocação', 'oklch(calc(.82 * var(--lk)) .14 30)', '> 100% da capacidade'],
 };
 type F = {
@@ -159,7 +159,9 @@ export function MgDash({ mg }: { mg: Mg }) {
               {tm.tn && (
                 <>
                   {' · '}
-                  <span style={css(`color:${tm.tc};font-weight:600;`)}>{tm.tn}</span>
+                  <span style={css(`color:oklch(from ${tm.tc} calc(l * var(--lk)) c h);font-weight:600;`)}>
+                    {tm.tn}
+                  </span>
                 </>
               )}{' '}
               · {LV[p.level]}
@@ -401,10 +403,10 @@ export function MgDash({ mg }: { mg: Mg }) {
                     "display:flex;gap:6px;margin-left:auto;font-family:'Geist Mono',monospace;font-size:12px;",
                   )}
                 >
-                  <span style={css('color:oklch(calc(.86 * var(--lk)) .12 85);')}>
+                  <span style={css('color:oklch(calc(.86 * var(--lk)) .148 85);')}>
                     {rs.filter((r) => r.cat === 'below').length}
                   </span>
-                  <span style={css('color:oklch(calc(.86 * var(--lk)) .12 150);')}>
+                  <span style={css('color:oklch(calc(.86 * var(--lk)) .17 150);')}>
                     {rs.filter((r) => r.cat === 'ok').length}
                   </span>
                   <span style={css('color:oklch(calc(.82 * var(--lk)) .14 30);')}>

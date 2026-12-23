@@ -451,7 +451,7 @@ export function DevLibView() {
                               width="12"
                               height="12"
                               viewBox="0 0 24 24"
-                              fill="oklch(calc(.86 * var(--lk)) .13 85)"
+                              fill="oklch(calc(.86 * var(--lk)) .148 85)"
                               aria-hidden="true"
                             >
                               <path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z" />
@@ -534,7 +534,7 @@ export function DevLibView() {
                 title={t('dl_fav')}
                 aria-label={t('dl_fav')}
                 aria-pressed={sel.fav}
-                style={{ color: sel.fav ? 'oklch(calc(.86 * var(--lk)) .13 85)' : undefined }}
+                style={{ color: sel.fav ? 'oklch(calc(.86 * var(--lk)) .148 85)' : undefined }}
                 onClick={() => upd(sel.id, { fav: !sel.fav }, 0)}
               >
                 <svg

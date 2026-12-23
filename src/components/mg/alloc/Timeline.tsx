@@ -203,7 +203,7 @@ export function Timeline({
         gm.set(g, [...(gm.get(g) ?? []), p]);
       }
       for (const [g, ps] of gm)
-        if (group(`m|${g}`, g, 'oklch(0.8 0.1 200)', n(ps.length))) for (const p of ps) person(p, `m|${g}`);
+        if (group(`m|${g}`, g, 'oklch(0.8 0.131 200)', n(ps.length))) for (const p of ps) person(p, `m|${g}`);
     } else for (const p of people) person(p, 'all');
     return { list: out, height: y };
   }, [

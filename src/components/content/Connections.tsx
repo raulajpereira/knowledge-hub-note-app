@@ -37,15 +37,15 @@ type Group = 'cx' | 'tr' | 'file';
 type Candidate = Link & { sub: string; at: string };
 
 export const ITEM_DOT: Record<ItemType, string> = {
-  note: 'oklch(0.86 0.1 85)',
+  note: 'oklch(0.86 0.148 85)',
   task: 'oklch(0.8 0.13 30)',
-  voice: 'oklch(0.76 0.12 300)',
-  issue: 'oklch(0.78 0.11 240)',
-  meeting: 'oklch(0.82 0.1 120)',
-  file: 'oklch(0.8 0.09 60)',
-  artifact: 'oklch(0.8 0.1 160)',
+  voice: 'oklch(0.76 0.139 300)',
+  issue: 'oklch(0.78 0.12 240)',
+  meeting: 'oklch(0.82 0.187 120)',
+  file: 'oklch(0.8 0.135 60)',
+  artifact: 'oklch(0.8 0.174 160)',
   code: 'oklch(0.84 0.1 245)',
-  transport: 'oklch(0.82 0.11 210)',
+  transport: 'oklch(0.82 0.136 210)',
   sapnote: 'oklch(0.8 0.13 20)',
   ticket: 'oklch(0.78 0.12 262)',
 };
@@ -65,10 +65,10 @@ const ITEM_KIND: Record<ItemType, string> = {
 /** Prototype trStage: badge text and colour. */
 const STAGE: Record<Stage, [string, string]> = {
   mod: ['cr_mod', 'oklch(0.58 0.1 210 / .7)'],
-  rel: ['cr_rel', 'oklch(0.58 0.12 300 / .7)'],
-  qas: ['QAS', 'oklch(0.68 0.12 75 / .7)'],
-  prd: ['PRD', 'oklch(0.62 0.13 150 / .7)'],
-  junk: ['cr_junk', 'oklch(0.55 0.15 28 / .7)'],
+  rel: ['cr_rel', 'oklch(0.58 0.19 300 / .7)'],
+  qas: ['QAS', 'oklch(0.68 0.138 75 / .7)'],
+  prd: ['PRD', 'oklch(0.62 0.164 150 / .7)'],
+  junk: ['cr_junk', 'oklch(0.55 0.19 28 / .7)'],
 };
 /** Fired with { type, id } when that item got a new link elsewhere (e.g. a [[link]] in its text). */
 export const LINKS_EVENT = 'kh:links';

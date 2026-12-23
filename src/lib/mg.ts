@@ -84,9 +84,9 @@ export const MG_LV = ['', 'Júnior', 'Pleno', 'Sénior', 'Expert'];
 export const MG_LVC = [
   'transparent',
   'oklch(0.72 0.08 230 / .38)',
-  'oklch(0.74 0.1 185 / .5)',
-  'oklch(0.76 0.12 145 / .62)',
-  'oklch(0.8 0.13 85 / .72)',
+  'oklch(0.74 0.125 185 / .5)',
+  'oklch(0.76 0.19 145 / .62)',
+  'oklch(0.8 0.158 85 / .72)',
 ];
 export const MG_ROLE: Record<string, string> = {
   abap: 'Developer ABAP',
@@ -121,15 +121,15 @@ const MG_REL: Record<string, string[]> = {
 export const MG_COST = [0, 28, 38, 52, 70];
 export const MG_RATE = [0, 45, 60, 80, 105];
 export const MG_PST: Record<string, string> = {
-  Ativo: 'oklch(0.72 0.13 150 / .45)',
-  Planeado: 'oklch(0.7 0.1 240 / .45)',
-  'Em risco': 'oklch(0.72 0.15 50 / .55)',
+  Ativo: 'oklch(0.72 0.19 150 / .45)',
+  Planeado: 'oklch(0.7 0.154 240 / .45)',
+  'Em risco': 'oklch(0.72 0.183 50 / .55)',
   Concluído: 'rgba(255,255,255,.14)',
 };
 export const MG_RST: Record<string, string> = {
-  Aberto: 'oklch(0.72 0.15 60 / .55)',
-  Proposto: 'oklch(0.7 0.1 240 / .5)',
-  Preenchido: 'oklch(0.72 0.13 150 / .45)',
+  Aberto: 'oklch(0.72 0.162 60 / .55)',
+  Proposto: 'oklch(0.7 0.154 240 / .5)',
+  Preenchido: 'oklch(0.72 0.19 150 / .45)',
 };
 export const MG_TCOL = [
   'oklch(0.78 0.13 245)',

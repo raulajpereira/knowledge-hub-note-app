@@ -9,8 +9,8 @@ import type { Mg } from './store';
 
 const OCC = [
   'rgb(var(--t) / calc(.55 * var(--t-k)))',
-  'oklch(0.86 0.12 85)',
-  'oklch(0.86 0.12 150)',
+  'oklch(0.86 0.148 85)',
+  'oklch(0.86 0.19 150)',
   'oklch(0.82 0.14 30)',
 ];
 const INP =
@@ -485,7 +485,13 @@ function TeamDetail({ mg, t, onBack }: { mg: Mg; t: MgTeam; onBack: () => void }
                           {tm.tn && (
                             <>
                               {' · '}
-                              <span style={css(`color:${tm.tc};font-weight:600;`)}>{tm.tn}</span>
+                              <span
+                                style={css(
+                                  `color:oklch(from ${tm.tc} calc(l * var(--lk)) c h);font-weight:600;`,
+                                )}
+                              >
+                                {tm.tn}
+                              </span>
                             </>
                           )}{' '}
                           · {LV[p.level]}

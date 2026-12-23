@@ -136,7 +136,7 @@ function FoldersPanel({
     {
       id: 'fav',
       name: t('fav'),
-      color: 'oklch(calc(.85 * var(--lk)) .13 85)',
+      color: 'oklch(calc(.85 * var(--lk)) .159 85)',
       count: data?.favorites ?? 0,
       top: true,
     },
@@ -147,7 +147,7 @@ function FoldersPanel({
       .map((x) => ({
         id: SH + x.id,
         name: x.name,
-        color: 'oklch(calc(.78 * var(--lk)) .13 150)',
+        color: 'oklch(calc(.78 * var(--lk)) .17 150)',
         count: null,
         sh: x,
       })),
@@ -254,7 +254,7 @@ function FoldersPanel({
                     type="button"
                     title={t('sh_fpTitle')}
                     aria-label={t('sh_fpTitle')}
-                    style={linked ? { color: 'oklch(calc(.86 * var(--lk)) .13 150)' } : undefined}
+                    style={linked ? { color: 'oklch(calc(.86 * var(--lk)) .17 150)' } : undefined}
                     onClick={(e) => {
                       e.stopPropagation();
                       onShare({ folder: r.f });
@@ -306,7 +306,7 @@ function FoldersPanel({
                   type="button"
                   title={t('sh_fpTitle')}
                   aria-label={t('sh_fpTitle')}
-                  style={{ color: 'oklch(calc(.86 * var(--lk)) .13 150)' }}
+                  style={{ color: 'oklch(calc(.86 * var(--lk)) .17 150)' }}
                   onClick={(e) => {
                     e.stopPropagation();
                     onShare({ shared: r.sh });
@@ -447,7 +447,7 @@ function NoteList({
           const sf = n.sharedFolderId ? shared.get(n.sharedFolderId) : undefined;
           const f =
             (n.mine && n.folderId && folders.get(n.folderId)) ||
-            (sf ? { name: sf, color: 'oklch(calc(.78 * var(--lk)) .13 150)' } : NO_FOLDER);
+            (sf ? { name: sf, color: 'oklch(calc(.78 * var(--lk)) .17 150)' } : NO_FOLDER);
           const on = n.id === activeId;
           return (
             <button
@@ -641,7 +641,7 @@ function EditorCard({
             className="kh-nt-round"
             style={{
               color: note.favorite
-                ? 'oklch(calc(.85 * var(--lk)) .13 85)'
+                ? 'oklch(calc(.85 * var(--lk)) .159 85)'
                 : 'rgb(var(--t) / calc(.6 * var(--t-k)))',
               fontSize: 17,
             }}

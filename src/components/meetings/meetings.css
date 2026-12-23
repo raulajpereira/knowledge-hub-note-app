@@ -332,7 +332,7 @@
 }
 .kh-mt-mk[data-made] {
   opacity: 1;
-  color: oklch(calc(0.82 * var(--lk)) 0.13 150);
+  color: oklch(calc(0.82 * var(--lk)) 0.17 150);
 }
 .kh-mt-add {
   align-self: flex-start;

@@ -267,7 +267,7 @@ export function CutoverPanel({
                         aria-label={`${tr(FN.fn_cut.rows.cols[3]![1])} ${n}`}
                         style={{
                           backgroundColor: bl
-                            ? 'oklch(0.6 0.12 300 / .55)'
+                            ? 'oklch(0.6 0.19 300 / .55)'
                             : (FN_RBG[r.st ?? ''] ?? 'rgb(var(--w) / .1)'),
                         }}
                         onChange={(e) => void setSt(r, e.target.value)}
@@ -426,7 +426,7 @@ function Timeline({
                 width={w}
                 height={RH - 10}
                 rx="5"
-                fill={c ? CRIT : done ? 'oklch(0.74 0.14 150)' : p.late ? 'oklch(0.8 0.15 60)' : 'var(--ink)'}
+                fill={c ? CRIT : done ? 'oklch(0.74 0.19 150)' : p.late ? 'oklch(0.8 0.15 60)' : 'var(--ink)'}
                 fillOpacity={c ? 0.95 : done ? 0.7 : 0.35}
                 stroke={c ? CRIT : 'none'}
               />
@@ -463,7 +463,7 @@ function Timeline({
               x2={x(now)}
               y1={20}
               y2={H}
-              stroke="oklch(calc(.85 * var(--lk)) .15 85)"
+              stroke="oklch(calc(.85 * var(--lk)) .159 85)"
               strokeWidth="1.5"
             />
             <text
@@ -471,7 +471,7 @@ function Timeline({
               y={30}
               fontSize="10"
               fontWeight="700"
-              fill="oklch(calc(.85 * var(--lk)) .15 85)"
+              fill="oklch(calc(.85 * var(--lk)) .159 85)"
             >
               {t('cu_now')}
             </text>
@@ -484,7 +484,7 @@ function Timeline({
           {t('cu_crit')}
         </span>
         <span>
-          <i style={{ background: 'oklch(0.74 0.14 150)' }} />
+          <i style={{ background: 'oklch(0.74 0.19 150)' }} />
           {t('cu_legDone')}
         </span>
         <span>

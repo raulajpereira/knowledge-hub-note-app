@@ -435,7 +435,7 @@ export function buildAllocWorkbook(ExcelJS: ExcelJSModule, x: XlsxInput): Workbo
     });
     const lg: Array<[string, string]> = [
       [tr('Confirmado'), oklchHex('oklch(0.8 0.13 50)')],
-      [tr('Tentativo (tracejado)'), oklchHex('oklch(0.78 0.12 300)')],
+      [tr('Tentativo (tracejado)'), oklchHex('oklch(0.78 0.127 300)')],
       [tr('Ausência'), C.absence],
       [tr('Feriado'), 'F2A285'],
       [tr('Fim de semana'), '8F8378'],

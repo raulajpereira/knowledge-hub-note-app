@@ -15,7 +15,7 @@ import { useCounts } from './counts';
 import { usePref } from './PrefsProvider';
 import { useShell } from './ShellContext';
 
-export function Sidebar() {
+export function Sidebar({ mini = false }: { mini?: boolean }) {
   const { t } = useI18n();
   const [report, setReport] = useState(false);
   const path = usePathname();
@@ -42,7 +42,7 @@ export function Sidebar() {
   const current = (href: string) => (path === href ? 'page' : undefined);
 
   return (
-    <aside className="kh-aside" data-zs="" aria-label="Navigation">
+    <aside className="kh-aside" data-mini={mini || undefined} data-zs="" aria-label="Navigation">
       <nav className="kh-nav">
         {rows.map((r, i) =>
           r.kind === 'item' ? (
@@ -52,6 +52,7 @@ export function Sidebar() {
               href={r.href}
               className={`kh-nav__item${r.nested ? ' kh-nav__item--nested' : ''}`}
               aria-current={current(r.href)}
+              title={mini ? r.label : undefined}
             >
               <span className="kh-nav__icon">
                 <NavIcon id={r.id} />
@@ -66,26 +67,27 @@ export function Sidebar() {
               className="kh-nav__group"
               aria-expanded={r.open}
               onClick={() => toggleGroup(r.index)}
+              title={mini ? (r.name === 'Management' ? t('nav_mgmt') : r.name) : undefined}
             >
-              <Icon name="chevDown" size={12} sw={2.6} />
-              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <span className="kh-nav__gname">
                 {/* the Management group in the person's language (Gestão) */}
                 {r.name === 'Management' ? t('nav_mgmt') : r.name}
               </span>
+              <Icon name="chevDown" size={12} sw={2.4} />
             </button>
           ) : (
             <div key={`s${i}`} className="kh-nav__spacer" role="separator" />
           ),
         )}
       </nav>
-      {modules.has('views') && (
+      {modules.has('views') && !mini && (
         <Suspense>
           <SidebarViews />
         </Suspense>
       )}
       <div className="kh-aside__fill" />
 
-      {tier === 'FREE' && (
+      {tier === 'FREE' && !mini && (
         <div className="kh-upgrade">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="kh-upgrade__crown">
@@ -110,37 +112,56 @@ export function Sidebar() {
         </div>
       )}
 
-      {(modules.has('notes') ||
-        modules.has('tasks') ||
-        modules.has('voice') ||
-        modules.has('meetings') ||
-        modules.has('files')) && (
-        <Link scroll={false} href="/app/trash" className="kh-aside__btn" aria-current={current('/app/trash')}>
-          <Icon name="trash" size={16} />
-          <span style={{ flex: 1 }}>{t('nav_trash')}</span>
+      <div className="kh-aside__foot">
+        {(modules.has('notes') ||
+          modules.has('tasks') ||
+          modules.has('voice') ||
+          modules.has('meetings') ||
+          modules.has('files')) && (
+          <Link
+            scroll={false}
+            href="/app/trash"
+            className="kh-aside__btn"
+            aria-current={current('/app/trash')}
+            title={mini ? t('nav_trash') : undefined}
+          >
+            <Icon name="trash" size={17} />
+            <span className="kh-nav__label">{t('nav_trash')}</span>
+          </Link>
+        )}
+        <Link
+          scroll={false}
+          href="/app/settings"
+          className="kh-aside__btn"
+          aria-current={current('/app/settings')}
+          title={mini ? t('settings') : undefined}
+        >
+          <Icon name="settings" size={17} />
+          <span className="kh-nav__label">{t('settings')}</span>
         </Link>
-      )}
-      <Link
-        scroll={false}
-        href="/app/settings"
-        className="kh-aside__btn"
-        aria-current={current('/app/settings')}
-      >
-        <Icon name="settings" size={16} />
-        {t('settings')}
-      </Link>
-      <button type="button" className="kh-aside__btn" onClick={openAbout}>
-        <Icon name="about" size={16} />
-        {t('nav_about')}
-      </button>
-      <button type="button" className="kh-aside__btn" onClick={() => setReport(true)}>
-        <Icon name="help" size={16} />
-        {t('rp_title')}
-      </button>
+        <button
+          type="button"
+          className="kh-aside__btn"
+          onClick={openAbout}
+          title={mini ? t('nav_about') : undefined}
+        >
+          <Icon name="about" size={17} />
+          <span className="kh-nav__label">{t('nav_about')}</span>
+        </button>
+        <button
+          type="button"
+          className="kh-aside__btn"
+          onClick={() => setReport(true)}
+          title={mini ? t('rp_title') : undefined}
+        >
+          <Icon name="help" size={17} />
+          <span className="kh-nav__label">{t('rp_title')}</span>
+        </button>
+      </div>
       <ReportDialog open={report} onClose={() => setReport(false)} />
       <button type="button" className="kh-acct" title={t('acc_title')} onClick={openAccount}>
-        <span className="kh-avatar" style={{ width: 42, height: 42 }}>
-          <AvatarFace name={me.user.name} photoV={me.assets.avatar} size={42} fontSize={14.5} />
+        <span className="kh-avatar" style={{ width: 38, height: 38 }}>
+          <AvatarFace name={me.user.name} photoV={me.assets.avatar} size={38} fontSize={13.5} />
           <span className="kh-avatar__dot" />
         </span>
         <span className="kh-acct__meta">

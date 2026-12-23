@@ -321,7 +321,9 @@ export function ManualTable({
               <div
                 role="cell"
                 className="kh-table__td kh-hd-mono"
-                style={overdue(x) ? { color: 'oklch(0.75 0.17 25)', fontWeight: 600 } : undefined}
+                style={
+                  overdue(x) ? { color: 'oklch(calc(0.75 * var(--lk)) 0.17 25)', fontWeight: 600 } : undefined
+                }
               >
                 {day(x.dueOn)}
               </div>

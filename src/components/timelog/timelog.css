@@ -4,28 +4,24 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
+  gap: 9px;
+  height: 44px;
   max-width: 340px;
-  padding: 0 16px 0 9px;
+  padding: 0 17px 0 6px;
   border-radius: 999px;
-  border: 1px solid rgb(var(--w) / 0.22);
-  /* the app's highlight colour (Definições › Aparência) */
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklch, var(--accent) 78%, transparent),
-    color-mix(in oklch, var(--accent) 58%, transparent)
-  );
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  /* the app's highlight colour (Definições › Aparência), see-through */
+  border: 1px solid var(--tint-ring);
+  background: var(--tint-strong);
+  color: var(--ink);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 6px 18px rgba(0, 0, 0, 0.18);
   backdrop-filter: blur(var(--kh-blur-btn, 20px));
+  transition: background 0.18s;
+}
+.kh-tl-btn:hover {
+  background: color-mix(in srgb, var(--accent) 56%, transparent);
 }
 .kh-tl-btn:focus-visible {
   outline: 2px solid var(--ink-hi);
@@ -33,16 +29,17 @@
 }
 .kh-tl-btn i {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgb(var(--w) / 0.2);
   display: grid;
   place-items: center;
-  color: color-mix(in oklch, var(--accent) 80%, #000);
+  color: var(--ink);
 }
 /* recording: the red dot pulses */
 .kh-tl-btn[data-run] i {
+  background: #fff;
   color: oklch(0.6 0.22 27);
 }
 .kh-tl-btn[data-run] i svg {
@@ -183,7 +180,6 @@
   white-space: nowrap;
 }
 .kh-tl-big {
-  font-family: 'Geist Mono', monospace;
   font-variant-numeric: tabular-nums;
   font-size: 46px;
   font-weight: 600;
@@ -303,7 +299,7 @@
   color: rgb(var(--t) / calc(0.7 * var(--t-k)));
 }
 .kh-tl-run {
-  color: oklch(0.75 0.17 25);
+  color: oklch(calc(0.75 * var(--lk)) 0.17 25);
   font-weight: 600;
 }
 .kh-tl-cols {

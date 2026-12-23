@@ -1,11 +1,11 @@
 // Password strength exactly as the Register / ResetPassword prototypes score
 // it (0–4) and the three rules shown on ResetPassword. Client and server.
 export const STRENGTH_COLORS = [
-  'oklch(0.66 0.17 25)',
-  'oklch(0.72 0.15 50)',
-  'oklch(0.8 0.13 85)',
-  'oklch(0.78 0.14 150)',
-  'oklch(0.76 0.15 160)',
+  'oklch(0.66 0.19 25)',
+  'oklch(0.72 0.183 50)',
+  'oklch(0.8 0.158 85)',
+  'oklch(0.78 0.19 150)',
+  'oklch(0.76 0.165 160)',
 ] as const;
 
 export const MIN_PASSWORD = 8;

@@ -355,18 +355,18 @@ export function TimelogView({ embedded = false }: { embedded?: boolean } = {}) {
     <>
       <div className="kh-ot-stats">
         {stat(
-          'oklch(0.72 0.15 150)',
+          'oklch(0.72 0.19 150)',
           t('tl_today'),
           sum((items ?? []).filter((e) => dayKey(new Date(e.startedAt)) === today)),
         )}
         {stat(
-          'oklch(0.7 0.12 250)',
+          'oklch(0.7 0.157 250)',
           range === 'week' ? t('tl_weekN').replace('{n}', String(isoWeek(from))) : rangeLabel,
           sum(items ?? []),
         )}
-        {stat('oklch(0.75 0.13 80)', t('tl_total'), sum(shown))}
+        {stat('oklch(0.75 0.149 80)', t('tl_total'), sum(shown))}
         {stat(
-          'oklch(0.7 0.14 300)',
+          'oklch(0.7 0.179 300)',
           t('tl_inSheet'),
           sum((items ?? []).filter((e) => e.tsState === 'added')),
         )}

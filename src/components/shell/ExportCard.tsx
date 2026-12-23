@@ -85,13 +85,13 @@ export function ExportCard() {
     status === 'pending'
       ? { label: t('exp_stPending'), bg: 'rgb(var(--w) / .16)' }
       : status === 'running'
-        ? { label: t('exp_stRunning'), bg: 'oklch(0.75 0.11 245 / .35)' }
+        ? { label: t('exp_stRunning'), bg: 'oklch(0.75 0.133 245 / .35)' }
         : status === 'ready'
-          ? { label: t('exp_stReady'), bg: 'oklch(0.72 0.13 155 / .4)' }
+          ? { label: t('exp_stReady'), bg: 'oklch(0.72 0.171 155 / .4)' }
           : status === 'expired'
             ? { label: t('exp_stExpired'), bg: 'rgb(var(--w) / .1)' }
             : status === 'failed'
-              ? { label: t('exp_stFailed'), bg: 'oklch(0.6 0.16 28 / .4)' }
+              ? { label: t('exp_stFailed'), bg: 'oklch(0.6 0.19 28 / .4)' }
               : null;
 
   return (

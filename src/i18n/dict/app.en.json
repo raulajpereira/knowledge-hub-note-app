@@ -1235,5 +1235,12 @@
   "hx_noVoice": "No voice notes.",
   "hx_voiceUntitled": "Voice note",
   "hx_transcribed": "transcribed",
-  "hx_noNews": "No news right now."
+  "hx_noNews": "No news right now.",
+  "nav_fold": "Collapse menu",
+  "nav_unfold": "Open menu",
+  "wx_scrub": "Move through the next hours",
+  "wx_play": "Watch the day go by",
+  "wx_stop": "Stop",
+  "wx_free": "No meetings in the next hours",
+  "wx_next": "Up next"
 }

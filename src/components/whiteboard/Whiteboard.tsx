@@ -132,11 +132,11 @@ const DASH_IC: Record<Dash, string> = {
 const ink = (c: string) => (c === '#fbf8f5' ? 'var(--ink)' : c === '#2a211c' ? 'var(--ink-inv)' : c);
 
 export const LINK_DOT: Record<LinkType, string> = {
-  note: 'oklch(0.86 0.1 85)',
-  voice: 'oklch(0.76 0.12 300)',
+  note: 'oklch(0.86 0.148 85)',
+  voice: 'oklch(0.76 0.139 300)',
   task: 'oklch(0.8 0.13 30)',
-  issue: 'oklch(0.78 0.11 240)',
-  artifact: 'oklch(0.8 0.1 170)',
+  issue: 'oklch(0.78 0.12 240)',
+  artifact: 'oklch(0.8 0.152 170)',
   snippet: 'oklch(0.84 0.1 245)',
 };
 export const LINK_KIND: Record<LinkType, string> = {

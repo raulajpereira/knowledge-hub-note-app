@@ -44,7 +44,7 @@ describe('appearance prefs', () => {
 
   it('builds the theme CSS', () => {
     expect(appearanceCss(appearanceOf({}))).toBe(
-      ':root{--accent:oklch(0.76 0.17 245);--ui-scale:1}body{font-family:var(--font-geist-sans), system-ui, sans-serif}',
+      ":root{--accent:oklch(0.76 0.17 245);--ui-scale:1}:root:not([data-theme='light']){--pop:48 37 30}body{font-family:var(--font-geist-sans), system-ui, sans-serif}",
     );
     const css = appearanceCss(
       appearanceOf({ accent: '#112233', glassBlur: 12, font: 'Outfit', uiScale: 0.9, fontScale: 1.2 }),

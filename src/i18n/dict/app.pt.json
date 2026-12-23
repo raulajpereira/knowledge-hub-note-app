@@ -1235,5 +1235,12 @@
   "hx_noVoice": "Sem notas de voz.",
   "hx_voiceUntitled": "Nota de voz",
   "hx_transcribed": "transcrita",
-  "hx_noNews": "Sem notícias de momento."
+  "hx_noNews": "Sem notícias de momento.",
+  "nav_fold": "Recolher menu",
+  "nav_unfold": "Abrir menu",
+  "wx_scrub": "Percorrer as próximas horas",
+  "wx_play": "Ver o dia passar",
+  "wx_stop": "Parar",
+  "wx_free": "Sem reuniões nas próximas horas",
+  "wx_next": "A seguir"
 }

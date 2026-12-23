@@ -103,7 +103,7 @@ export function ProjectProfit({ mg, sel }: { mg: Mg; sel: MgProject }) {
         ? 'oklch(0.8 0.14 30)'
         : p < 15
           ? 'oklch(0.86 0.13 75)'
-          : 'oklch(0.86 0.12 150)';
+          : 'oklch(0.86 0.19 150)';
 
   // chart scale
   const max = Math.max(sel.budget, ...r.pts.map((p) => Math.max(p.plan, p.fc ?? 0, p.real ?? 0)), 1) * 1.08;

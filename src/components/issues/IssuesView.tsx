@@ -41,15 +41,15 @@ type Issue = {
 type Col = 'title' | 'status' | 'prio' | 'project' | 'due' | 'waiting' | 'desc' | 'notes' | 'created';
 
 const STATUS: Record<Status, [string, string]> = {
-  open: ['s_open', 'oklch(0.78 0.11 240)'],
-  progress: ['s_progress', 'oklch(0.76 0.12 300)'],
-  waiting: ['s_waiting', 'oklch(0.85 0.12 75)'],
-  done: ['s_done', 'oklch(0.8 0.14 150)'],
+  open: ['s_open', 'oklch(0.78 0.12 240)'],
+  progress: ['s_progress', 'oklch(0.76 0.139 300)'],
+  waiting: ['s_waiting', 'oklch(0.85 0.124 75)'],
+  done: ['s_done', 'oklch(0.8 0.19 150)'],
 };
 const PRIO: Record<Prio, [string, string]> = {
   low: ['t_low', 'rgb(var(--t) / calc(.55 * var(--t-k)))'],
-  medium: ['t_med', 'oklch(0.85 0.12 75)'],
-  high: ['t_high', 'oklch(0.78 0.13 45)'],
+  medium: ['t_med', 'oklch(0.85 0.124 75)'],
+  high: ['t_high', 'oklch(0.78 0.132 45)'],
   critical: ['p_critical', 'oklch(0.7 0.19 25)'],
 };
 const STATUSES = Object.keys(STATUS) as Status[];

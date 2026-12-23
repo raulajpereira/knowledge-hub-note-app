@@ -336,9 +336,9 @@
   flex: none;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid oklch(0.8 0.13 150 / 0.5);
-  background: oklch(0.8 0.13 150 / 0.14);
-  color: oklch(calc(0.86 * var(--lk)) 0.13 150);
+  border: 1px solid oklch(0.8 0.19 150 / 0.5);
+  background: oklch(0.8 0.19 150 / 0.14);
+  color: oklch(calc(0.86 * var(--lk)) 0.17 150);
   display: flex;
   align-items: center;
   justify-content: center;

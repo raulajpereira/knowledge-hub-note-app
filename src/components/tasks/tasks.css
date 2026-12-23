@@ -378,7 +378,7 @@
   background: rgb(var(--w) / 0.12);
 }
 .kh-tk-chip--done {
-  background: oklch(0.8 0.12 150 / 0.22);
+  background: oklch(0.8 0.19 150 / 0.22);
   color: oklch(calc(0.9 * var(--lk)) 0.08 150);
 }
 .kh-tk-round {
@@ -625,8 +625,8 @@ fieldset.kh-tk-detail:disabled .kh-tk-donebtn {
 .kh-tk-item[data-on] .kh-tk-type {
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--c);
-  color: #16131f;
+  background: color-mix(in srgb, var(--c) 34%, transparent);
+  color: color-mix(in srgb, var(--c) 30%, var(--sel-fg));
 }
 
 /* ── Phones and tablets (D68) ─────────────────────────────────────────── */

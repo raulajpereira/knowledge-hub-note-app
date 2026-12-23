@@ -41,7 +41,7 @@ export function NewsTab() {
     !s.on
       ? [t('set_newsOff'), 'rgb(var(--t) / calc(.45 * var(--t-k)))']
       : status?.live.has(s.name)
-        ? [t('set_newsLive'), 'oklch(0.84 0.13 150)']
+        ? [t('set_newsLive'), 'oklch(0.84 0.19 150)']
         : status?.failed.includes(s.name)
           ? [t('set_newsErr'), 'oklch(0.82 0.14 40)']
           : ['…', 'rgb(var(--t) / calc(.5 * var(--t-k)))'];
@@ -66,8 +66,8 @@ export function NewsTab() {
           style={{
             padding: '10px 14px',
             borderRadius: 14,
-            background: 'oklch(0.75 0.13 60 / .14)',
-            border: '1px solid oklch(0.8 0.13 70 / .35)',
+            background: 'oklch(0.75 0.169 60 / .14)',
+            border: '1px solid oklch(0.8 0.156 70 / .35)',
             fontSize: 12.5,
           }}
         >

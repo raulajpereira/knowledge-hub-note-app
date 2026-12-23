@@ -70,7 +70,7 @@ export function PasswordRules({ password }: { password: string }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              background: ok ? 'oklch(0.8 0.14 150)' : 'rgb(var(--w) / .16)',
+              background: ok ? 'oklch(0.8 0.19 150)' : 'rgb(var(--w) / .16)',
               fontSize: 10,
               fontWeight: 700,
               color: '#16131f',

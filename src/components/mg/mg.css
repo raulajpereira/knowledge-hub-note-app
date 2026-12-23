@@ -218,15 +218,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 30px;
-  border: 1px solid rgb(var(--w) / 0.24);
-  background:
-    linear-gradient(
-      180deg,
-      rgb(var(--sf) / calc(0.3 * var(--sf-k))),
-      rgb(var(--sf) / calc(0.2 * var(--sf-k)))
-    ),
-    rgb(var(--d) / calc(0.42 * var(--d-k)));
-  backdrop-filter: blur(40px) saturate(160%);
+  border: 1px solid var(--pop-border);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     -20px 0 60px rgb(0 0 0 / calc(0.3 * var(--sh-k)));
@@ -513,15 +507,9 @@
   /* liquid glass like the modals, over a warm tint of the page's own colour:
      the list sits on top of form fields and glass cards, which a blur alone
      lets show through */
-  background:
-    linear-gradient(
-      180deg,
-      rgb(var(--sf) / calc(0.22 * var(--sf-k))),
-      rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-    ),
-    rgb(var(--dim-rgb) / 0.7);
-  backdrop-filter: blur(var(--kh-blur-modal)) saturate(170%);
-  border: 1px solid rgb(var(--w) / 0.28);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     0 24px 60px rgb(0 0 0 / calc(0.3 * var(--sh-k)));

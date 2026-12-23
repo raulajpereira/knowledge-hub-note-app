@@ -18,8 +18,8 @@ const INP =
 const LBL = 'font-size:12px;color:rgb(var(--t) / calc(.72 * var(--t-k)));';
 const OCC = [
   'rgb(var(--t) / calc(.6 * var(--t-k)))',
-  'oklch(calc(.86 * var(--lk)) .12 85)',
-  'oklch(calc(.86 * var(--lk)) .12 150)',
+  'oklch(calc(.86 * var(--lk)) .148 85)',
+  'oklch(calc(.86 * var(--lk)) .17 150)',
   'oklch(calc(.82 * var(--lk)) .14 30)',
 ];
 
@@ -399,7 +399,7 @@ export function MgStaff({ mg }: { mg: Mg }) {
               <div
                 key={p.id}
                 style={css(
-                  `display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;background:${r.isAvail ? 'oklch(0.8 0.12 150 / .09)' : 'rgb(var(--w) / .04)'};border:1px solid ${r.isAvail ? 'oklch(0.82 0.13 150 / .45)' : 'rgb(var(--w) / .1)'};`,
+                  `display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;background:${r.isAvail ? 'oklch(0.8 0.19 150 / .09)' : 'rgb(var(--w) / .04)'};border:1px solid ${r.isAvail ? 'oklch(0.82 0.19 150 / .45)' : 'rgb(var(--w) / .1)'};`,
                 )}
               >
                 <div style={css('display:flex;align-items:center;gap:12px;min-width:0;')}>
@@ -416,7 +416,7 @@ export function MgStaff({ mg }: { mg: Mg }) {
                       {r.isAvail && (
                         <span
                           style={css(
-                            'flex:none;height:20px;padding:0 8px;border-radius:999px;display:flex;align-items:center;font-size:10.5px;font-weight:700;color:#10241a;background:oklch(0.82 0.14 150);',
+                            'flex:none;height:20px;padding:0 8px;border-radius:999px;display:flex;align-items:center;font-size:10.5px;font-weight:700;color:#10241a;background:oklch(0.82 0.19 150);',
                           )}
                         >
                           {tr('Disponível')}
@@ -432,7 +432,11 @@ export function MgStaff({ mg }: { mg: Mg }) {
                       {tm.tn && (
                         <>
                           {' · '}
-                          <span style={css(`color:${tm.tc};font-weight:600;`)}>{tm.tn}</span>
+                          <span
+                            style={css(`color:oklch(from ${tm.tc} calc(l * var(--lk)) c h);font-weight:600;`)}
+                          >
+                            {tm.tn}
+                          </span>
                         </>
                       )}{' '}
                       · {LV[p.level]} · {+p.cost || 0} €/h
@@ -493,7 +497,7 @@ export function MgStaff({ mg }: { mg: Mg }) {
                     >
                       <div
                         style={css(
-                          `height:100%;width:${Math.round(cov * 100)}%;border-radius:999px;background:${cov >= 1 ? 'oklch(0.8 0.14 150)' : cov >= 0.5 ? 'oklch(0.84 0.13 85)' : 'oklch(0.74 0.15 30)'};`,
+                          `height:100%;width:${Math.round(cov * 100)}%;border-radius:999px;background:${cov >= 1 ? 'oklch(0.8 0.19 150)' : cov >= 0.5 ? 'oklch(0.84 0.165 85)' : 'oklch(0.74 0.153 30)'};`,
                         )}
                       />
                     </div>
@@ -567,7 +571,7 @@ export function MgStaff({ mg }: { mg: Mg }) {
                   {r.assigned && (
                     <span
                       style={css(
-                        'height:34px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:oklch(calc(.86 * var(--lk)) .13 150);background:oklch(0.8 0.13 150 / .14);',
+                        'height:34px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:oklch(calc(.86 * var(--lk)) .17 150);background:oklch(0.8 0.19 150 / .14);',
                       )}
                     >
                       ✓ {tr('Alocado')}

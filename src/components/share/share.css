@@ -13,7 +13,7 @@
 .kh-sh-dim__blur {
   position: absolute;
   inset: 0;
-  background: rgb(var(--d) / calc(0.12 * var(--d-k)));
+  background: var(--dim-bg);
   backdrop-filter: blur(var(--glass-blur-user, 6px));
 }
 .kh-sh-dlg {
@@ -26,15 +26,9 @@
   gap: 16px;
   padding: 24px;
   border-radius: 28px;
-  background:
-    linear-gradient(
-      180deg,
-      rgb(var(--sf) / calc(0.2 * var(--sf-k))),
-      rgb(var(--sf) / calc(0.08 * var(--sf-k)))
-    ),
-    rgba(34, 27, 23, 0.42);
-  backdrop-filter: blur(var(--glass-blur-user, 40px)) saturate(170%);
-  border: 1px solid rgb(var(--w) / 0.28);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     0 30px 70px rgb(0 0 0 / calc(0.25 * var(--sh-k)));
@@ -120,7 +114,7 @@
   justify-content: flex-start;
 }
 .kh-sh-switch[data-on] {
-  background: oklch(0.78 0.14 150);
+  background: oklch(0.78 0.19 150);
   justify-content: flex-end;
 }
 .kh-sh-switch > span {
@@ -164,7 +158,7 @@
   white-space: nowrap;
 }
 .kh-sh-copy button[data-done] {
-  background: oklch(0.82 0.14 150);
+  background: oklch(0.82 0.19 150);
 }
 .kh-sh-grid2 {
   display: grid;
@@ -258,7 +252,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: oklch(0.7 0.16 150);
+  background: oklch(0.7 0.185 150);
 }
 
 /* ── Shared folders (folder dialog + Definições › Partilhas) ─────────────── */
@@ -370,7 +364,7 @@ select.kh-sh-input {
   flex: none;
 }
 .kh-sh-chip[data-paused] {
-  background: oklch(0.78 0.13 85 / 0.35);
+  background: oklch(0.78 0.154 85 / 0.35);
 }
 .kh-sh-fc__del {
   width: 30px;
@@ -425,10 +419,10 @@ select.kh-sh-input {
   text-overflow: ellipsis;
 }
 .kh-sh-mem__e [data-st='active'] {
-  color: oklch(calc(0.84 * var(--lk)) 0.13 150);
+  color: oklch(calc(0.84 * var(--lk)) 0.17 150);
 }
 .kh-sh-mem__e [data-st='paused'] {
-  color: oklch(calc(0.86 * var(--lk)) 0.12 85);
+  color: oklch(calc(0.86 * var(--lk)) 0.148 85);
 }
 .kh-sh-mem__e [data-st='invited'] {
   color: oklch(calc(0.84 * var(--lk)) 0.12 245);
@@ -526,7 +520,7 @@ select.kh-sh-input {
   flex-wrap: wrap;
   padding: 10px 12px;
   border-radius: 12px;
-  background: oklch(0.75 0.12 245 / 0.16);
+  background: oklch(0.75 0.133 245 / 0.16);
   border: 1px solid oklch(0.78 0.12 245 / 0.4);
   font-size: 12.5px;
 }
@@ -605,5 +599,5 @@ select.kh-sh-input {
 .kh-sh-mark {
   display: inline-flex;
   flex: none;
-  color: oklch(calc(0.82 * var(--lk)) 0.13 150);
+  color: oklch(calc(0.82 * var(--lk)) 0.17 150);
 }

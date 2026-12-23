@@ -248,8 +248,9 @@
 .kh-vc-rec__time > div:last-child {
   font-size: 28px;
   font-weight: 600;
-  font-family: 'Geist Mono', monospace;
+
   letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 .kh-vc-rec__bars {
   flex: 1;

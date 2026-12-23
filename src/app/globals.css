@@ -42,11 +42,11 @@
   --accent-text: var(--accent);
   --kh-error-text: #ffc9b8;
 
-  --bg-base: #121315;
+  --bg-base: #1b130f;
   --bg-gradient:
-    radial-gradient(1100px 700px at 15% 20%, rgba(255, 255, 255, 0.07), transparent 60%),
-    radial-gradient(900px 600px at 85% 85%, oklch(0.45 0.08 245 / 0.28), transparent 60%),
-    linear-gradient(160deg, #1f2124, #17181b 55%, #121315);
+    radial-gradient(62% 58% at 6% 2%, rgba(176, 122, 82, 0.6), transparent 70%),
+    radial-gradient(70% 52% at 62% 104%, rgba(160, 110, 74, 0.46), transparent 72%),
+    radial-gradient(46% 46% at 102% 20%, rgba(48, 92, 140, 0.34), transparent 72%), #1b130f;
 
   --text: var(--ink);
   --text-2: rgb(var(--t) / calc(0.75 * var(--t-k)));
@@ -60,15 +60,32 @@
   );
   --glass-border: rgb(var(--w) / 0.18);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 30px 80px rgb(0 0 0 / calc(0.35 * var(--sh-k)));
-  --glass-filter: blur(var(--glass-blur-user, var(--glass-blur))) saturate(160%);
+  --glass-filter: blur(var(--glass-blur-user, var(--glass-blur))) saturate(118%);
+
+  /* popups (dialogs, menus, side panels): a dense glass, readable over
+     anything. --pop follows the background (AmbientBackground); the blur never
+     goes under 28px, whatever the "Liquid Glass" setting */
+  --pop: 48 37 30;
+  --pop-a: 0.88;
+  --pop-bg:
+    linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 220px), rgb(var(--pop) / var(--pop-a));
+  --pop-filter: blur(max(28px, var(--glass-blur-user, 40px))) saturate(140%);
+  --pop-border: rgb(var(--w) / 0.2);
+  --dim-bg: rgb(12 8 6 / 0.5);
+
+  /* vivid, see-through colour (buttons, chips): fill + ring + matching text */
+  --tint: color-mix(in srgb, var(--accent) 30%, transparent);
+  --tint-strong: color-mix(in srgb, var(--accent) 44%, transparent);
+  --tint-ring: color-mix(in srgb, var(--accent) 48%, transparent);
+  --tint-text: color-mix(in srgb, var(--accent) 34%, var(--ink));
 
   --btn-primary-bg: var(--ink);
   --btn-primary-fg: var(--ink-inv);
 
-  --ok: oklch(0.78 0.14 150);
-  --warn: oklch(0.82 0.13 85);
-  --danger: oklch(0.7 0.17 25);
-  --mgmt: oklch(0.76 0.14 305);
+  --ok: oklch(0.8 0.19 150);
+  --warn: oklch(0.82 0.162 85);
+  --danger: oklch(0.7 0.183 25);
+  --mgmt: oklch(0.76 0.148 305);
 
   /* the selected item of a list: a white card with dark text */
   --sel-bg: rgba(251, 248, 245, 0.94);
@@ -79,7 +96,7 @@
 
   /* syntax highlighting (.kh-hl-*) */
   --hl-c: rgba(255, 248, 240, 0.42);
-  --hl-s: oklch(0.85 0.12 150);
+  --hl-s: oklch(0.85 0.19 150);
   --hl-n: oklch(0.85 0.12 60);
   --hl-t: oklch(0.8 0.14 25);
   --hl-k: oklch(0.8 0.13 250);
@@ -92,17 +109,9 @@
   /* One-card pages (Management › Resources): the thin line between columns,
      the glassy sticky table headers/columns and native <option> lists. */
   --kh-divider: rgb(var(--w) / 0.1);
-  --kh-sticky-bg: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.18 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-  );
-  --kh-sticky-col-bg: linear-gradient(
-    90deg,
-    rgb(var(--sf) / calc(0.09 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.05 * var(--sf-k)))
-  );
-  --kh-sticky-filter: blur(var(--glass-blur-user, 30px)) saturate(160%);
+  --kh-sticky-bg: rgb(var(--pop) / 0.78);
+  --kh-sticky-col-bg: rgb(var(--pop) / 0.7);
+  --kh-sticky-filter: blur(var(--glass-blur-user, 30px)) saturate(118%);
   --kh-option-bg: #2b2c33;
   --kh-option-fg: #f4f2f0;
 }
@@ -132,6 +141,12 @@
   --bg-veil: linear-gradient(180deg, rgba(250, 247, 243, 0.64), rgba(244, 240, 235, 0.56));
   --accent-text: oklch(from var(--accent) min(l, 0.5) max(c, 0.1) h);
   --kh-error-text: oklch(0.5 0.17 28);
+
+  --pop: 249 246 242;
+  --pop-a: 0.92;
+  --dim-bg: rgb(38 28 20 / 0.34);
+  --tint: color-mix(in srgb, var(--accent) 34%, transparent);
+  --tint-strong: color-mix(in srgb, var(--accent) 46%, transparent);
 
   --bg-base: #ece7e1;
   --bg-gradient:
@@ -236,7 +251,7 @@ textarea::placeholder {
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  backdrop-filter: blur(var(--glass-blur-user, 34px)) saturate(150%);
+  backdrop-filter: blur(var(--glass-blur-user, 34px)) saturate(118%);
 }
 select option,
 select optgroup {

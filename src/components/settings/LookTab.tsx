@@ -168,34 +168,7 @@ export function LookTab() {
                     style={{ display: 'block', width: '100%', objectFit: 'cover' }}
                   />
                 ) : (
-                  <div className="kh-set__swatch" style={{ background: a.base }}>
-                    <div
-                      style={{
-                        position: 'absolute',
-                        width: '70%',
-                        height: '90%',
-                        left: '-15%',
-                        top: '-30%',
-                        borderRadius: '50%',
-                        background: a.b1,
-                        filter: 'blur(18px)',
-                        opacity: 0.9,
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: 'absolute',
-                        width: '60%',
-                        height: '80%',
-                        right: '-10%',
-                        bottom: '-30%',
-                        borderRadius: '50%',
-                        background: a.b3,
-                        filter: 'blur(18px)',
-                        opacity: 0.7,
-                      }}
-                    />
-                  </div>
+                  <div className="kh-set__swatch" style={{ background: `${a.image}, ${a.base}` }} />
                 )}
                 <div className="kh-set__tileFoot">
                   <span>{t(`amb_${name}`)}</span>

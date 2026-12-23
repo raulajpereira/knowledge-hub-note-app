@@ -24,8 +24,8 @@ type Req = {
   handledBy: string | null;
 };
 const ST: Record<Req['status'], [string, string]> = {
-  new: ['Novo', 'oklch(0.75 0.12 245 / .5)'],
-  approved: ['Aprovado', 'oklch(0.75 0.13 150 / .45)'],
+  new: ['Novo', 'oklch(0.75 0.133 245 / .5)'],
+  approved: ['Aprovado', 'oklch(0.75 0.19 150 / .45)'],
   rejected: ['Recusado', 'rgb(var(--w) / .14)'],
 };
 

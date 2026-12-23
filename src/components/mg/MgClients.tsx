@@ -188,7 +188,7 @@ export function MgClients({ mg }: { mg: Mg }) {
               <span style={css('font-size:12px;color:rgb(var(--t) / calc(.68 * var(--t-k)));')}>
                 {tr(l!)}
               </span>
-              <span style={css("font-family:'Geist Mono',monospace;font-size:19px;font-weight:600;")}>
+              <span style={css('font-variant-numeric:tabular-nums;font-size:19px;font-weight:600;')}>
                 {v}
               </span>
             </div>

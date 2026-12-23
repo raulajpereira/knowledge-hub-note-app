@@ -1,15 +1,19 @@
 import { StatusBarColor } from './useStatusBarColor';
 
-// App background: warm gradient + four blurred colour blobs (ZNotes root),
+// App background: a dark base with three soft colour glows,
 // or a photo with a dim layer: the user's own, or a built-in one (Noite).
 // Presets from the prototype `AMB`.
 // The light theme lays a pale veil over either (.kh-ambient::after) and dims
 // the photo towards white (--dim-rgb).
 type Ambient = {
+  /** the dark base colour */
   base: string;
+  /** the glows over it */
+  image: string;
+  /** main glow (phone status bar) */
   b1: string;
-  b2: string;
-  b3: string;
+  /** popup glass over it (--pop, r g b) */
+  pop: string;
   /** built-in photo (in /public), shown like the user's photo, with blur and dim */
   photo?: string;
   /** small picture for the picker */
@@ -17,31 +21,35 @@ type Ambient = {
 };
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
+/** Three soft glows over a dark base: top left, bottom, right edge. */
+const glow = (a: string, b: string, c: string) =>
+  `radial-gradient(62% 58% at 6% 2%, ${a}, transparent 70%), radial-gradient(70% 52% at 62% 104%, ${b}, transparent 72%), radial-gradient(46% 46% at 102% 20%, ${c}, transparent 72%)`;
+
 export const AMBIENTS = {
   Areia: {
-    base: 'linear-gradient(160deg,#4a3c33 0%,#2b221d 55%,#1d1714 100%)',
-    b1: '#b89478',
-    b2: '#8a6c58',
-    b3: '#d2b79c',
+    base: '#1b130f',
+    image: glow('rgba(176,122,82,.6)', 'rgba(160,110,74,.46)', 'rgba(48,92,140,.34)'),
+    b1: '#b07a52',
+    pop: '48 37 30',
   },
   Grafite: {
-    base: 'linear-gradient(160deg,#3a3b3e 0%,#232427 55%,#161719 100%)',
-    b1: '#7d8088',
-    b2: '#5d6068',
-    b3: '#a4a2a0',
+    base: '#141517',
+    image: glow('rgba(130,136,148,.6)', 'rgba(104,108,118,.5)', 'rgba(70,92,124,.32)'),
+    b1: '#828894',
+    pop: '37 39 43',
   },
   Crepúsculo: {
-    base: 'linear-gradient(160deg,#2b2448 0%,#1a1630 55%,#100e1f 100%)',
-    b1: '#6a4fc0',
-    b2: '#3d5bb0',
-    b3: '#9a6fd0',
+    base: '#130f24',
+    image: glow('rgba(118,82,214,.72)', 'rgba(160,98,206,.52)', 'rgba(66,92,190,.45)'),
+    b1: '#7652d6',
+    pop: '35 28 62',
   },
   // a dark-blue starry sky
   Noite: {
-    base: 'linear-gradient(160deg,#071027 0%,#0a1b45 55%,#16367a 100%)',
-    b1: '#2c4fb0',
-    b2: '#4a3a9e',
-    b3: '#2f7fc0',
+    base: '#071027',
+    image: glow('rgba(38,62,150,.6)', 'rgba(74,48,150,.6)', 'rgba(40,120,190,.55)'),
+    b1: '#263e96',
+    pop: '18 28 62',
     photo: `${BASE}/bg/noite.jpg`,
     thumb: `${BASE}/bg/noite-thumb.jpg`,
   },
@@ -64,7 +72,11 @@ export function AmbientBackground({ ambient = 'Areia', photoUrl, dim = 20, blur 
   // the user's photo, else the preset's own picture
   const src = photoUrl || a.photo || null;
   return (
-    <div className="kh-ambient" style={{ background: a.base }} aria-hidden="true">
+    <div
+      className="kh-ambient"
+      style={{ '--amb-base': a.base, '--amb-image': a.image } as React.CSSProperties}
+      aria-hidden="true"
+    >
       <StatusBarColor photoUrl={src} dim={dim} top={a.base.match(/#[0-9a-f]{6}/i)![0]} blob={a.b1} />
       {src ? (
         <>
@@ -92,58 +104,7 @@ export function AmbientBackground({ ambient = 'Areia', photoUrl, dim = 20, blur 
             }}
           />
         </>
-      ) : (
-        <>
-          <div
-            className="kh-ambient__blob"
-            style={{
-              width: 720,
-              height: 720,
-              left: -160,
-              top: -220,
-              background: a.b1,
-              filter: 'blur(90px)',
-              opacity: 0.9,
-            }}
-          />
-          <div
-            className="kh-ambient__blob"
-            style={{
-              width: 620,
-              height: 620,
-              right: -120,
-              top: 120,
-              background: a.b2,
-              filter: 'blur(100px)',
-              opacity: 0.8,
-            }}
-          />
-          <div
-            className="kh-ambient__blob"
-            style={{
-              width: 560,
-              height: 560,
-              left: '38%',
-              bottom: -260,
-              background: a.b3,
-              filter: 'blur(100px)',
-              opacity: 0.75,
-            }}
-          />
-          <div
-            className="kh-ambient__blob"
-            style={{
-              width: 260,
-              height: 260,
-              left: '30%',
-              top: '22%',
-              background: a.b2,
-              filter: 'blur(70px)',
-              opacity: 0.5,
-            }}
-          />
-        </>
-      )}
+      ) : null}
     </div>
   );
 }

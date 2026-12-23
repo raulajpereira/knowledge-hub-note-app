@@ -32,12 +32,12 @@ import { SaveTemplateButton, TemplateButton } from '@/components/templates/Templ
 import type { ProjectTpl } from '@/lib/templates';
 
 const PHC = [
-  'oklch(0.72 0.1 240 / .55)',
-  'oklch(0.72 0.1 190 / .55)',
-  'oklch(0.74 0.12 150 / .55)',
-  'oklch(0.78 0.12 85 / .6)',
-  'oklch(0.74 0.14 40 / .6)',
-  'oklch(0.7 0.1 300 / .55)',
+  'oklch(0.72 0.156 240 / .55)',
+  'oklch(0.72 0.12 190 / .55)',
+  'oklch(0.74 0.19 150 / .55)',
+  'oklch(0.78 0.154 85 / .6)',
+  'oklch(0.74 0.157 40 / .6)',
+  'oklch(0.7 0.179 300 / .55)',
 ];
 
 /** A new project as the prototype creates it (two phases over 13 weeks). */
@@ -269,7 +269,7 @@ export function MgProjects({ mg }: { mg: Mg }) {
               >
                 <div
                   style={css(
-                    `height:100%;width:${Math.min(100, u)}%;background:${u > 90 ? 'oklch(0.72 0.15 30)' : p.color};border-radius:999px;`,
+                    `height:100%;width:${Math.min(100, u)}%;background:${u > 90 ? 'oklch(0.72 0.168 30)' : p.color};border-radius:999px;`,
                   )}
                 />
               </div>
@@ -341,7 +341,7 @@ export function MgProjects({ mg }: { mg: Mg }) {
   const used = mg.tsHours(sel.id);
   const tot = used.v + mg.forecast(sel.id);
   const over = tot > sel.budget;
-  const good = over ? 'oklch(0.84 0.13 30)' : 'oklch(0.86 0.12 150)';
+  const good = over ? 'oklch(0.84 0.13 30)' : 'oklch(0.86 0.19 150)';
   const s0 = wi(sel.from);
   const e0 = wi(sel.to);
   // the phases bar is drawn by day (by week, phases ending and starting in the
@@ -500,7 +500,7 @@ export function MgProjects({ mg }: { mg: Mg }) {
             >
               <span style={css('font-size:12px;color:rgb(var(--t) / calc(.68 * var(--t-k)));')}>{l}</span>
               <span
-                style={css(`font-family:'Geist Mono',monospace;font-size:19px;font-weight:600;color:${c};`)}
+                style={css(`font-variant-numeric:tabular-nums;font-size:19px;font-weight:600;color:${c};`)}
               >
                 {v}
               </span>
@@ -520,7 +520,7 @@ export function MgProjects({ mg }: { mg: Mg }) {
             />
             <div
               style={css(
-                `position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, mg.pct(used.v, sel.budget))}%;background:${over ? 'oklch(0.72 0.15 30)' : sel.color};border-radius:999px;`,
+                `position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, mg.pct(used.v, sel.budget))}%;background:${over ? 'oklch(0.72 0.168 30)' : sel.color};border-radius:999px;`,
               )}
             />
           </div>
@@ -772,7 +772,11 @@ export function MgProjects({ mg }: { mg: Mg }) {
                     {tm.tn && (
                       <>
                         {' · '}
-                        <span style={css(`color:${tm.tc};font-weight:600;`)}>{tm.tn}</span>
+                        <span
+                          style={css(`color:oklch(from ${tm.tc} calc(l * var(--lk)) c h);font-weight:600;`)}
+                        >
+                          {tm.tn}
+                        </span>
                       </>
                     )}{' '}
                     · {p ? LV[p.level] : ''}

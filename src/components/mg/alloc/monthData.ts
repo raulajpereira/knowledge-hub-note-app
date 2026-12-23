@@ -26,11 +26,11 @@ export type MonthKind = MgPjKind | 'ABS';
 export const KIND_ORDER: MonthKind[] = [...MG_PJ_KINDS, 'ABS'];
 /** The type colours (screen and Excel). */
 export const KIND_COLOR: Record<MonthKind, string> = {
-  PROJ: 'oklch(0.7 0.13 250)',
-  UPG: 'oklch(0.72 0.13 300)',
-  SUP: 'oklch(0.75 0.12 80)',
-  INT: 'oklch(0.72 0.1 190)',
-  FORM: 'oklch(0.72 0.12 150)',
+  PROJ: 'oklch(0.7 0.157 250)',
+  UPG: 'oklch(0.72 0.165 300)',
+  SUP: 'oklch(0.75 0.149 80)',
+  INT: 'oklch(0.72 0.12 190)',
+  FORM: 'oklch(0.72 0.19 150)',
   GERAL: 'oklch(0.72 0.08 30)',
   ABS: 'oklch(0.7 0.02 60)',
 };

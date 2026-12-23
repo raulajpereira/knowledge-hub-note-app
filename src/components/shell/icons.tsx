@@ -37,6 +37,7 @@ const D = {
   about:
     '<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>',
   chevRight: '<path d="M9 6l6 6-6 6"></path>',
+  panel: '<rect x="3.5" y="5" width="17" height="14" rx="3.5"></rect><path d="M9.5 5v14"></path>',
   chevDown: '<path d="M6 9l6 6 6-6"></path>',
   close: '<line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>',

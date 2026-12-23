@@ -323,7 +323,7 @@ export function SapNotesCard({ data }: { data: HomeData['sapNotes'] }) {
       <div className="kh-hx-kpis">
         <div>
           <small>{t('hx_snTodo')}</small>
-          <b style={{ color: 'oklch(0.85 0.13 75)' }}>{data.todo}</b>
+          <b style={{ color: 'oklch(calc(0.85 * var(--lk)) 0.13 75)' }}>{data.todo}</b>
         </div>
         <div>
           <small>{t('hx_snDone')}</small>
@@ -353,8 +353,8 @@ export function FnCard({ data }: { data: HomeData['fn'] }) {
   const rows = (
     [
       ['cut', 'hx_fnCut', 'fn-cut', 'var(--accent)'],
-      ['test', 'hx_fnTest', 'fn-test', 'oklch(0.75 0.15 150)'],
-      ['mig', 'hx_fnMig', 'fn-mig', 'oklch(0.78 0.14 70)'],
+      ['test', 'hx_fnTest', 'fn-test', 'oklch(0.75 0.19 150)'],
+      ['mig', 'hx_fnMig', 'fn-mig', 'oklch(0.78 0.162 70)'],
     ] as const
   ).filter(([k]) => data?.[k]?.total);
   if (!rows.length) return <Empty k="hx_noFn" />;

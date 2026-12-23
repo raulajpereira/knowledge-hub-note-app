@@ -256,7 +256,7 @@ export function SystemsView() {
       aria-label={`${t('s_fav')} ${x.name}`}
       aria-pressed={x.fav}
       style={{
-        color: x.fav ? 'oklch(calc(.86 * var(--lk)) .13 85)' : 'rgb(var(--t) / calc(.75 * var(--t-k)))',
+        color: x.fav ? 'oklch(calc(.86 * var(--lk)) .148 85)' : 'rgb(var(--t) / calc(.75 * var(--t-k)))',
       }}
       onClick={fav(x)}
     >

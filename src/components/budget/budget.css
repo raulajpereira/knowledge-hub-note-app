@@ -32,7 +32,7 @@
 }
 .kh-bg-grp em {
   font-style: normal;
-  color: oklch(0.85 0.13 80);
+  color: oklch(calc(0.85 * var(--lk)) 0.139 80);
 }
 .kh-bg-tag {
   display: inline-flex;
@@ -43,12 +43,12 @@
   white-space: nowrap;
 }
 .kh-bg-tag[data-s='gf'] {
-  background: oklch(0.72 0.15 150 / 0.22);
-  color: oklch(0.85 0.12 150);
+  background: oklch(0.72 0.19 150 / 0.22);
+  color: oklch(calc(0.85 * var(--lk)) 0.19 150);
 }
 .kh-bg-tag[data-s='bf'] {
-  background: oklch(0.7 0.12 250 / 0.25);
-  color: oklch(0.85 0.09 250);
+  background: oklch(0.7 0.157 250 / 0.25);
+  color: oklch(calc(0.85 * var(--lk)) 0.09 250);
 }
 .kh-bg-strip {
   display: flex;
@@ -70,7 +70,7 @@
   font-weight: 600;
 }
 .kh-bg-strip[data-warn] {
-  border-color: oklch(0.75 0.13 80 / 0.5);
+  border-color: oklch(0.75 0.149 80 / 0.5);
 }
 .kh-bg-prof {
   display: flex;
@@ -198,11 +198,12 @@
 .kh-bg-tot b {
   display: block;
   text-align: right;
-  font-family: 'Geist Mono', monospace;
+  letter-spacing: -0.02em;
   font-size: 17px;
+  font-variant-numeric: tabular-nums;
 }
 .kh-bg-row--new {
-  background: oklch(0.75 0.13 80 / 0.16);
+  background: oklch(0.75 0.149 80 / 0.16);
 }
 .kh-bg-tools {
   display: flex;
@@ -581,7 +582,7 @@
   font-size: 12px;
 }
 .kh-bg-card[data-miss] span {
-  color: oklch(0.85 0.13 80);
+  color: oklch(calc(0.85 * var(--lk)) 0.139 80);
   opacity: 1;
 }
 @media (max-width: 860px) {

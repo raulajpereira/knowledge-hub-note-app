@@ -36,6 +36,8 @@ import { api as apiCall, setPageWorkspace } from '@/lib/client/api';
 // content area with the same widths from prefs.cols.
 
 const LOCK_KEY = 'kh.locked';
+/** Sidebar width when folded to its icons. */
+const MINI_W = 58;
 
 type Cols = { side?: number; list?: number; insp?: number };
 
@@ -90,6 +92,8 @@ function Shell({ me, children }: { me: ShellMe; children: React.ReactNode }) {
     look.bg.mode === 'photo' && me.assets.background ? assetUrl('background', me.assets.background) : null;
   const [cols, setCols] = usePref<Cols>('cols', {});
   const side = cols.side ?? COL_DEFAULTS.side;
+  // folded to its icons with the header button (kept per person)
+  const [mini, setMini] = usePref<boolean>('ui.navMini', false);
   const [dragW, setDragW] = useState<number | null>(null);
   const drag = useRef<{ x: number; w: number } | null>(null);
 
@@ -180,7 +184,7 @@ function Shell({ me, children }: { me: ShellMe; children: React.ReactNode }) {
   };
   const onReset = () => setCols({ ...cols, side: COL_DEFAULTS.side });
 
-  const width = dragW ?? side;
+  const width = mini ? MINI_W : (dragW ?? side);
   const api = useMemo<ShellApi>(
     () => ({
       me,
@@ -222,13 +226,18 @@ function Shell({ me, children }: { me: ShellMe; children: React.ReactNode }) {
             {compact ? (
               <MobileHeader onMenu={() => setNavOpen(true)} menuOpen={navOpen} />
             ) : (
-              <Header onActivity={() => setActOpen((o) => !o)} activityOpen={actOpen} />
+              <Header
+                onActivity={() => setActOpen((o) => !o)}
+                activityOpen={actOpen}
+                mini={mini}
+                onMini={() => setMini(!mini)}
+              />
             )}
             <div
               className="kh-main"
               style={{ gridTemplateColumns: focus || compact ? 'minmax(0,1fr)' : `${width}px minmax(0,1fr)` }}
             >
-              {!focus && !compact && (
+              {!focus && !compact && !mini && (
                 <div
                   className="kh-handle"
                   style={{ left: width }}
@@ -245,7 +254,7 @@ function Shell({ me, children }: { me: ShellMe; children: React.ReactNode }) {
                   <div className="kh-handle__bar" />
                 </div>
               )}
-              {!focus && !compact && <Sidebar />}
+              {!focus && !compact && <Sidebar mini={mini} />}
               <main className="kh-content">{children}</main>
             </div>
             {vp !== 'phone' && <Ticker />}

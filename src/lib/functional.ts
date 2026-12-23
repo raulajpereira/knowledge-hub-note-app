@@ -31,27 +31,27 @@ export type FnStatus = [string, Lbl, string];
 const ST: Record<'proc' | 'test' | 'mig' | 'cut', FnStatus[]> = {
   proc: [
     ['asis', L('As-Is', 'As-Is'), 'rgba(255,255,255,.16)'],
-    ['tobe', L('To-Be', 'To-Be'), 'oklch(0.75 0.12 245 / .55)'],
-    ['ok', L('Aprovado', 'Approved'), 'oklch(0.78 0.13 150 / .5)'],
+    ['tobe', L('To-Be', 'To-Be'), 'oklch(0.75 0.133 245 / .55)'],
+    ['ok', L('Aprovado', 'Approved'), 'oklch(0.78 0.19 150 / .5)'],
   ],
   test: [
     ['todo', L('Por executar', 'Not run'), 'rgba(255,255,255,.16)'],
-    ['run', L('Em execução', 'Running'), 'oklch(0.8 0.12 85 / .5)'],
-    ['pass', L('Passou', 'Passed'), 'oklch(0.78 0.13 150 / .5)'],
-    ['fail', L('Falhou', 'Failed'), 'oklch(0.7 0.16 25 / .6)'],
-    ['block', L('Bloqueado', 'Blocked'), 'oklch(0.72 0.12 300 / .5)'],
+    ['run', L('Em execução', 'Running'), 'oklch(0.8 0.158 85 / .5)'],
+    ['pass', L('Passou', 'Passed'), 'oklch(0.78 0.19 150 / .5)'],
+    ['fail', L('Falhou', 'Failed'), 'oklch(0.7 0.183 25 / .6)'],
+    ['block', L('Bloqueado', 'Blocked'), 'oklch(0.72 0.165 300 / .5)'],
   ],
   mig: [
     ['plan', L('Planeado', 'Planned'), 'rgba(255,255,255,.16)'],
-    ['m1', L('Mock 1', 'Mock 1'), 'oklch(0.8 0.12 85 / .5)'],
-    ['m2', L('Mock 2', 'Mock 2'), 'oklch(0.75 0.12 245 / .55)'],
-    ['final', L('Carga final', 'Final load'), 'oklch(0.72 0.12 300 / .5)'],
-    ['ok', L('Validado', 'Validated'), 'oklch(0.78 0.13 150 / .5)'],
+    ['m1', L('Mock 1', 'Mock 1'), 'oklch(0.8 0.158 85 / .5)'],
+    ['m2', L('Mock 2', 'Mock 2'), 'oklch(0.75 0.133 245 / .55)'],
+    ['final', L('Carga final', 'Final load'), 'oklch(0.72 0.165 300 / .5)'],
+    ['ok', L('Validado', 'Validated'), 'oklch(0.78 0.19 150 / .5)'],
   ],
   cut: [
     ['plan', L('Planeado', 'Planned'), 'rgba(255,255,255,.16)'],
-    ['run', L('Em curso', 'In progress'), 'oklch(0.8 0.12 85 / .5)'],
-    ['done', L('Concluído', 'Completed'), 'oklch(0.78 0.13 150 / .5)'],
+    ['run', L('Em curso', 'In progress'), 'oklch(0.8 0.158 85 / .5)'],
+    ['done', L('Concluído', 'Completed'), 'oklch(0.78 0.19 150 / .5)'],
   ],
 };
 const ROWST = {
@@ -222,19 +222,19 @@ export const FN: Record<FnPage, FnPageDef> = {
 
 /** Colours of the row results in the progress bar (prototype FN_RC). */
 export const FN_RC: Record<string, string> = {
-  pass: 'oklch(0.78 0.14 150)',
-  done: 'oklch(0.78 0.14 150)',
-  fail: 'oklch(0.7 0.17 25)',
-  run: 'oklch(0.82 0.13 85)',
+  pass: 'oklch(0.78 0.19 150)',
+  done: 'oklch(0.78 0.19 150)',
+  fail: 'oklch(0.7 0.183 25)',
+  run: 'oklch(0.82 0.162 85)',
   todo: 'rgba(255,255,255,.22)',
   skip: 'rgba(255,255,255,.4)',
 };
 /** Background of the row result select. */
 export const FN_RBG: Record<string, string> = {
-  pass: 'oklch(0.72 0.14 150 / .5)',
-  done: 'oklch(0.72 0.14 150 / .5)',
-  fail: 'oklch(0.66 0.17 25 / .6)',
-  run: 'oklch(0.78 0.13 85 / .5)',
+  pass: 'oklch(0.72 0.19 150 / .5)',
+  done: 'oklch(0.72 0.19 150 / .5)',
+  fail: 'oklch(0.66 0.19 25 / .6)',
+  run: 'oklch(0.78 0.154 85 / .5)',
   skip: 'rgba(255,255,255,.18)',
 };
 

@@ -76,7 +76,7 @@ export function ShareButton({
           aria-label={t('share')}
           aria-haspopup="dialog"
           data-shared={shared || undefined}
-          style={shared ? { background: 'oklch(0.7 0.14 150 / .45)' } : undefined}
+          style={shared ? { background: 'oklch(0.7 0.185 150 / .45)' } : undefined}
           onClick={() => setOpen(true)}
         >
           {ICON}

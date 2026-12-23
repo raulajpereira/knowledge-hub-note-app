@@ -651,7 +651,7 @@ function DangerZone({
       className="kh-ad-card"
       style={{
         borderColor: 'rgb(var(--err) / .28)',
-        background: 'oklch(0.6 0.12 30 / .08)',
+        background: 'oklch(0.6 0.19 30 / .08)',
         display: 'flex',
         alignItems: 'center',
         gap: 14,

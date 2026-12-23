@@ -596,8 +596,8 @@
 .kh-ap-error {
   padding: 14px 16px;
   border-radius: 16px;
-  background: oklch(0.6 0.16 25 / 0.18);
-  border: 1px solid oklch(0.7 0.16 25 / 0.5);
+  background: oklch(0.6 0.19 25 / 0.18);
+  border: 1px solid oklch(0.7 0.183 25 / 0.5);
   font-size: 14px;
   line-height: 1.55;
   color: #ffe3da;

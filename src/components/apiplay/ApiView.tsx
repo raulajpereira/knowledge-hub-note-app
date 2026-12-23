@@ -62,10 +62,10 @@ type Tab = 'params' | 'headers' | 'body' | 'auth' | 'env' | 'response';
 type Cols = { list?: number };
 
 const METHOD_C: Record<Method, string> = {
-  GET: 'oklch(0.82 0.14 150)',
+  GET: 'oklch(0.82 0.19 150)',
   POST: 'oklch(0.8 0.11 240)',
-  PUT: 'oklch(0.85 0.12 75)',
-  PATCH: 'oklch(0.78 0.12 300)',
+  PUT: 'oklch(0.85 0.124 75)',
+  PATCH: 'oklch(0.78 0.127 300)',
   DELETE: 'oklch(0.74 0.17 25)',
 };
 const CT: Record<string, string> = {
@@ -93,9 +93,9 @@ const stColor = (s: number) =>
   s === 0
     ? 'oklch(0.74 0.17 25)'
     : s < 300
-      ? 'oklch(0.8 0.14 150)'
+      ? 'oklch(0.8 0.19 150)'
       : s < 400
-        ? 'oklch(0.85 0.12 75)'
+        ? 'oklch(0.85 0.124 75)'
         : 'oklch(0.74 0.17 25)';
 const bySort = (a: Folder, b: Folder) => a.sort - b.sort;
 /** Folder `id` under `parentId` at `position`; both sibling lists renumbered (as the server does). */

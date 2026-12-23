@@ -15,7 +15,18 @@ import { HeaderSearch } from '@/components/search/HeaderSearch';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { TimerButton } from '@/components/timelog/Timer';
 
-export function Header({ onActivity, activityOpen }: { onActivity: () => void; activityOpen: boolean }) {
+export function Header({
+  onActivity,
+  activityOpen,
+  mini,
+  onMini,
+}: {
+  onActivity: () => void;
+  activityOpen: boolean;
+  /** the sidebar is folded to its icons */
+  mini: boolean;
+  onMini: () => void;
+}) {
   const { t } = useI18n();
   const [tcOpen, setTcOpen] = useState(false);
   const { modules, me, focus, toggleFocus, lock, openPalette } = useShell();
@@ -45,6 +56,19 @@ export function Header({ onActivity, activityOpen }: { onActivity: () => void; a
           </>
         )}
       </Link>
+
+      {!focus && (
+        <button
+          type="button"
+          className="kh-hdr__fold"
+          onClick={onMini}
+          title={t(mini ? 'nav_unfold' : 'nav_fold')}
+          aria-label={t(mini ? 'nav_unfold' : 'nav_fold')}
+          aria-expanded={!mini}
+        >
+          <Icon name="panel" size={20} />
+        </button>
+      )}
 
       <WorkspaceSwitcher />
 

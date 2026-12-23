@@ -6,10 +6,10 @@
 export const SAP_ENVS = ['DEV', 'QAS', 'PRD', 'SBX', 'OTH'] as const;
 export type SapEnv = (typeof SAP_ENVS)[number];
 export const ENV_C: Record<SapEnv, string> = {
-  DEV: 'oklch(0.82 0.11 210)',
-  QAS: 'oklch(0.85 0.12 75)',
+  DEV: 'oklch(0.82 0.136 210)',
+  QAS: 'oklch(0.85 0.124 75)',
   PRD: 'oklch(0.72 0.17 25)',
-  SBX: 'oklch(0.8 0.1 300)',
+  SBX: 'oklch(0.8 0.114 300)',
   OTH: 'oklch(0.8 0.02 250)',
 };
 /** Order of the roles in lists and in the landscape map. */
@@ -18,15 +18,15 @@ export const envColor = (e: string) => ENV_C[e as SapEnv] ?? 'oklch(0.8 0 0)';
 
 export const TX_MODS: Record<string, string> = {
   BC: 'oklch(0.8 0.08 250)',
-  ABAP: 'oklch(0.83 0.11 205)',
-  FI: 'oklch(0.82 0.12 150)',
-  CO: 'oklch(0.82 0.1 180)',
+  ABAP: 'oklch(0.83 0.136 205)',
+  FI: 'oklch(0.82 0.19 150)',
+  CO: 'oklch(0.82 0.143 180)',
   SD: 'oklch(0.82 0.12 60)',
   MM: 'oklch(0.8 0.12 30)',
-  HCM: 'oklch(0.78 0.12 320)',
-  PP: 'oklch(0.82 0.11 100)',
-  WM: 'oklch(0.8 0.1 210)',
-  PM: 'oklch(0.78 0.1 280)',
+  HCM: 'oklch(0.78 0.176 320)',
+  PP: 'oklch(0.82 0.164 100)',
+  WM: 'oklch(0.8 0.133 210)',
+  PM: 'oklch(0.78 0.109 280)',
 };
 export const TX_MOD_IDS = Object.keys(TX_MODS);
 export const TX_TYPES = ['dialog', 'report', 'param', 'variant', 'oo', 'area'] as const;
@@ -53,14 +53,14 @@ export const txModules = (used: Iterable<string>) => {
 };
 /** Colours of the other modules in SAP_MODULES (not built-in transaction modules). */
 const MOD_C: Record<string, string> = {
-  QM: 'oklch(0.8 0.11 350)',
-  EWM: 'oklch(0.8 0.1 232)',
-  PS: 'oklch(0.83 0.11 82)',
-  CS: 'oklch(0.82 0.1 128)',
-  SF: 'oklch(0.78 0.12 300)',
+  QM: 'oklch(0.8 0.131 350)',
+  EWM: 'oklch(0.8 0.118 232)',
+  PS: 'oklch(0.83 0.164 82)',
+  CS: 'oklch(0.82 0.19 128)',
+  SF: 'oklch(0.78 0.127 300)',
   ARIBA: 'oklch(0.8 0.12 12)',
-  BW: 'oklch(0.79 0.1 265)',
-  BTP: 'oklch(0.83 0.1 192)',
+  BW: 'oklch(0.79 0.101 265)',
+  BTP: 'oklch(0.83 0.137 192)',
 };
 /** Built-ins keep their colour; any other module gets a stable hue from its name. */
 export const modColor = (m: string) => {

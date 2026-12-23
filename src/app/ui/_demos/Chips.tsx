@@ -4,15 +4,19 @@ import { useState } from 'react';
 import { Badge, Chip, Pill, STATUS_TONES, Tag } from '@/components/ui';
 import { Page, Row, Section } from './Section';
 
-const ENV = { DEV: 'oklch(0.82 0.11 210)', QAS: 'oklch(0.85 0.12 75)', PRD: 'oklch(0.72 0.17 25)' } as const;
+const ENV = {
+  DEV: 'oklch(0.82 0.136 210)',
+  QAS: 'oklch(0.85 0.124 75)',
+  PRD: 'oklch(0.72 0.17 25)',
+} as const;
 
 export default function Chips() {
   const [f, setF] = useState('all');
   const chips = [
     ['all', 'Todos', 6],
-    ['open', 'Aberto', 3, 'oklch(0.75 0.12 245)'],
-    ['progress', 'Em Curso', 2, 'oklch(0.82 0.13 85)'],
-    ['done', 'Concluído', 1, 'oklch(0.78 0.14 150)'],
+    ['open', 'Aberto', 3, 'oklch(0.75 0.133 245)'],
+    ['progress', 'Em Curso', 2, 'oklch(0.82 0.162 85)'],
+    ['done', 'Concluído', 1, 'oklch(0.78 0.19 150)'],
   ] as const;
   return (
     <Page

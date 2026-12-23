@@ -514,7 +514,7 @@ export function FeedDialog({
         </div>
       )}
       {bad && (
-        <p className="kh-bg-hint" style={{ color: 'oklch(0.8 0.15 30)' }}>
+        <p className="kh-bg-hint" style={{ color: 'oklch(calc(0.8 * var(--lk)) 0.15 30)' }}>
           {t('bg_badModules')}
         </p>
       )}

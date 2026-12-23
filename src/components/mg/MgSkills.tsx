@@ -202,7 +202,7 @@ export function MgSkills({ mg }: { mg: Mg }) {
                   key={k}
                   role="cell"
                   style={css(
-                    `text-align:center;font-family:'Geist Mono',monospace;font-size:12px;font-weight:600;color:${n === 0 ? 'oklch(0.82 0.14 30)' : n === 1 ? 'oklch(0.86 0.12 75)' : 'rgb(var(--t) / calc(.85 * var(--t-k)))'};`,
+                    `text-align:center;font-family:'Geist Mono',monospace;font-size:12px;font-weight:600;color:${n === 0 ? 'oklch(calc(0.82 * var(--lk)) 0.14 30)' : n === 1 ? 'oklch(calc(0.86 * var(--lk)) 0.12 75)' : 'rgb(var(--t) / calc(.85 * var(--t-k)))'};`,
                   )}
                 >
                   {n}

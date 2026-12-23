@@ -50,27 +50,27 @@ export function Avatar({ name, square }: { name: string; square?: boolean }) {
 }
 
 export const CLIENT_ST: Record<string, [string, string]> = {
-  active: ['Ativo', 'oklch(0.75 0.13 150 / .45)'],
-  trial: ['Trial', 'oklch(0.75 0.12 245 / .5)'],
-  past_due: ['Em atraso', 'oklch(0.72 0.15 50 / .55)'],
+  active: ['Ativo', 'oklch(0.75 0.19 150 / .45)'],
+  trial: ['Trial', 'oklch(0.75 0.133 245 / .5)'],
+  past_due: ['Em atraso', 'oklch(0.72 0.183 50 / .55)'],
   canceled: ['Cancelado', 'rgb(var(--w) / .14)'],
-  suspended: ['Suspenso', 'oklch(0.66 0.17 25 / .5)'],
+  suspended: ['Suspenso', 'oklch(0.66 0.19 25 / .5)'],
 };
 export const USER_ST: Record<string, [string, string]> = {
-  active: ['Ativo', 'oklch(0.75 0.13 150 / .45)'],
-  invited: ['Convidado', 'oklch(0.75 0.12 245 / .5)'],
+  active: ['Ativo', 'oklch(0.75 0.19 150 / .45)'],
+  invited: ['Convidado', 'oklch(0.75 0.133 245 / .5)'],
   disabled: ['Desativado', 'rgb(var(--w) / .14)'],
-  paused: ['Pausado', 'oklch(0.72 0.15 50 / .55)'],
+  paused: ['Pausado', 'oklch(0.72 0.183 50 / .55)'],
 };
 export const CODE_ST: Record<string, [string, string]> = {
-  active: ['Ativo', 'oklch(0.75 0.13 150 / .45)'],
-  paused: ['Pausado', 'oklch(0.72 0.15 50 / .55)'],
+  active: ['Ativo', 'oklch(0.75 0.19 150 / .45)'],
+  paused: ['Pausado', 'oklch(0.72 0.183 50 / .55)'],
   expired: ['Expirado', 'rgb(var(--w) / .14)'],
-  revoked: ['Revogado', 'oklch(0.66 0.17 25 / .5)'],
+  revoked: ['Revogado', 'oklch(0.66 0.19 25 / .5)'],
 };
 export const CODE_TY: Record<string, [string, string]> = {
-  invite: ['Convite', 'oklch(0.75 0.12 245 / .5)'],
-  license: ['Licença', 'oklch(0.75 0.13 150 / .45)'],
+  invite: ['Convite', 'oklch(0.75 0.133 245 / .5)'],
+  license: ['Licença', 'oklch(0.75 0.19 150 / .45)'],
 };
 
 export function StatusChip({ map, value }: { map: Record<string, [string, string]>; value: string }) {

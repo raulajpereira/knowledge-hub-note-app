@@ -313,7 +313,7 @@
   flex: none;
 }
 .kh-nt-card__star {
-  color: oklch(calc(0.85 * var(--lk)) 0.13 85);
+  color: oklch(calc(0.85 * var(--lk)) 0.159 85);
 }
 /* found by meaning (semantic search), not by the typed words: a quiet pill */
 .kh-nt-card__sem {
@@ -752,7 +752,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: oklch(0.8 0.13 150);
+  accent-color: oklch(0.8 0.19 150);
   cursor: pointer;
 }
 .kh-ne ul[data-type='taskList'] > li > div {
@@ -783,7 +783,7 @@
   color: var(--ink);
 }
 .kh-ne-progress[data-full] .kh-ne-progress__pct {
-  color: oklch(calc(0.86 * var(--lk)) 0.13 150);
+  color: oklch(calc(0.86 * var(--lk)) 0.17 150);
 }
 .kh-ne-progress__bar {
   flex: 1;
@@ -795,7 +795,7 @@
 .kh-ne-progress__bar > div {
   height: 100%;
   border-radius: 999px;
-  background: oklch(0.8 0.14 150);
+  background: oklch(0.8 0.19 150);
   transition: width 0.25s;
 }
 .kh-ne-progress__n {
@@ -810,8 +810,8 @@
   margin: 0 0 12px;
   padding: 14px 16px 14px 46px;
   border-radius: 18px;
-  background: oklch(0.8 0.1 70 / 0.12);
-  border: 1px solid oklch(0.85 0.1 75 / 0.3);
+  background: oklch(0.8 0.156 70 / 0.12);
+  border: 1px solid oklch(0.85 0.124 75 / 0.3);
   font-size: 14.5px;
   line-height: 1.6;
   color: rgb(var(--t) / calc(0.9 * var(--t-k)));
@@ -893,13 +893,9 @@
   margin: 0 0 12px;
   padding: 8px;
   border-radius: 16px;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.2 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.1 * var(--sf-k)))
-  );
-  backdrop-filter: blur(var(--glass-blur-user, 30px));
-  border: 1px solid rgb(var(--w) / 0.24);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow: 0 12px 30px rgb(0 0 0 / calc(0.25 * var(--sh-k)));
 }
 .kh-ne-ask__row {
@@ -935,7 +931,7 @@
   cursor: pointer;
 }
 .kh-ne-ask__card input {
-  accent-color: oklch(0.8 0.13 150);
+  accent-color: oklch(0.8 0.19 150);
 }
 .kh-ne-ask__ok {
   height: 34px;
@@ -1038,7 +1034,7 @@
     rgb(var(--sf) / calc(0.14 * var(--sf-k))),
     rgb(var(--sf) / calc(0.05 * var(--sf-k)))
   );
-  backdrop-filter: blur(var(--glass-blur-user, 30px)) saturate(150%);
+  backdrop-filter: blur(var(--glass-blur-user, 30px)) saturate(118%);
   border: 1px solid rgb(var(--w) / 0.18);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
@@ -1227,9 +1223,9 @@
   height: 42px;
   flex: none;
   border-radius: 50%;
-  border: 1px solid oklch(0.8 0.13 150 / 0.5);
-  background: oklch(0.8 0.13 150 / 0.14);
-  color: oklch(calc(0.86 * var(--lk)) 0.13 150);
+  border: 1px solid oklch(0.8 0.19 150 / 0.5);
+  background: oklch(0.8 0.19 150 / 0.14);
+  color: oklch(calc(0.86 * var(--lk)) 0.17 150);
   cursor: pointer;
   padding: 0;
   display: flex;
@@ -1237,7 +1233,7 @@
   justify-content: center;
 }
 .kh-nt-newshared:hover {
-  background: oklch(0.8 0.13 150 / 0.26);
+  background: oklch(0.8 0.19 150 / 0.26);
 }
 .kh-nt-ro {
   height: 30px;
@@ -1328,9 +1324,9 @@
   width: min(320px, 90%);
   padding: 12px;
   border-radius: 28px;
-  background: linear-gradient(180deg, rgba(60, 46, 38, 0.72), rgba(40, 30, 25, 0.72));
-  backdrop-filter: blur(var(--glass-blur-user, 30px)) saturate(150%);
-  border: 1px solid rgb(var(--w) / 0.18);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow: 0 30px 80px rgb(0 0 0 / calc(0.4 * var(--sh-k)));
 }
 .kh-nt-insp__close {
@@ -1401,7 +1397,7 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: oklch(0.75 0.11 245 / 0.3);
+  background: oklch(0.75 0.133 245 / 0.3);
   color: inherit;
 }
 .kh-hist__pane {
@@ -1755,7 +1751,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: oklch(0.8 0.14 152);
+  background: oklch(0.8 0.19 152);
   transition: width 0.2s;
 }
 

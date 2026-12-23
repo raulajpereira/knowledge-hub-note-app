@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(var(--d) / calc(0.18 * var(--d-k)));
+  background: var(--dim-bg);
   backdrop-filter: blur(var(--glass-blur-user, 8px));
   color: var(--ink);
 }
@@ -21,13 +21,9 @@
   flex-direction: column;
   border-radius: 32px;
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    rgb(var(--sf) / calc(0.2 * var(--sf-k))),
-    rgb(var(--sf) / calc(0.08 * var(--sf-k)))
-  );
-  backdrop-filter: blur(var(--glass-blur-user, 40px)) saturate(170%);
-  border: 1px solid rgb(var(--w) / 0.26);
+  background: var(--pop-bg);
+  backdrop-filter: var(--pop-filter);
+  border: 1px solid var(--pop-border);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     0 40px 90px rgb(0 0 0 / calc(0.35 * var(--sh-k)));
@@ -120,7 +116,7 @@
   align-items: center;
   font-size: 10.5px;
   font-weight: 800;
-  background: oklch(0.78 0.14 150);
+  background: oklch(0.78 0.19 150);
   color: #0f2416;
 }
 .kh-pr-x {
@@ -157,8 +153,8 @@
   gap: 12px;
   padding: 14px 18px;
   border-radius: 18px;
-  background: oklch(0.75 0.13 150 / 0.2);
-  border: 1px solid oklch(0.82 0.13 150 / 0.45);
+  background: oklch(0.75 0.19 150 / 0.2);
+  border: 1px solid oklch(0.82 0.19 150 / 0.45);
   font-size: 14px;
 }
 .kh-pr-msg button {
@@ -535,10 +531,10 @@
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  color: oklch(calc(0.86 * var(--lk)) 0.13 150);
+  color: oklch(calc(0.86 * var(--lk)) 0.17 150);
 }
 .kh-pr-cmp__cell[data-v='some'] {
-  color: oklch(calc(0.86 * var(--lk)) 0.12 85);
+  color: oklch(calc(0.86 * var(--lk)) 0.148 85);
 }
 .kh-pr-cmp__cell[data-v='none'] {
   color: rgb(var(--t) / calc(0.35 * var(--t-k)));

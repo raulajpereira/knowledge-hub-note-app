@@ -56,6 +56,9 @@ export const duration = (ms: number) => {
 /** A small stroke icon (24-unit grid), like the rest of the app's inline icons. */
 export const ICON = {
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle>',
+  cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path>',
+  play: '<path d="M8 5l11 7-11 7z" fill="currentColor"></path>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"></rect>',
   chevron: '<path d="M6 9l6 6 6-6"></path>',
   left: '<path d="M15 6l-6 6 6 6"></path>',
   right: '<path d="M9 6l6 6-6 6"></path>',

@@ -20,3 +20,4 @@ export { onActivateKey } from './a11y';
 export { Sheet } from './Sheet';
 export { useViewport, PHONE_MQ, COMPACT_MQ, type Viewport } from './useViewport';
 export { SvgIcon } from './SvgIcon';
+export { tintOf } from './tint';

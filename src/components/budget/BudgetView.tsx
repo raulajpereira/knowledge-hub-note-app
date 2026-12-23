@@ -221,15 +221,15 @@ export function BudgetView() {
         {tab === 'list' ? (
           <>
             <div className="kh-ot-stats">
-              {stat('oklch(0.72 0.15 150)', t('bg_count'), list?.length ?? '…')}
-              {stat('oklch(0.7 0.12 250)', t('bg_month'), thisMonth.length)}
+              {stat('oklch(0.72 0.19 150)', t('bg_count'), list?.length ?? '…')}
+              {stat('oklch(0.7 0.157 250)', t('bg_month'), thisMonth.length)}
               {stat(
-                'oklch(0.75 0.13 80)',
+                'oklch(0.75 0.149 80)',
                 t('bg_monthDays'),
                 `${thisMonth.reduce((s, b) => s + totalDays(b.lines), 0)} d`,
               )}
               {stat(
-                'oklch(0.7 0.14 300)',
+                'oklch(0.7 0.179 300)',
                 t('bg_monthCost'),
                 eur(thisMonth.reduce((s, b) => s + totalCost(b.lines), 0)),
               )}
@@ -713,10 +713,10 @@ function BudgetDetail({
         </div>
         <div className="kh-ot-stats">
           {[
-            ['oklch(0.72 0.15 150)', t('bg_lines'), lines.length],
-            ['oklch(0.7 0.12 250)', t('bg_days'), `${totalDays(lines)} d`],
-            ['oklch(0.75 0.13 80)', t('bg_modules'), b.modules.length],
-            ['oklch(0.7 0.14 300)', t('bg_cost'), eur(totalCost(lines))],
+            ['oklch(0.72 0.19 150)', t('bg_lines'), lines.length],
+            ['oklch(0.7 0.157 250)', t('bg_days'), `${totalDays(lines)} d`],
+            ['oklch(0.75 0.149 80)', t('bg_modules'), b.modules.length],
+            ['oklch(0.7 0.179 300)', t('bg_cost'), eur(totalCost(lines))],
           ].map(([c, l, v]) => (
             <button key={String(l)} type="button" style={{ background: 'rgb(var(--w) / .05)' }} tabIndex={-1}>
               <span>

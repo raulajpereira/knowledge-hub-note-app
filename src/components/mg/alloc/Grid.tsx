@@ -182,7 +182,7 @@ export function Grid({
     if (groupBy === 'module') {
       const gm = new Map<string, MgPerson[]>();
       for (const p of people) gm.set(groupOfArea(p.area), [...(gm.get(groupOfArea(p.area)) ?? []), p]);
-      for (const [g, ps] of gm) grp(`g|${g}`, g, 'oklch(0.8 0.1 200)', ps);
+      for (const [g, ps] of gm) grp(`g|${g}`, g, 'oklch(0.8 0.131 200)', ps);
     } else if (groupBy === 'none') people.forEach(person);
     else {
       // by team (also when the timeline groups by project / client)
@@ -780,7 +780,7 @@ export function Grid({
                     fontSize: 10,
                     fontWeight: 500,
                     color:
-                      d < 0 ? 'oklch(calc(.84 * var(--lk)) .13 30)' : 'oklch(calc(.86 * var(--lk)) .12 150)',
+                      d < 0 ? 'oklch(calc(.84 * var(--lk)) .13 30)' : 'oklch(calc(.86 * var(--lk)) .17 150)',
                   }}
                 >
                   {d < 0 ? tr('falta') : tr('livre')} {fmtNum(Math.abs(d), lang, 1)}

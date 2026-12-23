@@ -350,7 +350,7 @@ export function AccountModal({ open, onClose }: { open: boolean; onClose: () => 
                 className="kh-btn-solid"
                 onClick={saveName}
                 disabled={!nameOk && (!name.trim() || name.trim() === savedName)}
-                style={nameOk ? { background: 'oklch(0.8 0.12 155)', color: '#1e2a22' } : undefined}
+                style={nameOk ? { background: 'oklch(0.8 0.19 155)', color: '#1e2a22' } : undefined}
               >
                 {nameOk ? `✓ ${t('acc_saved')}` : t('acc_save')}
               </button>
@@ -456,7 +456,7 @@ export function AccountModal({ open, onClose }: { open: boolean; onClose: () => 
                       alignItems: 'center',
                       justifyContent: 'center',
                       marginTop: 1,
-                      background: ok ? 'oklch(0.8 0.14 150)' : 'rgb(var(--w) / .12)',
+                      background: ok ? 'oklch(0.8 0.19 150)' : 'rgb(var(--w) / .12)',
                       color: ok ? '#0f2418' : 'rgb(var(--t) / calc(.6 * var(--t-k)))',
                     }}
                   >
@@ -664,7 +664,7 @@ export function AccountModal({ open, onClose }: { open: boolean; onClose: () => 
                 role="status"
                 style={{
                   fontSize: 12.5,
-                  color: pwMsg?.ok ? 'oklch(calc(.88 * var(--lk)) .1 155)' : 'var(--kh-error-text)',
+                  color: pwMsg?.ok ? 'oklch(calc(.88 * var(--lk)) .17 155)' : 'var(--kh-error-text)',
                 }}
               >
                 {pwMsg?.text ?? t('acc_pwMismatch')}
@@ -786,7 +786,7 @@ export function AccountModal({ open, onClose }: { open: boolean; onClose: () => 
                 alignItems: 'center',
                 gap: 8,
                 fontSize: 13,
-                color: 'oklch(calc(.88 * var(--lk)) .1 155)',
+                color: 'oklch(calc(.88 * var(--lk)) .17 155)',
               }}
             >
               <Icon name="check" size={14} sw={2.4} />
@@ -876,7 +876,7 @@ export function AccountModal({ open, onClose }: { open: boolean; onClose: () => 
                           alignItems: 'center',
                           fontSize: 10.5,
                           fontWeight: 700,
-                          background: 'oklch(0.8 0.12 155 / .25)',
+                          background: 'oklch(0.8 0.19 155 / .25)',
                           color: 'oklch(calc(.92 * var(--lk)) .08 155)',
                         }}
                       >

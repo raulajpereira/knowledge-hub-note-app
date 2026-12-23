@@ -1,5 +1,5 @@
 import { BG_DEFAULTS, DEFAULT_ACCENT, type Prefs } from '@/lib/prefs';
-import type { AmbientName } from '@/components/ui';
+import { AMBIENTS, type AmbientName } from '@/components/ui';
 import { fontCss, type FontName } from './fonts';
 
 // Effective look from (already plan-filtered) prefs — prototype `_theme`.
@@ -28,11 +28,13 @@ export function appearanceOf(p: Prefs): Appearance {
  * (enums, bounded numbers, #rrggbb), so nothing user-typed reaches the CSS.
  */
 export function appearanceCss(a: Appearance): string {
+  const pop = a.bg.mode === 'photo' ? '36 33 34' : AMBIENTS[a.bg.mode].pop;
   const root = [`--accent:${a.accent}`, `--ui-scale:${a.uiScale}`];
   if (a.glassBlur !== null) root.push(`--glass-blur-user:${a.glassBlur}px`);
   const body = [`font-family:${fontCss(a.font)}`];
   if (a.uiScale !== 1) body.push(`zoom:${a.uiScale}`);
   // Prototype: font-size-adjust 0.52 × scale scales every text size at once.
   if (a.fontScale !== 1) body.push(`font-size-adjust:${Math.round(0.52 * a.fontScale * 1000) / 1000}`);
-  return `:root{${root.join(';')}}body{${body.join(';')}}`;
+  // the light theme keeps its own pale popups
+  return `:root{${root.join(';')}}:root:not([data-theme='light']){--pop:${pop}}body{${body.join(';')}}`;
 }

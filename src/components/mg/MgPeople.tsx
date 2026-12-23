@@ -287,7 +287,9 @@ export function MgPeople({ mg }: { mg: Mg }) {
                   {t.tn && (
                     <>
                       {' · '}
-                      <span style={css(`color:${t.tc};font-weight:600;`)}>{tr(t.tn)}</span>
+                      <span style={css(`color:oklch(from ${t.tc} calc(l * var(--lk)) c h);font-weight:600;`)}>
+                        {tr(t.tn)}
+                      </span>
                     </>
                   )}
                   {' · '}
@@ -351,7 +353,9 @@ export function MgPeople({ mg }: { mg: Mg }) {
               {t.tn && (
                 <>
                   {' · '}
-                  <span style={css(`color:${t.tc};font-weight:600;`)}>{tr(t.tn)}</span>
+                  <span style={css(`color:oklch(from ${t.tc} calc(l * var(--lk)) c h);font-weight:600;`)}>
+                    {tr(t.tn)}
+                  </span>
                 </>
               )}
               {` · ${LV[sel.level]}`}
@@ -766,7 +770,7 @@ function PersonAbsences({ mg, pid }: { mg: Mg; pid: string }) {
 
 const ST_C: Record<string, string> = {
   Inativo: 'rgb(var(--w) / .16)',
-  Suspenso: 'oklch(0.7 0.15 50 / .35)',
+  Suspenso: 'oklch(0.7 0.178 50 / .35)',
 };
 /** "Inativo" / "Suspenso" next to a person (Ativo shows nothing). */
 export function StatusBadge({ status, tr }: { status: string; tr: (s: string) => string }) {
@@ -783,10 +787,10 @@ export function StatusBadge({ status, tr }: { status: string; tr: (s: string) =>
 
 const EXP_C = [
   'oklch(0.78 0.12 250)',
-  'oklch(0.8 0.13 150)',
-  'oklch(0.83 0.12 75)',
-  'oklch(0.76 0.13 320)',
-  'oklch(0.8 0.1 200)',
+  'oklch(0.8 0.19 150)',
+  'oklch(0.83 0.142 75)',
+  'oklch(0.76 0.19 320)',
+  'oklch(0.8 0.131 200)',
   'oklch(0.78 0.14 30)',
 ];
 const fmtY = (n: number) => String(Math.round(n * 10) / 10);

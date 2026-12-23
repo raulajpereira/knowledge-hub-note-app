@@ -513,7 +513,7 @@ export function PricingModal({ onClose }: { onClose: () => void }) {
                         display: 'flex',
                         gap: 12,
                         fontSize: 12.5,
-                        color: 'oklch(calc(.86 * var(--lk)) .13 150)',
+                        color: 'oklch(calc(.86 * var(--lk)) .17 150)',
                       }}
                     >
                       <span style={{ flex: 1 }}>{t('pr_annualSave')}</span>

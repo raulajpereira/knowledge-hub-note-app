@@ -440,7 +440,7 @@ export function ArtifactsView() {
                 type="button"
                 title={t('sh_fpTitle')}
                 aria-label={`${t('sh_fpTitle')} ${f.name}`}
-                style={marked || shf ? { color: 'oklch(calc(.86 * var(--lk)) .13 150)' } : undefined}
+                style={marked || shf ? { color: 'oklch(calc(.86 * var(--lk)) .17 150)' } : undefined}
                 onClick={(e) => {
                   e.stopPropagation();
                   setFs(shf ? { sharedId: shf.id } : { folderId: f.id, title: f.name });

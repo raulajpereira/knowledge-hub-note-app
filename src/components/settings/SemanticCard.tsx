@@ -64,9 +64,9 @@ export function SemanticCard() {
   const state = st ? t(`sem_${st.service}`) : '…';
   const dot =
     st?.service === 'up' || st?.service === 'loading'
-      ? 'oklch(0.78 0.15 150)'
+      ? 'oklch(0.78 0.19 150)'
       : st?.service === 'down'
-        ? 'oklch(0.8 0.15 75)'
+        ? 'oklch(0.8 0.162 75)'
         : 'rgb(var(--t) / calc(.4 * var(--t-k)))';
 
   return (

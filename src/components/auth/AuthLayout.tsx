@@ -78,9 +78,9 @@ export function AuthHeading({
 export function AuthBadge({ tone, children }: { tone: 'neutral' | 'ok' | 'bad'; children: React.ReactNode }) {
   const bg =
     tone === 'ok'
-      ? 'oklch(0.72 0.14 150 / .7)'
+      ? 'oklch(0.72 0.19 150 / .7)'
       : tone === 'bad'
-        ? 'oklch(0.7 0.15 40 / .65)'
+        ? 'oklch(0.7 0.189 40 / .65)'
         : 'rgb(var(--w) / .12)';
   return (
     <span className="kh-auth__badge" style={{ background: bg }} aria-hidden="true">
