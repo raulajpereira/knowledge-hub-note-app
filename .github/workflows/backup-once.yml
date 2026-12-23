@@ -1,0 +1,59 @@
+name: v2 — Backup (uma vez, antes do redesign)
+
+# Cópia de segurança pedida pelo dono antes do redesign: base de dados e
+# ficheiros, guardados só na VPS. Não faz deploy, não reinicia serviços e não
+# apaga nada. Só corre com um push a este ramo.
+on:
+  push:
+    branches: ['backup/job-*']
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: appleboy/ssh-action@v1.0.3
+        env:
+          KH_APP_DIR: ${{ secrets.VPS_APP_DIR_V2 }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: KH_APP_DIR
+          command_timeout: 25m
+          script: |
+            set -eu
+            umask 077
+            cd "$KH_APP_DIR"
+            ROOT="${KH_BACKUP_STAGING:-/var/backups/knowledgehub}"
+            DEST="$ROOT/pre-redesign-$(date -u +%Y%m%dT%H%M%SZ)"
+            mkdir -p "$DEST/files"
+            git rev-parse HEAD > "$DEST/commit.txt"
+            echo "==> commit em produção: $(cat "$DEST/commit.txt")"
+            mcrun() { docker compose run --rm --no-deps -T -v "$DEST/files:/mirror" --entrypoint sh minio-init -c 'mc alias set kh http://minio:9000 "$S3_ACCESS_KEY" "$S3_SECRET_KEY" >/dev/null && '"$1"; }
+
+            echo "==> espaço em disco"
+            USED_KB=$(mcrun 'mc du --json "kh/$S3_BUCKET"' 2>/dev/null | grep -o '"size":[0-9]*' | tail -1 | cut -d: -f2 | awk '{print int($1/1024)}')
+            FREE_KB=$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')
+            echo "    ficheiros: $((USED_KB / 1024)) MB, livre: $((FREE_KB / 1024)) MB"
+            [ "$FREE_KB" -gt $((USED_KB + 2097152)) ] || { echo "espaço insuficiente: nada foi copiado" >&2; exit 1; }
+
+            echo "==> base de dados"
+            docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc --no-owner' > "$DEST/knowledgehub.dump"
+            # lê a cópia inteira de volta (dados incluídos), sem a repor em lado nenhum
+            TABLES=$(docker compose exec -T postgres pg_restore -f - < "$DEST/knowledgehub.dump" | grep -c '^COPY ')
+            echo "    $(stat -c %s "$DEST/knowledgehub.dump") bytes, $TABLES tabelas com dados lidas de volta"
+            [ "$TABLES" -gt 50 ]
+
+            echo "==> ficheiros"
+            mcrun 'mc mirror --quiet "kh/$S3_BUCKET" /mirror' >/dev/null 2>&1
+            SRC=$(mcrun 'mc ls --recursive "kh/$S3_BUCKET"' 2>/dev/null | wc -l)
+            GOT=$(find "$DEST/files" -type f | wc -l)
+            echo "    na app: $SRC, na cópia: $GOT"
+            [ "$GOT" -ge "$SRC" ]
+
+            ( cd "$DEST" && find . -type f ! -name SHA256SUMS -print0 | xargs -0 sha256sum > SHA256SUMS && sha256sum --quiet -c SHA256SUMS )
+            echo "==> COPIA OK: $DEST ($(du -sh "$DEST" | cut -f1))"
+            docker compose ps web --format 'web: {{.Status}}'
