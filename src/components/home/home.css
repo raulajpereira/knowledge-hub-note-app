@@ -105,11 +105,20 @@
 }
 @keyframes kh-wx-drift {
   from {
-    transform: translate3d(calc(-100cqw - 100%), 0, 0);
+    transform: translate3d(-4%, 0, 0);
   }
   to {
-    transform: translate3d(calc(100cqw + 100%), 0, 0);
+    transform: translate3d(4%, 0, 0);
   }
+}
+.kh-wxfx__cloud {
+  background-position: 50% 40%;
+  background-size: cover;
+  animation: kh-wx-drift 80s ease-in-out infinite alternate;
+}
+/* under the full forecast's text: only a hint of them */
+.kh-wxd .kh-wxfx__cloud {
+  opacity: 0.38;
 }
 /* a rare, soft double flash */
 @keyframes kh-wx-flash {
@@ -1850,7 +1859,9 @@ button.kh-wx__chip {
   transition: border-color 0.15s;
 }
 .kh-wxb .kh-wx__veil {
-  background: linear-gradient(90deg, rgb(10 16 28 / 0.34), transparent 60%), rgb(10 16 28 / 0.1);
+  background:
+    linear-gradient(90deg, rgb(10 16 28 / 0.56), rgb(10 16 28 / 0.4) 32%, transparent 64%),
+    rgb(10 16 28 / 0.1);
 }
 .kh-wx__live {
   position: absolute;
@@ -1929,25 +1940,39 @@ button.kh-wx__chip {
 .kh-wxb .kh-wx__temp {
   font-size: 52px;
 }
+/* readable over a white cloud too */
+.kh-wxb :is(.kh-wx__place, .kh-wxb__chips .kh-wx__chip:not([data-sumlevel])) {
+  background: rgb(10 16 28 / 0.42);
+}
+.kh-wxb .kh-wx__place:hover {
+  background: rgb(10 16 28 / 0.6);
+}
+.kh-wxb :is(.kh-wx__temp, .kh-wx__cond, .kh-wxb__clock) {
+  text-shadow: 0 1px 14px rgb(10 16 28 / 0.45);
+}
 .kh-wxb__chips {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.kh-wxb__chips .kh-wx__chip[data-always][data-sumlevel] {
+  background-color: rgb(10 16 28 / 0.3);
+  background-image: linear-gradient(var(--lvl-bg), var(--lvl-bg));
 }
 .kh-wxb__chips .kh-wx__chip b {
   font-family: var(--font-mono);
   margin-right: 4px;
 }
 .kh-wx__chip[data-always][data-sumlevel='yellow'] {
-  background: oklch(0.82 0.162 95 / 0.32);
+  --lvl-bg: oklch(0.82 0.162 95 / 0.32);
   border-color: oklch(0.82 0.162 95 / 0.6);
 }
 .kh-wx__chip[data-always][data-sumlevel='orange'] {
-  background: oklch(0.72 0.171 55 / 0.36);
+  --lvl-bg: oklch(0.72 0.171 55 / 0.36);
   border-color: oklch(0.72 0.171 55 / 0.65);
 }
 .kh-wx__chip[data-always][data-sumlevel='red'] {
-  background: oklch(0.6 0.21 27 / 0.4);
+  --lvl-bg: oklch(0.6 0.21 27 / 0.4);
   border-color: oklch(0.6 0.21 27 / 0.7);
 }
 .kh-wxb__side {

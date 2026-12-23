@@ -12,7 +12,7 @@ export type SkyState = [hour: number, cloud: number, rain: number, storm: number
 const COVER: Record<Cond, [number, number, number]> = {
   clear: [0.08, 0, 0],
   fair: [0.26, 0, 0],
-  partly: [0.46, 0, 0],
+  partly: [0.42, 0, 0],
   cloudy: [0.82, 0, 0],
   fog: [0.86, 0.12, 0],
   lightrain: [0.88, 0.32, 0],
@@ -47,11 +47,25 @@ export function skyAt(wx: Wx, hours: WxHour[], pos: number, nowMs: number): SkyS
 }
 
 const FRAG = `precision highp float;
-uniform vec2 R; uniform float T,H,C,W,S,G;
+#define STEPS 46.
+uniform vec2 R; uniform float T,H,C,W,S,G; uniform sampler2D N;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.7;a*=.5;}return v;}
-float den(vec2 q){float w=fbm(q*.9+vec2(T*.006,0.));float f=fbm(q+w*.9+vec2(T*.012,T*.004));float lo=mix(.66,.36,C);return smoothstep(lo,lo+mix(.2,.4,C),f);}
+// clouds: a layer of real volume (flat base, billowing tops), walked through by each ray.
+// 3D noise from one texture: g holds the same values shifted, so one read gives two heights
+float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 v=(i.xy+vec2(37.,17.)*i.z)+f.xy;vec2 g=texture2D(N,(v+.5)/256.).yx;return mix(g.x,g.y,f.z);}
+const float LO=1.;
+float cld(vec3 p,float fine){
+ float th=mix(.62,.95,C);float h=(p.y-LO)/th;if(h<0.||h>1.)return 0.;
+ vec3 q=p*vec3(1.05,1.25,1.05)+vec3(T*.011*(1.+W),0.,T*.005);
+ float big=n3(q*.62+vec3(3.1,0.,7.7));
+ float cover=mix(.13,1.07,pow(C,.85));float k=big*.42-(1.02-cover*.62)-h*h*mix(.34,.1,C);
+ if(k+.76<0.)return 0.;                          // nothing here: skip the detail
+ float f=.5*n3(q*1.55);f+=.25*n3(q*3.2+1.7);f+=.125*n3(q*6.5+4.1);
+ if(fine>.5){f+=.08*n3(q*13.1-vec3(0.,T*.03,0.));f+=.05*n3(q*27.+2.3);f-=.017;}else f+=.048;
+ return clamp((f*.78+k)*mix(8.5,4.2,C),0.,1.)*smoothstep(0.,.07,h)*smoothstep(1.,.8,h);
+}
 void main(){
  vec2 uv=gl_FragCoord.xy/R;float as=R.x/R.y;vec2 p=vec2(uv.x*as,uv.y);
  float d=(H-7.85)/9.45;float el=sin(3.14159*clamp(d,-.35,1.35));float day=smoothstep(-.22,.3,el);float dusk=exp(-el*el*9.)*(1.-C*.55);
@@ -69,12 +83,40 @@ void main(){
  float di=smoothstep(.062,.05,sd)*up*(1.-cv);sky=mix(sky,mix(sc,vec3(1.),.6)*2.6,di);sky+=sc*up*(1.-cv)*(.9*exp(-sd*13.)+.05/(sd*9.+.25)*.6);
  vec2 mp=vec2(mix(.57,.86,nw)*as,mix(.8,.9,nw));float md=distance(p,mp);float nv=smoothstep(.55,.95,nt)*(1.-cv);float mo=smoothstep(.062,.058,md);float sh=smoothstep(.02,-.05,distance(p,mp+vec2(-.03,.012))-.052);
  vec3 mc=vec3(.95,.93,.86)*(.72+.35*fbm(p*22.));sky+=nv*vec3(.5,.56,.7)*(.4*exp(-md*4.5)+.3*exp(-md*14.));sky=mix(sky,mix(mc*1.3,sky,sh*.94),mo*nv);
- vec2 q=vec2((uv.x-.5)*as,1.25)/(uv.y*.62+.5);q=q*1.35+vec2(0.,.55)+vec2(T*.018*(1.+W),0.);
- float c1=max(den(q),cv*(.62+.38*den(q*1.7+4.)));vec2 ld=normalize(sun-p+.001)*.16;float c2=den(q-vec2(-ld.x,ld.y));float lit=exp(-c2*mix(1.25,2.3,C));
- vec3 hi=mix(vec3(.2,.23,.33),mix(vec3(.98,.97,.95),vec3(1.,.66,.42),dusk),day);vec3 lo=mix(vec3(.035,.042,.075),mix(vec3(.38,.45,.56),vec3(.36,.24,.34),dusk),day);
- vec3 cc=mix(lo,hi,lit)*mix(1.,.5,max(S,W*.55));cc+=sc*up*(1.-cv)*exp(-sd*4.)*(1.05-c1)*.9;cc*=.86+.28*fbm(q*2.6+T*.02);
+ vec3 rd=normalize(vec3((uv.x-.5)*as*1.05,uv.y*.7+.1,1.15));
+ float th=mix(.62,.95,C);vec3 L=normalize(vec3((sun.x-.5*as)*.8-.5,.32+max(el,0.)*.85,-.35));
+ vec3 sunC=mix(vec3(.24,.28,.4),mix(vec3(1.,.97,.9)*1.32,vec3(1.5,.74,.36),clamp(dusk*1.2,0.,1.)),day)*mix(1.,.42,max(cs*.7,max(S,W*.6)));
+ vec3 ambT=mix(vec3(.05,.065,.12),mix(vec3(.6,.7,.86),vec3(.42,.36,.52),dusk),day)*mix(1.,.86,cs)*mix(1.,.6,max(S,W*.4));
+ vec3 ambB=mix(vec3(.022,.028,.055),mix(vec3(.34,.41,.53),vec3(.25,.19,.31),dusk),day)*mix(1.,.55,max(S,W*.45));
+ float t0=LO/rd.y,t1=min((LO+th)/rd.y,t0+3.6);float dt=(t1-t0)/STEPS;
+ float t=t0+dt*h1(gl_FragCoord.xy*.731);
+ float tr=1.;vec3 acc=vec3(0.);float far=0.;
+ float silver=exp(-sd*3.2)*up;
+ for(int i=0;i<int(STEPS);i++){
+  if(tr<.03)break;vec3 w=rd*t;
+  float d=cld(w,step(t,6.));
+  if(d>.012){
+   float s1=cld(w+L*.09,0.),s2=cld(w+L*.24,0.);
+   float sh=exp(-(s1*1.5+s2*2.1));float hh=(w.y-LO)/th;
+   float pw=1.-exp(-d*3.2);                       // darker creases, like powder
+   vec3 c=mix(ambB,ambT,smoothstep(0.,.8,hh))*(.62+.38*(1.-d*.5))+sunC*sh*mix(.55,1.,pw)*(.78+.5*silver);
+   c+=sc*silver*exp(-d*4.)*.55*(1.-cs);
+   float a=1.-exp(-d*dt*mix(15.,9.,C));
+   acc+=c*a*tr;tr*=1.-a;far+=a*t;
+  }
+  t+=dt;
+ }
+ float op=1.-tr;float ow=.0001+cv*.12;vec3 cc=(acc+mix(ambT,sunC,.4)*ow)/(op+ow);
+ // an overcast sky still has relief: rolls of lighter and darker cloud
+ vec2 uq=rd.xz/rd.y*vec2(.55,.8)+vec2(T*.006*(1.+W),0.);float ro=fbm(uq+fbm(uq*.7+3.)*1.3);
+ cc*=mix(1.,mix(.86,.62,max(W,S))+.95*smoothstep(.28,.76,ro),smoothstep(.55,.9,C)*(1.-.25*S));op=max(op,cv*.96);
+ // far clouds fade into the haze of the horizon
+ float hz=smoothstep(3.2,9.5,t0);cc=mix(cc,mix(hor,sky,.5)*mix(1.,.8,S),hz*.75);op*=1.-smoothstep(7.,11.,t0)*(1.-cv);
+ // thin high veils on clearer days
+ vec2 hq=rd.xz/rd.y;float ci=fbm(vec2(hq.x*.55+hq.y*.25+T*.002,hq.y*1.9-hq.x*.3))*fbm(hq*.8+9.);
+ sky=mix(sky,mix(ambT,sunC,.6),smoothstep(.16,.62,ci)*.4*(1.-cv)*mix(.5,1.,day));
  float fl=S*step(.985,h1(vec2(floor(T*7.),2.)))*(.5+.5*h1(vec2(floor(T*20.),5.)));cc+=fl*vec3(.65,.72,1.)*exp(-abs(p.x-as*h1(vec2(floor(T*7.),9.)))*1.3);
- vec3 col=mix(sky,cc,c1*.94);
+ vec3 col=mix(sky,cc,op);
  col=mix(col,mix(vec3(.06,.07,.1),vec3(.5,.55,.6),day)*mix(1.,.6,W),exp(-uv.y*5.)*(.25+.5*W));
  float ra=0.;for(int i=0;i<4;i++){float k=float(i);float z=1.+k*.75;vec2 u=p*vec2(24.,2.3)*z;u.x+=u.y*.42/z*3.;u.y+=T*(7.5+k*1.6);u.y+=h1(vec2(floor(u.x),k))*9.;vec2 c=floor(u),f=fract(u);float n=h1(c+k*31.);ra+=step(1.-W*.38,n)*smoothstep(.055+.02*k,0.,abs(f.x-.5))*smoothstep(0.,.35,f.y)*smoothstep(1.,.72,f.y)*(.34-k*.06);}
  col+=ra*mix(vec3(.4,.45,.58),vec3(.78,.86,.95),day)*G;
@@ -123,6 +165,28 @@ export function startSky(
   const loc = gl.getAttribLocation(pr, 'a');
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  // tileable noise, always the same: g = r of the cell (37, 17) further on
+  const side = 256;
+  const r = new Uint8Array(side * side);
+  let seed = 7;
+  for (let i = 0; i < r.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    r[i] = seed >>> 24;
+  }
+  const px = new Uint8Array(side * side * 4);
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      const i = (y * side + x) * 4;
+      px[i] = r[((y + 17) % side) * side + ((x + 37) % side)]!;
+      px[i + 1] = r[y * side + x]!;
+      px[i + 3] = 255;
+    }
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, side, side, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
   const u = Object.fromEntries([...'RTHCWSG'].map((k) => [k, gl.getUniformLocation(pr, k)]));
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,7 +195,7 @@ export function startSky(
   let raf = 0;
   let last = 0;
   let still = '';
-  let scale = 0.7;
+  let scale = 0.62;
   let prev = 0;
   let slow = 0;
   let frames = 0;

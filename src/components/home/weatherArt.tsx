@@ -143,9 +143,9 @@ export function WxIcon({ cond, day = true, size = 44 }: { cond: Cond; day?: bool
 }
 
 const WX_BG: Record<string, string> = {
-  clear: 'linear-gradient(135deg,oklch(0.72 0.12 230) 0%,oklch(0.78 0.11 200) 55%,oklch(0.86 0.1 80) 100%)',
+  clear: 'linear-gradient(180deg,#24508f 0%,#4f82b8 60%,#7ea6c9 100%)',
   clearN: 'linear-gradient(135deg,oklch(0.28 0.07 270),oklch(0.36 0.08 250) 60%,oklch(0.42 0.06 290))',
-  partly: 'linear-gradient(135deg,oklch(0.66 0.09 235),oklch(0.74 0.06 220) 60%,oklch(0.8 0.07 80))',
+  partly: 'linear-gradient(180deg,#27518d 0%,#5284b6 60%,#83a8c8 100%)',
   partlyN: 'linear-gradient(135deg,oklch(0.3 0.05 260),oklch(0.4 0.05 250))',
   cloudy: 'linear-gradient(135deg,oklch(0.55 0.03 250),oklch(0.66 0.02 240))',
   fog: 'linear-gradient(135deg,oklch(0.62 0.02 240),oklch(0.74 0.01 80))',
@@ -177,20 +177,20 @@ const RAIN: Partial<Record<Cond, { n: number; dur: [number, number]; len: [numbe
   sleet: { n: 30, dur: [0.8, 1.2], len: [10, 16], op: 0.6 },
 };
 const SNOW: Partial<Record<Cond, number>> = { snow: 46, sleet: 18 };
-const CLOUDS: Partial<Record<Cond, number>> = {
-  fair: 1,
-  partly: 3,
-  cloudy: 5,
-  fog: 3,
-  lightrain: 4,
-  showers: 3,
-  rain: 5,
-  heavyrain: 5,
-  sleet: 4,
-  snow: 4,
-  storm: 5,
+const CLOUDS: Partial<Record<Cond, [picture: 'cumulus' | 'overcast', light: number]>> = {
+  fair: ['cumulus', 1],
+  partly: ['cumulus', 0.94],
+  showers: ['cumulus', 0.82],
+  cloudy: ['overcast', 1],
+  fog: ['overcast', 1.1],
+  lightrain: ['overcast', 0.9],
+  rain: ['overcast', 0.74],
+  heavyrain: ['overcast', 0.6],
+  sleet: ['overcast', 0.85],
+  snow: ['overcast', 1.05],
+  storm: ['overcast', 0.5],
 };
-const DARK_CLOUDS = new Set<Cond>(['rain', 'heavyrain', 'storm', 'sleet']);
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 /**
  * Animated sky for the current conditions: sun glow and slow rays, stars and
@@ -281,30 +281,21 @@ export function WxFx({ cond, isDay, scale = 1 }: { cond: Cond; isDay: boolean; s
       />,
     );
   }
-  const nClouds = CLOUDS[cond] ?? 0;
-  if (nClouds) {
-    const R = wxRnd(nClouds * 4, 11);
-    const dark = DARK_CLOUDS.has(cond);
-    for (let i = 0; i < nClouds; i++)
-      kids.push(
-        <div
-          key={`c${i}`}
-          className="kh-wxfx__cloud"
-          style={{
-            ...abs,
-            left: `${R[i * 4 + 3]! * 90}%`,
-            top: `${R[i * 4]! * 70 - 10}%`,
-            width: 260 + R[i * 4 + 1]! * 200,
-            height: 90 + R[i * 4 + 2]! * 50,
-            borderRadius: '50%',
-            background: dark ? 'rgba(40,50,70,.38)' : 'rgba(255,255,255,.34)',
-            filter: 'blur(22px)',
-            animation: `kh-wx-drift ${(60 + R[i * 4 + 1]! * 50).toFixed(1)}s linear infinite`,
-            animationDelay: `${(-R[i * 4 + 2]! * 100).toFixed(1)}s`,
-          }}
-        />,
-      );
-  }
+  // real clouds: pictures of the live sky's own (public/wx), drifting slowly
+  const cloud = CLOUDS[cond];
+  if (cloud)
+    kids.push(
+      <div
+        key="clouds"
+        className="kh-wxfx__cloud"
+        style={{
+          ...abs,
+          inset: '0 -6%',
+          backgroundImage: `url(${BASE}/wx/${cloud[0]}.webp)`,
+          filter: `brightness(${cloud[1] * (isDay ? 1 : 0.34)})`,
+        }}
+      />,
+    );
   const rain = RAIN[cond];
   if (rain) {
     const n = Math.round(rain.n * scale);
