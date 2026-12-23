@@ -257,7 +257,9 @@ export function HelpdeskView() {
   const clients = useMemo(() => distinct((i) => i.client), [data]); // eslint-disable-line react-hooks/exhaustive-deps
   const prios = useMemo(() => distinct((i) => i.priority), [data]); // eslint-disable-line react-hooks/exhaustive-deps
   const statuses = useMemo(() => distinct((i) => i.status), [data]); // eslint-disable-line react-hooks/exhaustive-deps
-  const items = useMemo(() => {
+  // tickets that left the helpdesk's list can be hidden (kept for the account)
+  const [hideGone, setHideGone] = usePersistentState<boolean>('hd.hideGone', false);
+  const matching = useMemo(() => {
     const k = q.trim().toLowerCase();
     const hot = (st: string) => ['open', 'reopen', 'progress'].includes(hdStatusKind(st));
     return (
@@ -278,6 +280,8 @@ export function HelpdeskView() {
         .map(([i]) => i)
     );
   }, [data, q, fClient, fPrio, fStatus]);
+  const goneN = matching.filter((i) => !i.inList).length;
+  const items = hideGone ? matching.filter((i) => i.inList) : matching;
   const filtered = !!(fClient || fPrio || fStatus);
 
   // the columns' widths: dragged in the header, kept on this device (the description takes the rest)
@@ -640,6 +644,17 @@ export function HelpdeskView() {
                 aria-label={t('hd_f_client')}
               />
             </div>
+            {(goneN > 0 || hideGone) && (
+              <button
+                type="button"
+                className="kh-chip"
+                aria-pressed={hideGone}
+                onClick={() => setHideGone(!hideGone)}
+              >
+                {t('hd_hideGone')}
+                <span className="kh-chip__count">{goneN}</span>
+              </button>
+            )}
             {filtered && (
               <button
                 type="button"
@@ -680,7 +695,13 @@ export function HelpdeskView() {
                 'hd_reported',
               ])}
               {data && !items.length && (
-                <div className="kh-table__empty">{data.items.length ? t('hd_noMatch') : t('hd_empty')}</div>
+                <div className="kh-table__empty">
+                  {!data.items.length
+                    ? t('hd_empty')
+                    : hideGone && goneN
+                      ? t('hd_onlyGone').replace('{n}', String(goneN))
+                      : t('hd_noMatch')}
+                </div>
               )}
               {items.map((i) => (
                 <div

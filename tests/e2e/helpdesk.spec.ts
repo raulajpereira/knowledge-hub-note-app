@@ -203,6 +203,20 @@ test('link a helpdesk list, import it, and see the changes of a later read', asy
   await page.getByRole('button', { name: 'Limpar filtros' }).click();
   await expect(page.locator('.kh-hd-table [role=row][tabindex]')).toHaveCount(6);
   await shot(page, '6-lista');
+  // the ones that left the list can be hidden, also after a reload
+  const hide = page.getByRole('button', { name: 'Ocultar fora da lista' });
+  const saved = page.waitForResponse((x) => x.url().includes('/me/prefs') && x.request().method() === 'PUT');
+  await hide.click();
+  await expect(page.locator('.kh-hd-table [role=row][tabindex]')).toHaveCount(5);
+  await expect(page.locator('.kh-hd-table [data-gone]')).toHaveCount(0);
+  await expect(page.getByText('5 de 6')).toBeVisible();
+  await shot(page, '6c-ocultos');
+  await saved;
+  await page.reload();
+  await expect(page.locator('.kh-hd-table [role=row][tabindex]')).toHaveCount(5);
+  await expect(hide).toHaveAttribute('aria-pressed', 'true');
+  await hide.click();
+  await expect(page.locator('.kh-hd-table [role=row][tabindex]')).toHaveCount(6);
   await page.getByRole('radio', { name: 'Modificações' }).click();
   await expect(page.getByText('Prioridade: Média → Alta')).toBeVisible();
   await shot(page, '7-modificacoes');

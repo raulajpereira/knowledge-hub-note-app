@@ -1242,5 +1242,7 @@
   "wx_play": "Watch the day go by",
   "wx_stop": "Stop",
   "wx_free": "No meetings in the next hours",
-  "wx_next": "Up next"
+  "wx_next": "Up next",
+  "hd_hideGone": "Hide those off the list",
+  "hd_onlyGone": "No tickets on the list. Hidden because they left it: {n}."
 }

@@ -1242,5 +1242,7 @@
   "wx_play": "Ver o dia passar",
   "wx_stop": "Parar",
   "wx_free": "Sem reuniões nas próximas horas",
-  "wx_next": "A seguir"
+  "wx_next": "A seguir",
+  "hd_hideGone": "Ocultar fora da lista",
+  "hd_onlyGone": "Sem tickets na lista. Ocultos por já não estarem na lista: {n}."
 }
