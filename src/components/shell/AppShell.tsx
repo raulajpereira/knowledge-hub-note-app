@@ -215,6 +215,7 @@ function Shell({ me, children }: { me: ShellMe; children: React.ReactNode }) {
         <AmbientBackground
           ambient={look.bg.mode === 'photo' ? 'Areia' : look.bg.mode}
           photoUrl={photo}
+          tone={look.bg.mode === 'photo' ? 0 : look.bg.tones?.[look.bg.mode]}
           blur={look.bg.blur}
           dim={look.bg.dim}
         />

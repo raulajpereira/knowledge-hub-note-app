@@ -1,3 +1,4 @@
+import { toneOver, toneSolid } from './ambientTone';
 import { StatusBarColor } from './useStatusBarColor';
 
 // App background: a dark base with three soft colour glows,
@@ -66,6 +67,8 @@ export type AmbientName = keyof typeof AMBIENTS;
 
 type Props = {
   ambient?: AmbientName;
+  /** Darker (−100) … lighter (100); not for photos. */
+  tone?: number;
   /** URL of the user's background photo (streamed by the app). */
   photoUrl?: string | null;
   /** Darkening over the photo, 0–100 %. */
@@ -74,17 +77,25 @@ type Props = {
   blur?: number;
 };
 
-export function AmbientBackground({ ambient = 'Areia', photoUrl, dim = 20, blur = 0 }: Props) {
+export function AmbientBackground({ ambient = 'Areia', tone = 0, photoUrl, dim = 20, blur = 0 }: Props) {
   const a: Ambient = AMBIENTS[ambient] ?? AMBIENTS.Areia;
   // the user's photo, else the preset's own picture
   const src = photoUrl || a.photo || null;
+  const t = toneOver(a, src ? 0 : tone);
   return (
     <div
       className="kh-ambient"
-      style={{ '--amb-base': a.base, '--amb-image': a.image } as React.CSSProperties}
+      style={
+        {
+          '--amb-base': a.base,
+          '--amb-image': a.image,
+          '--amb-tone': t.dark,
+          '--amb-tone-light': t.light,
+        } as React.CSSProperties
+      }
       aria-hidden="true"
     >
-      <StatusBarColor photoUrl={src} dim={dim} top={a.base.match(/#[0-9a-f]{6}/i)![0]} blob={a.b1} />
+      <StatusBarColor photoUrl={src} dim={dim} top={toneSolid(a.base, a, src ? 0 : tone)} blob={a.b1} />
       {src ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- signed, user-provided URL */}

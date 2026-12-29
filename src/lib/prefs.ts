@@ -194,7 +194,13 @@ export const PREF_SCHEMAS = {
   nav: z.array(NavEntry).max(120),
   newsSources: z.array(NewsSource).max(30),
   sapNewsSources: z.array(SapNewsSource).max(20),
-  bg: z.object({ mode: z.enum([...AMBIENT_NAMES, 'photo']), blur: pct, dim: pct }),
+  bg: z.object({
+    mode: z.enum([...AMBIENT_NAMES, 'photo']),
+    blur: pct,
+    dim: pct,
+    /** darker (−100) … lighter (100), kept for each preset */
+    tones: z.partialRecord(z.enum(AMBIENT_NAMES), z.number().int().min(-100).max(100)).optional(),
+  }),
   font: z.enum(FONTS),
   fontScale: z.number().min(0.85).max(1.25),
   uiScale: z.number().min(0.8).max(1.2),

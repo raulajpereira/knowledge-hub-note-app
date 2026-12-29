@@ -1,10 +1,15 @@
 import { BG_DEFAULTS, DEFAULT_ACCENT, type Prefs } from '@/lib/prefs';
-import { AMBIENTS, type AmbientName } from '@/components/ui';
+import { AMBIENTS, tonePop, type AmbientName } from '@/components/ui';
 import { fontCss, type FontName } from './fonts';
 
 // Effective look from (already plan-filtered) prefs — prototype `_theme`.
 export type Appearance = {
-  bg: { mode: AmbientName | 'photo'; blur: number; dim: number };
+  bg: {
+    mode: AmbientName | 'photo';
+    blur: number;
+    dim: number;
+    tones?: Partial<Record<AmbientName, number>>;
+  };
   font: FontName;
   fontScale: number;
   uiScale: number;
@@ -28,7 +33,13 @@ export function appearanceOf(p: Prefs): Appearance {
  * (enums, bounded numbers, #rrggbb), so nothing user-typed reaches the CSS.
  */
 export function appearanceCss(a: Appearance): string {
-  const pop = a.bg.mode === 'photo' ? '36 33 34' : AMBIENTS[a.bg.mode].pop;
+  const m = a.bg.mode;
+  const pop =
+    m === 'photo'
+      ? '36 33 34'
+      : 'photo' in AMBIENTS[m]
+        ? AMBIENTS[m].pop
+        : tonePop(AMBIENTS[m], a.bg.tones?.[m]);
   const root = [`--accent:${a.accent}`, `--ui-scale:${a.uiScale}`];
   if (a.glassBlur !== null) root.push(`--glass-blur-user:${a.glassBlur}px`);
   const body = [`font-family:${fontCss(a.font)}`];

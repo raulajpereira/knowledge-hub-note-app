@@ -999,11 +999,11 @@ button.kh-table__th {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: var(--amb-image), var(--amb-base);
+  background: linear-gradient(var(--amb-tone), var(--amb-tone)), var(--amb-image), var(--amb-base);
 }
 /* light theme: the same glows on a pale base */
 :root[data-theme='light'] .kh-ambient {
-  background: var(--amb-image), var(--bg-base);
+  background: linear-gradient(var(--amb-tone-light), var(--amb-tone-light)), var(--amb-image), var(--bg-base);
 }
 .kh-ambient::after {
   /* light theme: a pale veil so the white glass reads over any wallpaper */

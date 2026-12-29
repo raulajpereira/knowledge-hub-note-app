@@ -1252,5 +1252,9 @@
   "set_nav_panel": "Single panel",
   "set_nav_edge": "Edge to edge",
   "set_nav_accent": "Highlight colour",
-  "set_nav_duo": "Two tones"
+  "set_nav_duo": "Two tones",
+  "bg_tone": "{name} shade",
+  "bg_toneDark": "Darker",
+  "bg_toneLight": "Lighter",
+  "bg_toneOrig": "Original"
 }

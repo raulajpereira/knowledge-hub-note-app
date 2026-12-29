@@ -1252,5 +1252,9 @@
   "set_nav_panel": "Painel único",
   "set_nav_edge": "Encostada",
   "set_nav_accent": "Cor de destaque",
-  "set_nav_duo": "Dois tons"
+  "set_nav_duo": "Dois tons",
+  "bg_tone": "Tom de {name}",
+  "bg_toneDark": "Mais escuro",
+  "bg_toneLight": "Mais claro",
+  "bg_toneOrig": "Original"
 }

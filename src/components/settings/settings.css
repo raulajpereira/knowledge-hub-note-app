@@ -171,6 +171,27 @@
   background: rgb(var(--w) / 0.18);
   border-color: rgb(var(--w) / 0.7);
 }
+.kh-set__toneHead,
+.kh-set__toneEnds {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.kh-set__toneHead {
+  min-height: 34px;
+}
+.kh-set__toneHead > span:first-child {
+  flex: 1;
+}
+.kh-set__toneHead > .kh-mono,
+.kh-set__toneEnds {
+  color: rgb(var(--t) / calc(0.75 * var(--t-k)));
+}
+.kh-set__toneEnds {
+  justify-content: space-between;
+  font-size: 13px;
+}
 .kh-set__swatch {
   position: relative;
   aspect-ratio: 16 / 10;

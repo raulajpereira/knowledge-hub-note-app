@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- the user's own images, streamed by our API */
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { AMBIENTS, Select } from '@/components/ui';
+import { AMBIENTS, Select, toneOver } from '@/components/ui';
 import { NAV_DEFAULT } from '@/components/shell/navData';
 import { canStartAt } from '@/lib/startPage';
 import { DENSITIES, THEMES, type Density, type ThemePref } from '@/lib/theme';
@@ -88,6 +88,14 @@ export function LookTab() {
   const photoV = me.assets.background;
   const canPhoto = modules.has('bgphoto');
   const isPhoto = bg.mode === 'photo' && Boolean(photoV) && canPhoto;
+  // the other presets: darker or lighter, each with its own setting
+  const tonePreset = bg.mode !== 'photo' && !('photo' in AMBIENTS[bg.mode]) ? bg.mode : null;
+  const tone = tonePreset ? (bg.tones?.[tonePreset] ?? 0) : 0;
+  const setTone = (v: number) => {
+    if (!tonePreset) return;
+    const { [tonePreset]: _old, ...rest } = bg.tones ?? {};
+    setBg({ ...bg, tones: v ? { ...rest, [tonePreset]: v } : rest });
+  };
   // a built-in photo preset (Noite): its blur and darkening are set like the user's photo
   const presetPhoto = bg.mode !== 'photo' && 'photo' in AMBIENTS[bg.mode];
 
@@ -160,7 +168,11 @@ export function LookTab() {
                 aria-pressed={!isPhoto && bg.mode === name}
                 // a photo preset starts sharp and only slightly darkened (the sliders below adjust it)
                 onClick={() =>
-                  setBg(thumb && bg.mode !== name ? { mode: name, blur: 0, dim: 15 } : { ...bg, mode: name })
+                  setBg(
+                    thumb && bg.mode !== name
+                      ? { ...bg, mode: name, blur: 0, dim: 15 }
+                      : { ...bg, mode: name },
+                  )
                 }
               >
                 {thumb ? (
@@ -171,7 +183,12 @@ export function LookTab() {
                     style={{ display: 'block', width: '100%', objectFit: 'cover' }}
                   />
                 ) : (
-                  <div className="kh-set__swatch" style={{ background: `${a.image}, ${a.base}` }} />
+                  <div
+                    className="kh-set__swatch"
+                    style={{
+                      background: `linear-gradient(${toneOver(a, bg.tones?.[name]).dark}, ${toneOver(a, bg.tones?.[name]).dark}), ${a.image}, ${a.base}`,
+                    }}
+                  />
                 )}
                 <div className="kh-set__tileFoot">
                   <span>{t(`amb_${name}`)}</span>
@@ -244,6 +261,40 @@ export function LookTab() {
             <span role="status" style={{ fontSize: 13, color: 'rgb(var(--t) / calc(.6 * var(--t-k)))' }}>
               {msg}
             </span>
+          </div>
+        )}
+
+        {tonePreset && (
+          <div className="kh-set__range">
+            <div className="kh-set__toneHead">
+              <span>{t('bg_tone').replace('{name}', t(`amb_${tonePreset}`))}</span>
+              {tone !== 0 && (
+                <button type="button" className="kh-set__ghost" onClick={() => setTone(0)}>
+                  {t('sizeReset')}
+                </button>
+              )}
+              <span className="kh-mono">
+                {tone === 0 ? t('bg_toneOrig') : `${tone > 0 ? '+' : '−'}${Math.abs(tone)}`}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={-100}
+              max={100}
+              step={5}
+              value={tone}
+              aria-label={t('bg_tone').replace('{name}', t(`amb_${tonePreset}`))}
+              aria-valuetext={
+                tone === 0
+                  ? t('bg_toneOrig')
+                  : `${t(tone > 0 ? 'bg_toneLight' : 'bg_toneDark')} ${Math.abs(tone)}`
+              }
+              onChange={(e) => setTone(+e.target.value)}
+            />
+            <div className="kh-set__toneEnds" aria-hidden="true">
+              <span>{t('bg_toneDark')}</span>
+              <span>{t('bg_toneLight')}</span>
+            </div>
           </div>
         )}
 

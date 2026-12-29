@@ -186,8 +186,24 @@ test('background: the blue preset is applied, with its own popup glass, and kept
       return ((await r.json()) as { prefs: { bg?: { mode?: string } } }).prefs.bg?.mode;
     })
     .toBe('Azul');
+  // darker or lighter, remembered for each background
+  const shade = page.getByRole('slider', { name: 'Tom de Azul' });
+  await expect(shade).toHaveValue('0');
+  await shade.fill('-60');
+  await expect.poll(() => rootVar(page, '--pop')).toBe('17 41 64');
+  await expect
+    .poll(async () => {
+      const r = await page.request.get('api/v1/me/prefs');
+      return ((await r.json()) as { prefs: { bg?: { tones?: unknown } } }).prefs.bg?.tones;
+    })
+    .toEqual({ Azul: -60 });
+  await page.getByRole('button', { name: 'Grafite', exact: true }).click();
+  await expect(page.getByRole('slider', { name: 'Tom de Grafite' })).toHaveValue('0');
+  await blue.click();
+  await expect(shade).toHaveValue('-60');
   await page.reload();
   await expect(blue).toHaveAttribute('aria-pressed', 'true');
+  await expect(shade).toHaveValue('-60');
   await page.getByRole('button', { name: 'Areia', exact: true }).click();
   await expect.poll(() => rootVar(page, '--pop')).toBe('48 37 30');
   await page.getByRole('button', { name: 'Claro', exact: true }).click();
