@@ -25,10 +25,7 @@ export default function Surfaces() {
           </Well>
         </Row>
       </Section>
-      <Section
-        title="Fundos"
-        note="Areia (por omissão), Grafite, Crepúsculo — gradiente + 4 manchas desfocadas"
-      >
+      <Section title="Fundos" note="Areia (por omissão), Grafite, Crepúsculo, Azul — base lisa + 3 brilhos">
         <Row gap={16}>
           {(Object.keys(AMBIENTS) as (keyof typeof AMBIENTS)[]).map((name) => (
             <div key={name} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

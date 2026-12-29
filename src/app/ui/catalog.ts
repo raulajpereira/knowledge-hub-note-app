@@ -3,7 +3,7 @@ export const CATALOG = [
   {
     slug: 'surfaces',
     title: 'Superfícies e Fundo',
-    desc: 'Glass (painel, cartão, suave), Well e fundos Areia / Grafite / Crepúsculo.',
+    desc: 'Glass (painel, cartão, suave), Well e fundos Areia / Grafite / Crepúsculo / Azul.',
   },
   {
     slug: 'buttons',

@@ -170,6 +170,30 @@ test('sidebar style: chosen in Aparência, same items in the same order, kept af
   await prefIs(page, 'navStyle', undefined);
 });
 
+test('background: the blue preset is applied, with its own popup glass, and kept', async ({ page }) => {
+  await login(page);
+  await page.waitForURL(/\/app(\/|$)/);
+  await page.goto('app/settings?tab=look');
+  // popups follow the background in the dark theme (the light one keeps its own)
+  await page.getByRole('button', { name: 'Escuro', exact: true }).click();
+  const blue = page.getByRole('button', { name: 'Azul', exact: true });
+  await blue.click();
+  await expect(blue).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => rootVar(page, '--pop')).toBe('24 58 92');
+  await expect
+    .poll(async () => {
+      const r = await page.request.get('api/v1/me/prefs');
+      return ((await r.json()) as { prefs: { bg?: { mode?: string } } }).prefs.bg?.mode;
+    })
+    .toBe('Azul');
+  await page.reload();
+  await expect(blue).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Areia', exact: true }).click();
+  await expect.poll(() => rootVar(page, '--pop')).toBe('48 37 30');
+  await page.getByRole('button', { name: 'Claro', exact: true }).click();
+  await prefIs(page, 'theme', 'light');
+});
+
 test('list density: compact sets data-density and persists', async ({ page }) => {
   await login(page);
   await page.waitForURL(/\/app$/);

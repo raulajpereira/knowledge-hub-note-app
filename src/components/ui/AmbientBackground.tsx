@@ -44,6 +44,13 @@ export const AMBIENTS = {
     b1: '#7652d6',
     pop: '35 28 62',
   },
+  // a mid blue: lighter than the others, dark enough for the light text
+  Azul: {
+    base: '#143657',
+    image: glow('rgba(78,148,222,.7)', 'rgba(62,128,200,.55)', 'rgba(96,170,228,.42)'),
+    b1: '#4e94de',
+    pop: '24 58 92',
+  },
   // a dark-blue starry sky
   Noite: {
     base: '#071027',
