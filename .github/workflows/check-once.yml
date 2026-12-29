@@ -1,0 +1,52 @@
+name: v2 — Comparar com a cópia de 23/12 (só leitura)
+
+# Pedido pelo dono: que nota e que reunião desapareceram. Só lê: a cópia
+# guardada na VPS e a base de dados. O registo é público, por isso mostra
+# datas e tamanhos, nunca títulos, conteúdos nem identificadores.
+on:
+  push:
+    branches: ['backup/check-*']
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: appleboy/ssh-action@v1.0.3
+        env:
+          KH_APP_DIR: ${{ secrets.VPS_APP_DIR_V2 }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: KH_APP_DIR
+          script: |
+            set -eu
+            umask 077
+            cd "$KH_APP_DIR"
+            DIR="${KH_BACKUP_STAGING:-/var/backups/knowledgehub}/pre-deploy"
+            D=$(ls -1 "$DIR"/*-f874d5d*.dump | tail -1)
+            echo "==> cópia: $(basename "$D" | cut -c1-32)"
+            T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+            q() { docker compose exec -T postgres sh -c 'PGOPTIONS="-c default_transaction_read_only=on" psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F " | " -v ON_ERROR_STOP=1'; }
+            for K in notes meetings; do
+              echo "select id from $K;" | q | sort > "$T/now"
+              docker compose exec -T postgres pg_restore -a -t "$K" -f - < "$D" > "$T/old"
+              echo "==> $K: na cópia $(awk '/^COPY /{f=1;next} /^\\\.$/{f=0} f' "$T/old" | wc -l), agora $(wc -l < "$T/now")"
+              awk -F '\t' -v kind="$K" '
+                NR==FNR { now[$1]=1; next }
+                /^COPY / { h=$0; sub(/^[^(]*\(/,"",h); sub(/\).*/,"",h); n=split(h,c,/, */); for(i=1;i<=n;i++) ix[c[i]]=i; f=1; next }
+                /^\\\.$/ { f=0 }
+                f && $ix["deleted_at"]!="\\N" { tr++ }
+                f && !($ix["id"] in now) { printf "    desapareceu: criada %s, alterada %s, foi para o lixo %s, tamanho %d\n", substr($ix["created_at"],1,16), substr($ix["updated_at"],1,16), ($ix["deleted_at"]=="\\N" ? "NUNCA (estava ativa)" : substr($ix["deleted_at"],1,16)), length($0) }
+                END { printf "    na cópia, %d estavam no lixo\n", tr }' "$T/now" "$T/old"
+            done
+            echo "==> no lixo agora (vai para o lixo | apagado de vez)"
+            for K in notes meetings tasks drive_files artifacts folders emails sap_transports sap_objects whiteboards; do
+              echo "select '    $K', to_char(deleted_at,'YYYY-MM-DD'), to_char(deleted_at + interval '30 days','YYYY-MM-DD') from $K where deleted_at is not null order by 2;" | q
+            done
+            echo "==> limpezas registadas pelo worker"
+            docker compose logs --since 170h worker 2>/dev/null | grep -oE '"?trash"?[:=] ?\{[^}]*\}' | sort | uniq -c || true
+            echo "==> fim (nada foi alterado)"
